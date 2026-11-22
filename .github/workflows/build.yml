@@ -1,0 +1,35 @@
+name: Build & Package Recon Media Player
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore ReconMediaPlayer.sln
+
+    - name: Build
+      run: dotnet build ReconMediaPlayer.sln --configuration Release --no-restore
+
+    - name: Publish Desktop App
+      run: dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release -o publish/
+
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ReconMediaPlayer-v0.1.0-alpha-windows
+        path: publish/
