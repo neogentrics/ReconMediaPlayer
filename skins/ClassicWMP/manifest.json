@@ -1,0 +1,18 @@
+{
+  "name": "Classic Windows Media 2000",
+  "version": "1.0",
+  "author": "Recon Apps Dev Unit",
+  "window": {
+    "width": 640,
+    "height": 420,
+    "transparent": true,
+    "shapeMask": "slices/window_mask.png",
+    "canResize": false
+  },
+  "capabilities": {
+    "hasEqualizer": true,
+    "hasVisualizer": true,
+    "hasPlaylistDrawer": true,
+    "hasDvdControls": true
+  }
+}

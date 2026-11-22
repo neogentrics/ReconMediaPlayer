@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": ".NET Core Launch (Avalonia App)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "/src/ReconMediaPlayer.App/bin/Debug/net8.0/ReconMediaPlayer.App.dll",
+      "args": [],
+      "cwd": "/src/ReconMediaPlayer.App",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    }
+  ]
+}

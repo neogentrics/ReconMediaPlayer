@@ -1,0 +1,21 @@
+## .NET and Visual Studio
+bin/
+obj/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+.vs/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.assets.json
+
+## OS generated
+[Dd]esktop.ini
+Thumbs.db
+.DS_Store
