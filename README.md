@@ -1,16 +1,33 @@
 # Recon Media Player
 
-A custom, next-generation media player built in **C# (.NET)** featuring full **custom skinning (`.reconskin`)**, comprehensive media and streaming codec support, and physical **DVD-Video & Audio CD playback**.
+A media player with **custom skins** (`.reconskin`), wide format support and physical **Audio CD and DVD playback**, built in C# on .NET and Avalonia.
 
-Part of the **Recon Apps Dev Unit**.
+Recon Media Player is a **Recon-branded extra app** by the Recon Towers Dev Department. It stands on its own and is not part of the writing and publishing workflow of the RT apps (Reader, Story Tracker, Press, Author Desk and Audio Studio).
 
----
+[![Status](https://img.shields.io/badge/status-early%20skeleton-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-1f6feb?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Licence](https://img.shields.io/badge/licence-proprietary-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
+
+> **Status: an early skeleton.** The project structure, the plugin contracts and a first app shell exist. It can't play media yet and there is no release. Nothing here is a promise of a date. See the [roadmap](ROADMAP.md).
 
 ## Documentation
 
-- **Full Architecture & Specification:** [MEDIA_PLAYER_SPECIFICATION.md](file:///mnt/e/Github%20Projects/ReconMediaPlayer/MEDIA_PLAYER_SPECIFICATION.md)
+- [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+- [Full architecture and specification](MEDIA_PLAYER_SPECIFICATION.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Getting help](SUPPORT.md) · [Licence](LICENSE)
 
-## Core Capabilities
+## Trying the skeleton
+
+You need the .NET 8 SDK. From the repository folder, run `run-player.bat` on Windows, or:
+
+```
+dotnet run --project src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj
+```
+
+## What it is meant to do
+
+The goals below come from the specification. None of them is finished yet.
+
 - **Language & Runtime:** C# (.NET 8/9)
 - **UI Framework:** Avalonia UI (GPU-accelerated, transparent shaped windows, XAML)
 - **Universal Media & Legacy Support:**
