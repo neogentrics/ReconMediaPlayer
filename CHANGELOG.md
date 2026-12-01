@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The roadmap is rewritten as small releases, with a design note on the main technical choices and a list of questions for the owner (`docs/design-note.md`, `docs/decisions.md`).
 - The repository's plan and policy files: roadmap, licence, contributing, code of conduct, security, support, issue and pull request templates, and a code owner.
 
 ### Changed

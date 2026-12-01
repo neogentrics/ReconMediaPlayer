@@ -2,47 +2,238 @@
 title: Recon Media Player Roadmap
 subtitle: A skinnable media player for the desktop
 author: Recon Towers Dev Department
-date: 2026-11-30
+date: 2026-12-01
 tags: [roadmap, planning]
 ---
 
 # Roadmap
 
-Recon Media Player is a Recon-branded extra app. It has no job in the RT apps' writing and publishing workflow, and it isn't scheduled: the owner starts building it when he chooses. This page lists the phases from the [specification](MEDIA_PLAYER_SPECIFICATION.md), each one something that can be tested on its own. The dates in the specification's chart are a plan, not a promise.
+Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). It isn't scheduled: the owner starts building it when he chooses.
 
-**Legend:** Size: **S** ≈ a day, **M** ≈ a few days, **L** ≈ a week or more
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the questions waiting for the owner are in [decisions](docs/decisions.md). Nothing is built beyond the empty skeleton, so every status below is *Planned*.
 
-| Phase | Theme | Status |
+> [!TIP]
+> This file is written in Markdown, so it looks best opened in RT Markdown Reader.
+
+**Legend:** 🙋 asked for in the owner's [specification](MEDIA_PLAYER_SPECIFICATION.md) · 🛡️ needs a legal or safety check first · Size: **S** ≈ a day, **M** ≈ a few days, **L** ≈ a week or more
+
+**Version numbers:** the first test build is `0.1.0-alpha.1`. The first real release is **1.0.0**, and every feature release after it is 1.1, 1.2 … 1.9, 1.10 and so on, like the other Recon Towers apps. The next major version, 2.0, is kept for a change as big as a new kind of app. A release is only a release once it has a tag and a page on GitHub's Releases list; until then it is *Planned* or *Built*. The old, never-released `0.1.0-alpha` skeleton has no tag and is not reused.
+
+**The shape of the plan:** a plain, solid player first, then the things that make it Recon's. Skins, discs and rare formats come after the player already does its everyday job well. If work stops after any release, what's there still works on its own.
+
+**Every release must:** install on a clean computer with nothing else set up, update from the release before it without losing anything, pass its automated tests on Windows, Mac and Linux, have contrast and button-name checks passing in every theme, and ship with an up-to-date `THIRD_PARTY_NOTICES.md`. No release without the owner's yes.
+
+| Release | Theme | Status |
 |---|---|---|
-| 0 | The skeleton: solution, app shell, plugin contracts | ✅ Done, never released (0.1.0-alpha) |
-| 1 | Core engine: audio and video playback, then optical discs | 📋 Not started |
-| 2 | The window and skins: transparent shell, `.reconskin` loader, a classic and a modern skin | 📋 Not started |
-| 3 | Sound and sights: equaliser and FFT, visualiser canvas | 📋 Not started |
-| 4 | Library and polish: SQLite library, playlists, CD-Text and MusicBrainz tags | 📋 Not started |
-| Later | Disc archiving and ripping, plugins from outside, legacy formats | ❓ Needs decisions |
+| [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | Planned |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | Planned |
+| [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
+| [v1.1](#v11--your-library) | Your library and playlists | Planned |
+| [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
+| [v1.3](#v13--audio-cds) | Audio CDs | Planned |
+| [v1.4](#v14--sound) | Sound: equaliser, gapless, volume levelling | Planned |
+| [v1.5](#v15--skins) | Skins and the mini-player | Planned |
+| [v1.6](#v16--visualisers) | Visualisers | Planned |
+| [v1.7](#v17--the-suite) | Working with the other apps | Planned |
+| [v1.8](#v18--video-discs) | DVDs and video discs | Planned, 🛡️ |
+| [v1.9](#v19--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
+| [v1.10](#v110--tracker-and-game-music) | Tracker and game music | Planned |
+| [Later](#later--only-if-needed) | Only if needed | Ideas |
+| [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
-## Phase 1: Core engine
+## Step zero — Prove the hard parts
 
-- **Playback (L).** Audio and video through LibVLC, with hardware decoding.
-- **Discs (L).** Audio CDs, then DVD-Video with menus and chapters.
+Not a release. Five things decide whether the plan works, and each is cheap to test now and expensive to find out later. Each is a small throw-away program, tried on Windows, Mac and Linux, with the result written into [the design note](docs/design-note.md).
 
-## Phase 2: The window and skins
+| Task | Size | Details |
+|---|:-:|---|
+| Project setup | M | Move the skeleton to the current long-term .NET (10; 8 stopped getting security fixes on 10 November 2026). Add tests, CI on all three systems, a `THIRD_PARTY_NOTICES.md`, and remove the plugin and skin code that isn't wired to anything. |
+| Video under a skinned window | L | Play a video in a window with an odd shape and see-through corners, with buttons *on top of* the picture. On some systems a video is drawn in its own little window that sits above everything, so the buttons vanish. The test shows which method works on each system. |
+| What is actually in the player we'd ship | S | Read the exact LibVLC package we'd ship and list every part and its licence. In particular: is any part GPL, and does the DVD-menu part come in the licence-safe build? Settles whether v1.8 can exist as planned. 🛡️ |
+| Hear it and see it | M | Get the sound out of the player as numbers, for the equaliser and the visualiser, while it still plays in step with the picture on all three systems. |
+| Tests that need no media we don't own | S | Make tiny test sound and picture files in the tests themselves, so the repository never holds a copyrighted file. |
 
-- **The shell (M).** Skinned, irregular windows on Avalonia.
-- **Skins (L).** The `.reconskin` format, the loader and live switching, plus two skins to start.
+## First alpha — `0.1.0-alpha.1`
 
-## Phase 3: Sound and sights
+🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
 
-- **Equaliser and meters (M).** NAudio for the signal work.
-- **Visualisers (M).** A canvas that plugins can draw on.
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Play audio and video | L | Open a file, a folder or a drag-and-drop; play, pause, stop, seek, volume, mute, speed 0.5× to 2×, full screen. Plays what the player engine plays, with a published list of what was tried. |
+| Play queue | M | The list of what's next: add, remove, reorder, shuffle, repeat. Saved as M3U or M3U8 and loaded from them. |
+| Subtitles and tracks | M | Pick the audio track and subtitle track; load an `.srt`, `.vtt` or `.ass` file next to the video; change size and colour. |
+| Now playing | S | Title, artist, album and cover, read from the file's tags. Falls back to the file name. |
+| Remember where you were | S | Reopen the last queue, position and window size. |
+| Keyboard for everything | S | Space, arrows, `F` for full screen, `M` for mute, and every command by name from `Ctrl+K`, like the other apps. |
+| Looks like the rest of the suite | M | The shared Recon themes and the Solid, Metallic and Glass looks, taken in from `recon-theme` (see the [design note](docs/design-note.md)). Auto follows the system. |
+| Open With | S | Registers as a choice for the common audio and video types. It never takes them over unasked. |
+| Installer | M | Windows installer. The alpha does not update itself. |
 
-## Phase 4: Library and polish
+**Test:** play a tiny made-up audio file and a tiny made-up video file to the end; seek in both; load a queue from M3U and save it back unchanged; switch every theme and look and check contrast and button names; close and reopen and land at the same second.
 
-- **The library (M).** Tracks and playlists in SQLite, with the common playlist formats in and out.
-- **Tags (S).** Track names for Audio CDs from CD-Text and MusicBrainz.
+## v1.0 — Play it
 
-## Before any release
+The alpha, finished. Everything the suite promises of every app, on all three systems.
 
-- Every library must have a licence we can ship under, and a notices file lists them.
-- Disc features need a legal check in each country they ship to: some playback and copy-protection rules vary.
-- Installers and self-update for Windows, Mac and Linux, tested on all three, like the other apps.
+| Feature | Size | Details |
+|---|:-:|---|
+| Windows, Mac and Linux | L | Installers for all three, tested by the tests on all three. |
+| Updates | M | Checks for updates and installs them, like the other apps, and never interrupts playback. |
+| Help Center, tutorial and command palette | M | Same shape and wording as the other apps: *Help Center* (`F1`), *Tutorial*, *Check for Updates…*, *About Recon Media Player*. |
+| Checked for access and languages | M | Every button has a name, every theme and look passes WCAG AA contrast, Windows high contrast works, everything works from the keyboard. Words live in tables, with Spanish, French and German as in the other apps. |
+| Hardware video decoding | M | On by default where the system supports it, with a switch to turn it off if a computer misbehaves. |
+| Open a web address | S | Paste a link to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background. |
+| Installed file | S | Writes `installed/recon-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
+| Crash-safe | S | If a file breaks the player, the app says which file and carries on with the next one. |
+
+**Test:** the alpha's tests on all three systems; install on a clean machine, update from the alpha's build to this one without losing the queue; a broken file in the middle of a queue is skipped with a message.
+
+## v1.1 — Your library
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Library | L | Tell it which folders hold your media. It reads titles, artists, albums, years and covers into a list you can sort and search. A local database, nothing leaves the computer. Watching folders is on only for folders the person added. |
+| Playlists | M | Make, rename and delete playlists. Import and export M3U, M3U8, PLS, XSPF and WPL. `.cue` sheets open as one album. |
+| Smart lists | M | Recently added, most played, never played, and "genre is …". |
+| Edit tags | M | Change the tags and cover of one file or a whole album, with Undo. Writes only when the person saves. |
+| Browse | S | By artist, album, genre, folder and video. |
+
+**Test:** a library of 2,000 made-up files opens fast and searches instantly; import a playlist from each format and export it back; edit tags on a copy and read them back; a folder removed from disk is shown as missing, not lost.
+
+## v1.2 — Audiobooks
+
+The listening side of what RT Audio Studio makes, and it works with any audiobook. It doesn't edit sound: that stays in Audio Studio.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Pick up where you stopped | M | Every long file remembers its place, even after the app was closed. |
+| Chapters | M | Shows and jumps by the chapters inside an `.m4b`, and by the numbered files in a folder, as one book. |
+| Bookmarks and notes | S | Mark a place, name it, jump back. |
+| Speed with natural voice | S | 0.5× to 3×, with the pitch kept. |
+| Sleep timer | S | Stop in 15, 30, 60 minutes or at the end of the chapter, fading out. |
+| Skip back and forward | S | By 15 or 30 seconds, one key. |
+
+**Test:** a made-up three-chapter `.m4b` and a folder of three numbered files both show three chapters; stop in the middle, close, reopen, land within a second; the sleep timer fades and stops.
+
+## v1.3 — Audio CDs
+
+🙋 🛡️ The disc itself, with no copying yet. It needs a CD drive to test, so the owner's drive and a few discs are part of the plan (decision 11).
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Play an Audio CD | L | Detects a disc being put in, lists the tracks, plays them, and ejects. |
+| Track names | M | From the disc's own text when it has some. Optionally looked up on MusicBrainz, off until the person turns it on, and nothing but the disc's number is sent. |
+| Mixed discs | S | Audio tracks and data files on one disc both show. |
+| Disc in the library | S | A disc you've seen stays in your recent discs, with the names you saw. |
+
+**Test:** a real disc on Windows, Mac and Linux, including a scratched one that must not freeze the app; with no internet the names are the track numbers, and nothing hangs.
+
+## v1.4 — Sound
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Equaliser | M | Ten bands and a preamp, with presets, per file or for everything. |
+| Gapless and crossfade | M | No silence between the tracks of an album; an optional blend between tracks. |
+| Even volume | M | Reads and uses ReplayGain tags; can measure them for a folder. |
+| Choose the speakers | S | Pick the output device and change it while playing. |
+
+**Test:** an equaliser band at +12 dB raises a made-up tone by 12 dB (measured); two tone files play back to back with no gap longer than a few milliseconds; ReplayGain brings two files of different loudness to the same level.
+
+## v1.5 — Skins
+
+🙋 The idea that gives the app its name. Skins are *data*, not programs (decision 4), so a skin can't run code.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Shaped windows | L | A window with any outline and see-through parts, that still moves, resizes where allowed, and answers clicks only where it's drawn. |
+| 🙋 `.reconskin` loader | L | Reads the skin's pictures and layout, rejects anything malformed or oversized, and switches skins live with no restart. |
+| Two stock skins | L | A classic one in the spirit of the old Windows players, and a modern one that follows the theme. Original artwork, nothing copied. |
+| Mini-player | M | A small always-on-top strip with the essentials and a track ticker. |
+| Make-a-skin guide | S | A page in the Help Center on how to make a skin, with a tiny example. |
+| Switch back | S | The plain window is always one key away, and the app opens plain if a skin fails to load. |
+
+**Test:** load a good skin, a skin with a missing picture, a skin larger than the limit and a skin whose paths try to escape its folder; the first works and the other three are refused with a message that names the problem. Click through the see-through parts on all three systems.
+
+## v1.6 — Visualisers
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Visualiser window | M | A canvas that moves with the sound: bars, a scope and one flowing effect, in the app's colours. |
+| Skin-friendly | S | A skin can put the visualiser where it likes. |
+| Calm mode | S | Off for people who asked their system for less motion, and a switch to turn it off. |
+
+**Test:** a made-up tone at 1 kHz lights the bar for 1 kHz and no other; calm mode stops all movement.
+
+## v1.7 — The suite
+
+| Feature | Size | Details |
+|---|:-:|---|
+| App Link, off until turned on | M | The same rules as the other apps, written for this app in its own language. Nothing listens until the person turns it on. |
+| Apps panel and status icon | M | The same small icon and panel as every other app, with the same words. |
+| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Play in Recon Media Player* for a finished audiobook. |
+| Subtitles from Audio Studio | S | If a transcript from RT Audio Studio is next to the audio, offer it as subtitles. Only if the file kind is one the player reads. |
+
+**Test:** a linked app asks for a file and it plays; an unlinked app is refused; with the app off, no pipe or socket exists.
+
+## v1.8 — Video discs
+
+🛡️ Held back until step zero says the DVD-menu part is licence-safe (decision 3). Without that, this release shrinks to playing the main movie of a disc, or is dropped.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 DVD folders and images | L | `VIDEO_TS` folders and `.iso` files that aren't copy-protected: menus, chapters, audio and subtitle tracks. |
+| 🙋 DVD in the drive | M | The same for an unprotected disc in the drive. |
+| Video CD | S | VCD and SVCD. |
+
+Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3).
+
+**Test:** a home-made DVD folder made by the tests; menus, chapter jump and subtitle switch work on all three systems.
+
+## v1.9 — Copying CDs
+
+🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Copy to FLAC, WAV or ALAC | L | One folder per album, names from the tags, with a `.cue` sheet. |
+| 🙋 Checked copies | M | Compares each track with the AccurateRip database, when the person has allowed that lookup. |
+| 🙋 Gentle on bad discs | L | Retries, slower reading, and a plain report of which parts couldn't be read. It never pretends a bad copy is good. |
+
+**Test:** a real disc copied twice on each system gives identical files; a scratched disc finishes with a report instead of freezing.
+
+## v1.10 — Tracker and game music
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Tracker music | M | `.mod`, `.xm`, `.s3m` and `.it`, with channel muting. |
+| 🙋 Game music | M | NES, SNES and similar sound files. |
+| 🙋 MIDI with a soundfont | M | `.mid` played through a SoundFont the person chooses. |
+
+C64 `.sid` files wait on a licence-safe player (see Later).
+
+**Test:** a short made-up module of each kind plays to the end and the length matches.
+
+## Later — only if needed
+
+Ideas with no date. The reason each one waits is stated.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.9's disc-reading code first. |
+| Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
+| Commercial DVDs and Blu-ray | L | Needs copy-protection keys and legal advice in each country (decision 3). Not planned. |
+| C64 `.sid` | M | The common player is GPL, so it can't be built in. Needs a licence-safe one. |
+| Interactive Flash `.swf` | L | Flash is gone and an old file is a risky thing to run. Probably never. |
+| Rare video | M | DivX menus, Bink, RealMedia and the rest: whatever the player engine plays is a bonus, and a list says which. Nothing is promised. |
+| Podcast feeds | L | Subscribing and downloading shows. A new kind of feature with its own network and privacy questions. |
+| Add-ons from outside | L | Third-party visualisers, effects and tag lookups. Code from outside runs inside the app, so this waits for a plan to keep it contained (decision 7). |
+| Play to another device | L | Casting to a TV or speaker. |
+
+## Ongoing — Polish & distribution
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Keep the notices current | S | Check every library's licence at every release and update `THIRD_PARTY_NOTICES.md`. |
+| Format list | S | Keep the published list of tried formats honest: tried, works, fails. |
+| Accessibility | M | Everything by keyboard, with screen reader support. |
+| Signing | M | Windows and Mac signing so the system stops warning people, when the owner has the certificates. |
