@@ -10,7 +10,7 @@ tags: [roadmap, planning]
 
 Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). It isn't scheduled: the owner starts building it when he chooses.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers to the eleven questions (all of them the recommended choice) are in [decisions](docs/decisions.md). Nothing is built beyond the skeleton, which doesn't yet build, so every status below is *Planned*. The owner has not yet said to start step zero.
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers to the eleven questions (all of them the recommended choice) are in [decisions](docs/decisions.md). Nothing is built beyond the skeleton, which compiles but plays nothing, so every status below is *Planned*. The owner has not yet said to start step zero.
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
