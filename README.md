@@ -1,48 +1,72 @@
-# Recon Media Player
+<div align="center">
 
-A media player with **custom skins** (`.reconskin`), wide format support and physical **Audio CD and DVD playback**, built in C# on .NET and Avalonia.
+<a href="ROADMAP.md"><img src="docs/brand/banner.png" width="100%" alt="Recon Media Player by the Recon Towers Dev Department. Music, video and discs, your way."></a>
 
-Recon Media Player is a **Recon-branded extra app** by the Recon Towers Dev Department. It stands on its own and is not part of the writing and publishing workflow of the RT apps (Reader, Story Tracker, Press, Author Desk and Audio Studio).
+<br>
 
-[![Status](https://img.shields.io/badge/status-early%20skeleton-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-1f6feb?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
-[![Licence](https://img.shields.io/badge/licence-proprietary-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
+[![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/ReconMediaPlayer/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/ReconMediaPlayer/actions/workflows/build.yml)
+[![Status](https://img.shields.io/badge/status-in%20planning-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
-> **Status: an early skeleton.** The project structure, the plugin contracts and a first app shell exist. It can't play media yet and there is no release. Nothing here is a promise of a date. See the [roadmap](ROADMAP.md).
+**[What it will do](#what-it-will-do)** &nbsp;·&nbsp; **[What's next](#whats-next)** &nbsp;·&nbsp; **[Roadmap](ROADMAP.md)** &nbsp;·&nbsp; **[What's new](CHANGELOG.md)** &nbsp;·&nbsp; **[Get help](SUPPORT.md)**
 
-## Documentation
+</div>
 
-- [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
-- [Design note](docs/design-note.md) · [Decisions waiting for the owner](docs/decisions.md)
-- [Full architecture and specification](MEDIA_PLAYER_SPECIFICATION.md)
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Getting help](SUPPORT.md) · [Licence](LICENSE)
+<br>
+
+Play your music, videos, audiobooks and discs on your own computer, in a window that can look like anything. You won't need
+an account, and nothing is sent anywhere unless you ask.
+
+Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev Department. It stands on its own. It isn't part
+of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
+it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
+
+> **Status: in planning.** There is nothing to download yet. The project has a first app shell that doesn't play anything,
+> a [plan](ROADMAP.md) in small releases, and the choices behind it. Nothing here is a promise of a date.
+
+### What it will do
+
+These are the plans, in the order they are planned. None of them is built yet.
+
+- **Play it.** Music and video, a queue, subtitles, the covers and names from your files. Hardware video decoding, and a
+  published list of the formats that were tried.
+- **Your library and playlists.** The folders you choose, searchable, with M3U, PLS, XSPF and WPL playlists.
+- **Audiobooks.** Pick up where you stopped, jump by chapter, bookmarks, a sleep timer.
+- **Audio CDs and, later, DVDs and Blu-ray you made yourself.** Shop-bought copy-protected discs are not planned.
+- **Skins.** Custom windows in any shape, as `.reconskin` files that are pictures and a layout, never code.
+- **Sound and sights.** A ten-band equaliser, gapless playback, even volume and visualisers.
+- **Copying your own Audio CDs** to FLAC, WAV or ALAC.
+
+On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
+
+### What's next
+
+The first step is **step zero**: five small tests of the hard parts, such as video inside an odd-shaped window and exactly
+which parts the player engine includes. Then comes a first alpha, a plain player for Windows, and **1.0.0** on all three
+systems. It starts when the owner says so. Everything is in the [roadmap](ROADMAP.md).
+
+| | |
+|---|---|
+| [Roadmap](ROADMAP.md) | Every release, what is in it, and what is left for later |
+| [Design note](docs/design-note.md) | The main technical choices, with the options and the reasons |
+| [Decisions](docs/decisions.md) | The questions the plan needed answered, and the owner's answers |
+| [Specification](MEDIA_PLAYER_SPECIFICATION.md) | The original idea, from before the plan |
 
 ## Trying the skeleton
 
-You need the .NET 8 SDK. From the repository folder, run `run-player.bat` on Windows, or:
+For people working on the code. You need the .NET SDK. From the repository folder, run `run-player.bat` on Windows, or:
 
 ```
 dotnet run --project src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj
 ```
 
-## What it is meant to do
+It opens an empty window. It can't play anything yet.
 
-The goals below come from the specification. None of them is finished yet.
+## Help, security and licence
 
-- **Language & Runtime:** C# (.NET 8/9)
-- **UI Framework:** Avalonia UI (GPU-accelerated, transparent shaped windows, XAML)
-- **Universal Media & Legacy Support:**
-  - Modern Audio/Video: MP4, MKV, WebM, MP3, FLAC, WAV, AAC
-  - Full Ogg Suite: Ogg Vorbis (`.ogg`), Opus (`.opus`), Ogg FLAC (`.oga`), Speex (`.spx`)
-  - Audiophile & Archival: DSD (`.dsf`, `.dff`), Monkey's Audio (`.ape`), WavPack (`.wv`), Musepack (`.mpc`), ATRAC
-  - DivX Ecosystem: DivX 3/4/5/6 (`.divx`), DivX Ultra with menus/XSUB, Xvid, MS-MPEG4
-  - Legacy Video: Flash (`.flv`, `.f4v`, interactive `.swf` via Ruffle), Transport Streams (`.ts`, `.mts`, `.m2ts`), RealMedia (`.rm`, `.rmvb`), QuickTime Sorenson, Bink Video (`.bik`, `.bk2`), Windows Media Center (`.dvr-ms`, `.wtv`)
-  - Chiptunes & Tracker Modules: Amiga MOD, XM, S3M, IT, C64 SID, NES NSF, SNES SPC, and SoundFont-driven MIDI
-- **Disc Support:** Physical Audio CDs (CDDA + MusicBrainz TOC tags), DVD-Video (interactive menus, chapter navigation, audio/subtitle tracks), VCD, and Blu-ray
-- **Archiving & Ripping Suite:**
-  - 1:1 bit-for-bit ISO backups for DVDs & data discs
-  - Lossless Audio CD ripping to FLAC/ALAC/WAV with AccurateRip verification and metadata tagging
-  - Lossless MKV DVD title remuxing (zero quality loss)
-  - Scratched disc recovery mode (spindle speed throttling, adaptive retries, bi-directional sector reading)
-- **Skinning Engine:** Custom `.reconskin` ZIP bundles with dynamic layout, alpha shape masking, sprite slices, and themes
-- **Plugin System:** Extensible audio DSP, visualizers, decoders, and metadata scrapers
+- Something wrong, or an idea: use an [issue form](https://github.com/neogentrics/ReconMediaPlayer/issues/new/choose). The forms have places for screenshots.
+- A security problem goes privately, as [SECURITY.md](SECURITY.md) says. A media player opens files from many places, so a file that crashes it counts.
+- [Contributing](CONTRIBUTING.md): the source is public, but code contributions are by invitation only.
+- [Third-party notices](THIRD_PARTY_NOTICES.md): the open-source parts used, and their licences.
+- Free to use, and proprietary: see the [licence](LICENSE).
