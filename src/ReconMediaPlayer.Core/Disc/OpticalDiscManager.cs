@@ -32,8 +32,8 @@ public class OpticalDiscManager
             var discType = DetectDiscType(root);
             var playbackUri = discType switch
             {
-                DiscType.AudioCd => $"cdda://{drive.Name.TrimEnd('\')}",
-                DiscType.DvdVideo => $"dvdnav://{drive.Name.TrimEnd('\')}",
+                DiscType.AudioCd => $"cdda://{drive.Name.TrimEnd('\\')}",
+                DiscType.DvdVideo => $"dvdnav://{drive.Name.TrimEnd('\\')}",
                 _ => root
             };
 

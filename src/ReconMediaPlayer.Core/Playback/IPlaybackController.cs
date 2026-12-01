@@ -26,16 +26,6 @@ namespace ReconMediaPlayer.Core.Playback
         MediaTrack CurrentTrack { get; }
     }
 
-    public record MediaTrack
-    {
-        public string FilePath { get; init; }
-        public string Title { get; init; }
-        public string Artist { get; init; }
-        public string Album { get; init; }
-        public TimeSpan Duration { get; init; }
-        public MediaMediaType MediaType { get; init; }
-    }
-
     public enum MediaMediaType
     {
         Audio,
@@ -45,21 +35,22 @@ namespace ReconMediaPlayer.Core.Playback
 
     public class PlaybackController : IPlaybackController, IDisposable
     {
-        private readonly MediaTrack _currentTrack;
-        private Timer _positionTimer;
+        private MediaTrack _currentTrack;
+        private System.Timers.Timer _positionTimer;
         private Process _playerProcess;
         private CancellationTokenSource _cancellationTokenSource;
 
         public PlaybackController(MediaTrack currentTrack)
         {
             _currentTrack = currentTrack;
-            _positionTimer = new Timer(1000);
+            _positionTimer = new System.Timers.Timer(1000);
             _positionTimer.Elapsed += OnPositionTimerElapsed;
             _positionTimer.AutoReset = true;
             _positionTimer.Enabled = false;
             _cancellationTokenSource = new CancellationTokenSource();
         }
 
+        public event PropertyChangedEventHandler PropertyChanged;
         public event EventHandler<TimeSpan> PositionChanged;
         public event EventHandler PlaybackEnded;
 
@@ -72,7 +63,7 @@ namespace ReconMediaPlayer.Core.Playback
         {
             if (!string.IsNullOrEmpty(path) && File.Exists(path))
             {
-                _currentTrack = new MediaTrack { FilePath = path };
+                _currentTrack = new MediaTrack { PathOrUri = path };
                 Position = TimeSpan.Zero;
                 IsPlaying = true;
                 StartPlayback(path);
@@ -105,7 +96,7 @@ namespace ReconMediaPlayer.Core.Playback
             if (IsPlaying && position >= TimeSpan.Zero && position <= Duration)
             {
                 _playerProcess?.Kill();
-                StartPlayback(_currentTrack.FilePath);
+                StartPlayback(_currentTrack.PathOrUri);
                 Position = position;
             }
         }
