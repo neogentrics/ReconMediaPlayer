@@ -34,7 +34,7 @@ jobs:
       run: dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release -o publish/
 
     - name: Upload Build Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ReconMediaPlayer-v0.1.0-alpha-${{ matrix.os }}
         path: publish/
