@@ -1,8 +1,10 @@
 # Decisions for the owner
 
-Questions the plan needs answered before building starts. Each has a few choices and a recommendation, in plain words. Nothing here is decided until the owner says so; the roadmap is written on the recommendations. The reasons behind them are in the [design note](design-note.md). Written 1 December 2026.
+The questions the plan needed answered before building starts, each with its choices, in plain words. **The owner answered on 1 December 2026: he accepted the recommended choice (A) on all eleven**, and on question 11 added what his computer can test. The answer is written under each question. The reasons behind the choices are in the [design note](design-note.md). Saying yes to these is not yet a go for building: step zero and the alpha start only when the owner says so.
 
 ## 1. What is the app built with?
+
+**Answered 1 December 2026: A.** Keep C# and Avalonia.
 
 - **A. Keep C# and Avalonia, as the empty skeleton already is. (Recommended)** Best for playing video and discs, and it's the language you know. The cost: the suite's shared themes need a small converter, and the app doesn't share JavaScript code with the others.
 - **B. Switch to Electron, like the other apps.** Shares everything directly, but can't play DVDs, DTS or old video formats without a native player bolted on, which brings the same work back.
@@ -10,10 +12,14 @@ Questions the plan needs answered before building starts. Each has a few choices
 
 ## 2. Read aloud from the shared code (`recon-core`): does Media Player take it?
 
+**Answered 1 December 2026: A.** Media Player does not take read aloud.
+
 - **A. No. (Recommended)** A player has nothing to read aloud, and it would mean carrying a second programming system inside the app. The "every app works alone, shares what it needs" rule still holds: it doesn't need it.
 - **B. Yes, as a feature** (for example reading out track names). Costs a lot for very little.
 
 ## 3. Copy-protected discs and commercial DVDs
+
+**Answered 1 December 2026: A.** Copy-protected discs and commercial DVDs are not supported. The Blu-ray drive changes nothing here; see question 11.
 
 Playing a store-bought DVD or Blu-ray means opening its copy protection. The tool for that is GPL, which can't go in a proprietary app, and the law about it differs by country.
 
@@ -25,10 +31,14 @@ Note: step zero also checks whether even *unprotected* DVD menus can ship in the
 
 ## 4. Can a skin contain code?
 
+**Answered 1 December 2026: A.** Skins are data, not code.
+
 - **A. No. A skin is pictures plus a simple layout list. (Recommended)** A skin downloaded from anywhere can't do harm. It does everything a skin needs to do.
 - **B. Yes, full layout language as in the specification.** More power, and a skin from outside could run things on the person's computer.
 
 ## 5. Rare formats
+
+**Answered 1 December 2026: A.** Only tried formats are promised, with a published list. Flash `.swf` is dropped.
 
 The specification lists dozens: DivX menus, Bink, RealMedia, Flash, tracker music and more.
 
@@ -37,20 +47,28 @@ The specification lists dozens: DivX menus, Bink, RealMedia, Flash, tracker musi
 
 ## 6. What does the first alpha hold?
 
+**Answered 1 December 2026: A.** The first alpha is a plain player.
+
 - **A. A plain, solid player: play, queue, subtitles, tags, themes, installer. No skins, no library, no discs. (Recommended)** Useful the day it's installed, and quick to test.
 - **B. Include skins.** The skins are the whole point of the app's name, but they're the riskiest part, and a late alpha is a worse test.
 
 ## 7. Add-ons from outside (visualisers, effects, tag lookups made by other people)
+
+**Answered 1 December 2026: A.** No add-ons from outside for now.
 
 - **A. Not for now. (Recommended)** Add-on code runs inside the app with the same access, so letting strangers write them needs a plan first. The roadmap parks it.
 - **B. Yes, from the start.** Faster to a plug-in system, slower to a safe one.
 
 ## 8. Which systems does the alpha run on?
 
+**Answered 1 December 2026: A.** Alpha on Windows, tested by the automated tests on all three systems; full support for all three at 1.0.
+
 - **A. Windows only for the alpha, built and tested by the automated tests on all three; Mac and Linux are fully supported from 1.0. (Recommended)** You test on the machine you have; the other two are covered by the tests until 1.0.
 - **B. All three from the first alpha.** Matches the suite's promise earlier, and costs a Mac and Linux build to hand around.
 
 ## 9. Codec patents
+
+**Answered 1 December 2026: A.** Ship the player's own decoders everywhere and ask for legal advice before 1.0.
 
 Playing H.264, HEVC, AAC, AC-3 and DTS can carry patent costs that depend on the country and on whether the codec comes with the system. RT Audio Studio chose to leave out the `.m4b` maker on Linux for this reason.
 
@@ -60,6 +78,8 @@ Playing H.264, HEVC, AAC, AC-3 and DTS can carry patent costs that depend on the
 
 ## 10. What comes after the alpha?
 
+**Answered 1 December 2026: A.** The roadmap's order stays.
+
 The roadmap order is: v1.0 finished player, library and playlists, audiobooks, Audio CDs, sound, skins, visualisers, suite links, video discs, CD copying, tracker music.
 
 - **A. Keep that order. (Recommended)** Audiobooks come early because RT Audio Studio will be making them and it needs a place to listen. Skins come after the player is solid.
@@ -67,6 +87,18 @@ The roadmap order is: v1.0 finished player, library and playlists, audiobooks, A
 - **C. Another order you prefer.**
 
 ## 11. Can you test discs?
+
+**Answered 1 December 2026: A, yes.** The Windows PC has a drive that reads CD, DVD and Blu-ray, and the owner has discs ready, so disc work (v1.3, v1.8 and v1.9) can be tested for real on Windows, Blu-ray included. Mac and Linux drives are untested, and the notes say so.
+
+**What the Blu-ray drive changes.** A drive that can *read* Blu-ray doesn't by itself make Blu-ray *playback* possible. What each kind of disc needs:
+
+| Disc | What it needs | Fits the licence-safe player? |
+|---|---|---|
+| A Blu-ray data disc holding ordinary files (an `.mkv`, `.mp4`) | Nothing special: it plays as files from v1.0. | Yes. |
+| A home-made or unprotected Blu-ray video disc (a `BDMV` folder, an image, or the disc) | The player's Blu-ray reader (libbluray, LGPL 2.1, as we understand it). It plays the main movie and the chapters. Menus built in Java, which many Blu-rays use, are not played by the common players, and won't be promised. | Probably yes. **Check** in step zero: is the Blu-ray part in the licence-safe build. |
+| A shop-bought Blu-ray | The AACS copy-protection keys, and for some discs BD+ as well. The part that opens AACS is separate, and the keys have to come from somewhere. | Not planned (decision 3). |
+
+So the plan for the owner's drive is: the first test is whether the player can open an unprotected Blu-ray that he made himself, and the roadmap adds Blu-ray to v1.8 for exactly that. Shop-bought discs will not play, and the app says why in plain words instead of showing a blank screen. Copying Blu-rays is not planned.
 
 Audio CDs and DVDs need a working drive and a few discs to try, including a scratched one.
 

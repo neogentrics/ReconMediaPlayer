@@ -1,6 +1,6 @@
 # Design note: how Recon Media Player is built
 
-Written 1 December 2026 by the Dev Department, with the roadmap. For each main choice: the options, what each costs, and the pick with its reason. The picks are proposals until the owner answers [decisions](decisions.md). Facts about licences came from the projects' own pages and are marked **check** where step zero or the first `THIRD_PARTY_NOTICES.md` must confirm them from the real package. This is not legal advice.
+Written 1 December 2026 by the Dev Department, with the roadmap. For each main choice: the options, what each costs, and the pick with its reason. The owner accepted all the picks on 1 December 2026 ([decisions](decisions.md)); building starts only when he says so. Facts about licences came from the projects' own pages and are marked **check** where step zero or the first `THIRD_PARTY_NOTICES.md` must confirm them from the real package. This is not legal advice.
 
 ## The one thing that is different from the other apps
 
@@ -73,6 +73,7 @@ A bad skin must never stop the app opening: it falls back to the plain window. A
 | Tracker music | libopenmpt | BSD | v1.10. |
 | Game music | Game_Music_Emu | LGPL 2.1 | v1.10, dynamic. |
 | MIDI | FluidSynth | LGPL 2.1 | v1.10, dynamic. |
+| Blu-ray (unprotected) | libbluray, inside the player | LGPL 2.1, **check** it is in the licence-safe build | v1.8. Java menus (BD-J) aren't played. Shop-bought discs need AACS keys and aren't planned. |
 | C64 SID | none yet | the common player (libsidplayfp) is GPL | Blocked; see Later. |
 | Raw CD reading for copying | our own per system | ours | The usual free libraries (cdparanoia, libcdio) are GPL. |
 | Updates and installers | Velopack | MIT, **check** | Installer and self-update for .NET apps on Windows, Mac and Linux. The other apps use Electron's updater, which doesn't apply here. |

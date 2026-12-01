@@ -10,7 +10,7 @@ tags: [roadmap, planning]
 
 Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). It isn't scheduled: the owner starts building it when he chooses.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the questions waiting for the owner are in [decisions](docs/decisions.md). Nothing is built beyond the empty skeleton, so every status below is *Planned*.
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers to the eleven questions (all of them the recommended choice) are in [decisions](docs/decisions.md). Nothing is built beyond the skeleton, which doesn't yet build, so every status below is *Planned*. The owner has not yet said to start step zero.
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
@@ -35,7 +35,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [v1.5](#v15--skins) | Skins and the mini-player | Planned |
 | [v1.6](#v16--visualisers) | Visualisers | Planned |
 | [v1.7](#v17--the-suite) | Working with the other apps | Planned |
-| [v1.8](#v18--video-discs) | DVDs and video discs | Planned, 🛡️ |
+| [v1.8](#v18--video-discs) | DVDs, Blu-ray and video discs | Planned, 🛡️ |
 | [v1.9](#v19--copying-cds) | Copying Audio CDs to files | Planned, 🛡️ |
 | [v1.10](#v110--tracker-and-game-music) | Tracker and game music | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
@@ -49,7 +49,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 |---|:-:|---|
 | Project setup | M | Move the skeleton to the current long-term .NET (10; 8 stopped getting security fixes on 10 November 2026). Add tests, CI on all three systems, a `THIRD_PARTY_NOTICES.md`, and remove the plugin and skin code that isn't wired to anything. |
 | Video under a skinned window | L | Play a video in a window with an odd shape and see-through corners, with buttons *on top of* the picture. On some systems a video is drawn in its own little window that sits above everything, so the buttons vanish. The test shows which method works on each system. |
-| What is actually in the player we'd ship | S | Read the exact LibVLC package we'd ship and list every part and its licence. In particular: is any part GPL, and does the DVD-menu part come in the licence-safe build? Settles whether v1.8 can exist as planned. 🛡️ |
+| What is actually in the player we'd ship | S | Read the exact LibVLC package we'd ship and list every part and its licence. In particular: is any part GPL, and does the DVD-menu part come in the licence-safe build, and does the Blu-ray part? Settles whether v1.8 can exist as planned. 🛡️ |
 | Hear it and see it | M | Get the sound out of the player as numbers, for the equaliser and the visualiser, while it still plays in step with the picture on all three systems. |
 | Tests that need no media we don't own | S | Make tiny test sound and picture files in the tests themselves, so the repository never holds a copyrighted file. |
 
@@ -117,7 +117,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 ## v1.3 — Audio CDs
 
-🙋 🛡️ The disc itself, with no copying yet. It needs a CD drive to test, so the owner's drive and a few discs are part of the plan (decision 11).
+🙋 🛡️ The disc itself, with no copying yet. The owner's Windows PC has a drive and he has discs, so this is tested for real there (decision 11). Mac and Linux drives are untested and the notes say so.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -177,17 +177,19 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 ## v1.8 — Video discs
 
-🛡️ Held back until step zero says the DVD-menu part is licence-safe (decision 3). Without that, this release shrinks to playing the main movie of a disc, or is dropped.
+🛡️ Held back until step zero says the DVD-menu and Blu-ray parts are licence-safe (decision 3). Without the DVD menus, this release shrinks to playing the main movie of a disc, or is dropped. Tested for real on the owner's Windows drive, which reads Blu-ray, with discs he made himself.
 
 | Feature | Size | Details |
 |---|:-:|---|
 | 🙋 DVD folders and images | L | `VIDEO_TS` folders and `.iso` files that aren't copy-protected: menus, chapters, audio and subtitle tracks. |
 | 🙋 DVD in the drive | M | The same for an unprotected disc in the drive. |
+| 🙋 Blu-ray folders, images and discs | L | An unprotected Blu-ray (a `BDMV` folder, an `.iso`, or the disc in the drive): the main movie, chapters, audio and subtitle tracks. Blu-ray menus written in Java are not played and aren't promised. A Blu-ray that is only a data disc of ordinary files already plays from v1.0, with no disc code. |
+| Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
 
-Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3).
+Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3). Being able to read a Blu-ray in the drive doesn't change that.
 
-**Test:** a home-made DVD folder made by the tests; menus, chapter jump and subtitle switch work on all three systems.
+**Test:** a home-made DVD folder made by the tests; menus, chapter jump and subtitle switch work on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
 ## v1.9 — Copying CDs
 
@@ -221,7 +223,8 @@ Ideas with no date. The reason each one waits is stated.
 |---|:-:|---|
 | Disc images and 1:1 backups | L | Making an `.iso` of a data disc or an unprotected DVD, with a checksum. Needs v1.9's disc-reading code first. |
 | Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
-| Commercial DVDs and Blu-ray | L | Needs copy-protection keys and legal advice in each country (decision 3). Not planned. |
+| Commercial DVDs and Blu-ray | L | Needs copy-protection keys (AACS for Blu-ray, and BD+ on some) and legal advice in each country (decision 3). Not planned, even with a drive that reads them. |
+| Copying Blu-rays | L | Not planned. The disc-reading code in v1.9 is for Audio CDs. |
 | C64 `.sid` | M | The common player is GPL, so it can't be built in. Needs a licence-safe one. |
 | Interactive Flash `.swf` | L | Flash is gone and an old file is a risky thing to run. Probably never. |
 | Rare video | M | DivX menus, Bink, RealMedia and the rest: whatever the player engine plays is a bonus, and a list says which. Nothing is promised. |
