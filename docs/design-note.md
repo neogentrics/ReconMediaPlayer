@@ -119,7 +119,7 @@ A player opens untrusted files all day. Rules:
 
 ## 10. The skeleton that exists now
 
-The repository holds a first app shell, plugin interfaces, a stub equaliser, a stub disc manager and ripper, a playlist manager and a skin loader: about 540 lines, none of it playing anything, and the app doesn't yet reference LibVLC. Step zero keeps the app shell and the skin manifest idea, and removes the plug-in interfaces and stubs that nothing uses, so the code starts honest.
+The repository holds a first app shell, plugin interfaces, a stub equaliser, a stub disc manager and ripper, a playlist manager and a skin loader: about 540 lines, none of it playing anything, and the app doesn't yet reference LibVLC. It doesn't build today either: `OpticalDiscManager.cs` lines 35 and 36 write `''` where `'\'` is needed, so CI on `main` has been red since the skeleton went in. This pull request leaves it alone, since it is planning only. Step zero keeps the app shell and the skin manifest idea, and removes the plug-in interfaces and stubs that nothing uses, so the code starts honest.
 
 ## Sources
 
