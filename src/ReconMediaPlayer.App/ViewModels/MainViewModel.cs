@@ -12,7 +12,7 @@ public partial class MainViewModel : ObservableObject
     private string _currentTrackTitle = "No Media Loaded";
 
     [ObservableProperty]
-    private string _currentArtist = "Recon Media Player v1.0";
+    private string _currentArtist = "Recon Media Player";
 
     [ObservableProperty]
     private TimeSpan _position = TimeSpan.Zero;

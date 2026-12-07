@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repository's plan and policy files: roadmap, licence, contributing, code of conduct, security, support, issue and pull request templates, and a code owner.
 
 ### Changed
+- The project builds on .NET 10 and has automated tests, which make their own tiny test sounds and pictures.
+- The unused starting code (plug-in contracts, skin loader, equaliser, disc and ripping stubs) is removed until the release that needs it.
 - The README says plainly where the project stands: an early skeleton, not yet usable.
 
 ## [0.1.0-alpha]
