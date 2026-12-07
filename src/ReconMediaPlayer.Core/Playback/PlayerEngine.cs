@@ -6,6 +6,7 @@ namespace ReconMediaPlayer.Core.Playback;
 public enum PlayerState
 {
     Stopped,
+    Opening,
     Playing,
     Paused,
     Ended,
@@ -56,12 +57,22 @@ public sealed class PlayerEngine : IDisposable
         _player.EndReached += (_, _) => Change(PlayerState.Ended);
         _player.EncounteredError += (_, _) => Change(PlayerState.Failed);
         _player.TimeChanged += (_, _) => TimeChanged?.Invoke();
-        _player.LengthChanged += (_, _) => TimeChanged?.Invoke();
+        _player.LengthChanged += (_, e) =>
+        {
+            if (e.Length > 0) HasLength = true;
+            TimeChanged?.Invoke();
+        };
     }
 
     public PlayerState State { get; private set; }
 
     public string? Path { get; private set; }
+
+    /// <summary>
+    /// True once the engine has worked out how long the current file is. A broken file can
+    /// "end" like a good one, but never gets this far.
+    /// </summary>
+    public bool HasLength { get; private set; }
 
     public TimeSpan Position => _disposed ? TimeSpan.Zero : FromMilliseconds(_player.Time);
 
@@ -136,7 +147,7 @@ public sealed class PlayerEngine : IDisposable
     {
         if (_disposed) return;
         if (State == PlayerState.Paused) _player.SetPause(false);
-        else if (State != PlayerState.Playing && Path is not null) Start(TimeSpan.Zero);
+        else if (State is not (PlayerState.Playing or PlayerState.Opening) && Path is not null) Start(TimeSpan.Zero);
     }
 
     public void Pause()
@@ -178,6 +189,9 @@ public sealed class PlayerEngine : IDisposable
     {
         // A finished player has to be stopped before it will start again.
         _player.Stop();
+        // Said at once, so a late message about the file before is not taken for this one.
+        HasLength = false;
+        Change(PlayerState.Opening);
         _media?.Dispose();
         _media = new Media(_vlc, Path!, FromType.FromPath);
         if (from > TimeSpan.Zero)

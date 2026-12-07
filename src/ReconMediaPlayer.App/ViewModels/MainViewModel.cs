@@ -2,6 +2,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Queue;
 
 namespace ReconMediaPlayer.App.ViewModels;
 
@@ -9,11 +10,13 @@ public partial class MainViewModel : ObservableObject
 {
     private const string Nothing = "Open a file or a folder, or drop one here";
 
-    private List<string> _files = [];
-    private int _index;
     private bool _fromEngine;
+    private bool _over;    // its end or failure has been dealt with
+    private int _failures; // files in a row that never played
 
     public PlayerEngine Engine { get; }
+
+    public PlayQueue Queue { get; } = new();
 
     public MainViewModel(PlayerEngine engine)
     {
@@ -25,6 +28,8 @@ public partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
+    public IReadOnlyList<string> RepeatChoices { get; } = ["Repeat off", "Repeat all", "Repeat one"];
+
     [ObservableProperty] private string _title = Nothing;
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private double _positionSeconds;
@@ -35,25 +40,84 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private double _speed = 1.0;
     [ObservableProperty] private bool _isPlaying;
     [ObservableProperty] private bool _hasPicture;
+    [ObservableProperty] private bool _showQueue;
+    [ObservableProperty] private bool _shuffle;
+    [ObservableProperty] private int _repeatIndex;
 
-    /// <summary>Plays the given files and folders from the first one.</summary>
+    /// <summary>Replaces the queue with the given files, folders or playlist, and plays it.</summary>
     public void Open(IEnumerable<string> paths)
     {
-        var files = MediaFiles.Expand(paths);
-        if (files.Count == 0)
+        var source = QueueSources.Load(paths);
+        if (source.Items.Count == 0)
         {
-            Message = "Nothing there that can be played.";
+            Message = WhyNothing(source);
             return;
         }
-        _files = files;
-        PlayAt(0);
+        Queue.Replace(source.Items, source.Style);
+        _failures = 0;
+        PlayItem(Queue.Next());
+    }
+
+    /// <summary>Puts them at the end of the queue. An empty queue starts playing.</summary>
+    public void Add(IEnumerable<string> paths)
+    {
+        var source = QueueSources.Load(paths);
+        if (source.Items.Count == 0)
+        {
+            Message = WhyNothing(source);
+            return;
+        }
+        var wasEmpty = Queue.Items.Count == 0;
+        Queue.Add(source.Items);
+        if (!wasEmpty) return;
+        Queue.Style = source.Style;
+        PlayItem(Queue.Next());
+    }
+
+    public void PlayChosen(QueueItem item)
+    {
+        Queue.Select(item);
+        _failures = 0;
+        PlayItem(Queue.Current);
+    }
+
+    public void Remove(IReadOnlyCollection<QueueItem> items)
+    {
+        var wasActive = Engine.State is PlayerState.Playing or PlayerState.Opening or PlayerState.Paused;
+        if (!Queue.Remove(items)) return;
+
+        // The one playing was taken out.
+        if (Queue.Current is not null && wasActive) PlayItem(Queue.Current);
+        else
+        {
+            Engine.Stop();
+            Title = Queue.Current?.Title ?? Nothing;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearQueue() => Remove([.. Queue.Items]);
+
+    public void Save(string path)
+    {
+        try
+        {
+            M3u.Write(path, Queue.Items, Queue.Style);
+            Message = "";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Message = $"Couldn't save the playlist: {e.Message}";
+        }
     }
 
     [RelayCommand]
     private void PlayPause()
     {
         if (Engine.State == PlayerState.Playing) Engine.Pause();
-        else Engine.Play();
+        else if (Engine.State == PlayerState.Paused) Engine.Play();
+        else if (Queue.Current is not null) PlayItem(Queue.Current);
+        else PlayItem(Queue.Next());
     }
 
     [RelayCommand]
@@ -62,15 +126,17 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Next()
     {
-        if (_index + 1 < _files.Count) PlayAt(_index + 1);
+        _failures = 0;
+        PlayItem(Queue.Next());
     }
 
     [RelayCommand]
     private void Previous()
     {
         // As players usually do: go to the start first, then to the file before.
-        if (Engine.Position > TimeSpan.FromSeconds(3) || _index == 0) Engine.Seek(TimeSpan.Zero);
-        else PlayAt(_index - 1);
+        _failures = 0;
+        if (Engine.Position <= TimeSpan.FromSeconds(3) && Queue.Previous() is { } before) PlayItem(before);
+        else Engine.Seek(TimeSpan.Zero);
     }
 
     partial void OnPositionSecondsChanged(double value)
@@ -84,14 +150,48 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnSpeedChanged(double value) => Engine.Speed = value;
 
-    private void PlayAt(int index)
+    partial void OnShuffleChanged(bool value) => Queue.Shuffle = value;
+
+    partial void OnRepeatIndexChanged(int value) => Queue.Repeat = (RepeatMode)Math.Max(0, value);
+
+    private void PlayItem(QueueItem? item)
     {
-        _index = index;
-        var path = _files[index];
-        Title = Path.GetFileNameWithoutExtension(path);
+        if (item is null) return;
+        Title = item.Title;
         Message = "";
         HasPicture = false;
-        Engine.Open(path);
+        _over = false;
+        SetTime(TimeSpan.Zero, TimeSpan.Zero);
+
+        if (item.Problem == QueueProblem.None)
+        {
+            Engine.Open(item.Path);
+            return;
+        }
+        Engine.Stop();
+        _over = true;
+        MoveOn(item.Problem switch
+        {
+            QueueProblem.WebAddress => $"{item.Title} is a web address, which this version doesn't play.",
+            QueueProblem.OtherComputer => $"{item.Title} is on another computer, so a playlist may not open it.",
+            _ => $"{item.Title} is a playlist inside a playlist, which isn't played."
+        });
+    }
+
+    /// <summary>Skips a file that can't play, but never goes round a queue of them for ever.</summary>
+    private void MoveOn(string why)
+    {
+        if (++_failures < Queue.Items.Count && Queue.Next() is { } next)
+        {
+            // Posted, so a long run of bad entries doesn't nest.
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (Queue.Current != next) return;
+                PlayItem(next);
+                if (Message.Length == 0) Message = why;
+            });
+        }
+        Message = why;
     }
 
     private void OnStateChanged()
@@ -99,11 +199,17 @@ public partial class MainViewModel : ObservableObject
         IsPlaying = Engine.State == PlayerState.Playing;
         switch (Engine.State)
         {
-            case PlayerState.Ended:
-                Next();
+            case PlayerState.Ended when !_over:
+                _over = true;
+                // Stop if the whole queue "ended" without one readable file, or repeat
+                // would go round broken files for ever.
+                if (Engine.HasLength) _failures = 0;
+                else if (++_failures >= Queue.Items.Count) break;
+                PlayItem(Queue.Next(finished: true));
                 break;
-            case PlayerState.Failed:
-                Message = $"Can't play {Path.GetFileName(Engine.Path)}.";
+            case PlayerState.Failed when !_over:
+                _over = true;
+                MoveOn($"Can't play {Path.GetFileName(Engine.Path)}.");
                 break;
             case PlayerState.Stopped:
                 HasPicture = false;
@@ -114,7 +220,9 @@ public partial class MainViewModel : ObservableObject
 
     private void OnTimeChanged()
     {
-        if (Engine.State is PlayerState.Playing or PlayerState.Paused) SetTime(Engine.Position, Engine.Duration);
+        if (Engine.State is not (PlayerState.Playing or PlayerState.Paused)) return;
+        if (Engine.Position > TimeSpan.Zero) _failures = 0;
+        SetTime(Engine.Position, Engine.Duration);
     }
 
     private void SetTime(TimeSpan position, TimeSpan duration)
@@ -125,6 +233,10 @@ public partial class MainViewModel : ObservableObject
         _fromEngine = false;
         TimeText = $"{Clock(position)} / {Clock(duration)}";
     }
+
+    private static string WhyNothing(QueueSource source) => source.Unreadable.Count > 0
+        ? $"Couldn't read {Path.GetFileName(source.Unreadable[0])}."
+        : "Nothing there that can be played.";
 
     internal static string Clock(TimeSpan time) =>
         time.TotalHours >= 1 ? time.ToString(@"h\:mm\:ss") : time.ToString(@"m\:ss");
