@@ -113,14 +113,14 @@ public sealed class SubtitleTests : IDisposable
         if (!Ffmpeg.TryMake(video, "-f lavfi -i color=blue:size=320x240:rate=25 -t 20 -pix_fmt yuv420p -c:v libx264")) return;
         Put("blue.srt", Srt);
         _engine.Open(video);
-        await Until(() => WhitePixels() > 50);
+        await Until(() => WhitePixels() > 50, Seen);
         _engine.Pause();
         await Until(() => _engine.State == PlayerState.Paused);
 
         _engine.SubtitleStyle = new SubtitleStyle(Colour: 0xFFFF00);
         _engine.Play();
 
-        await Until(() => Count((r, g, b) => r > 200 && g > 200 && b < 80) > 20);
+        await Until(() => Count((r, g, b) => r > 200 && g > 200 && b < 80) > 20, Seen);
     }
 
     [Fact]
@@ -177,12 +177,30 @@ public sealed class SubtitleTests : IDisposable
         return read ? count : -1;
     }
 
-    private static async Task Until(Func<bool> condition)
+    // What the picture holds, to explain a failure on a system we can't look at.
+    private string Seen()
+    {
+        var colours = new Dictionary<int, int>();
+        var size = "no picture";
+        _engine.Video.TryRead((buffer, width, height) =>
+        {
+            size = $"{width}x{height}";
+            for (var i = 0; i < width * height; i++)
+            {
+                var colour = Marshal.ReadInt32(buffer, i * 4) & 0xE0E0E0;
+                colours[colour] = colours.GetValueOrDefault(colour) + 1;
+            }
+        });
+        var most = string.Join(", ", colours.OrderByDescending(c => c.Value).Take(6).Select(c => $"{c.Key:X6}:{c.Value}"));
+        return $"{_engine.State} at {_engine.Position}, track {_engine.SubtitleTrack} of {_engine.SubtitleTracks.Count}, {size}, {most}";
+    }
+
+    private static async Task Until(Func<bool> condition, Func<string>? seen = null)
     {
         var end = DateTime.UtcNow.AddSeconds(20);
         while (!condition())
         {
-            Assert.True(DateTime.UtcNow < end, "Timed out");
+            if (DateTime.UtcNow >= end) Assert.Fail($"Timed out. {seen?.Invoke()}");
             await Task.Delay(50);
         }
     }
