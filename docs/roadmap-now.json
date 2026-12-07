@@ -1,0 +1,38 @@
+{
+  "now": {
+    "title": "The first alpha is being built: the play queue",
+    "note": "Playing audio and video works and is merged. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
+    "items": [
+      {
+        "title": "Done",
+        "text": "Step zero, and the first of nine alpha features: open, play, seek, speed, full screen."
+      },
+      {
+        "title": "Now",
+        "text": "The play queue, with M3U load and save."
+      },
+      {
+        "title": "Then",
+        "text": "Subtitles and tracks, now playing, remember your place, keyboard, themes, Open With, the Windows installer."
+      }
+    ]
+  },
+  "waiting": {
+    "title": "Try the Windows build, and one DVD question",
+    "text": "Play a video and a song, drag the position bar, drop a folder on the window. The DVD question is under Decisions."
+  },
+  "questions": [
+    {
+      "q": "How far is 1.0?",
+      "a": "The alpha has 9 features and 1.0 adds 8 more. 1 of those 17 is merged. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
+    },
+    {
+      "q": "Will DVD menus work?",
+      "a": "No. The part that draws them is GPL, which can't go in a proprietary app."
+    },
+    {
+      "q": "Why won't a lone .ac3 file play on Windows?",
+      "a": "Its reader is GPL. The same sound inside a video plays."
+    }
+  ]
+}

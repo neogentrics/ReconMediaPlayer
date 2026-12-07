@@ -8,9 +8,9 @@ tags: [roadmap, planning]
 
 # Roadmap
 
-Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). It isn't scheduled: the owner starts building it when he chooses.
+Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). Building started on 7 December 2026.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers to the eleven questions (all of them the recommended choice) are in [decisions](docs/decisions.md). Nothing is built beyond the skeleton, which compiles but plays nothing, so every status below is *Planned*. Step zero began on 7 December 2026; what it found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers to the eleven questions (all of them the recommended choice) are in [decisions](docs/decisions.md). Step zero is done and the first alpha is being built; nothing is released. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
@@ -25,8 +25,8 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 
 | Release | Theme | Status |
 |---|---|---|
-| [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | In progress |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | Planned |
+| [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Being built |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -59,7 +59,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 Play audio and video | L | Open a file, a folder or a drag-and-drop; play, pause, stop, seek, volume, mute, speed 0.5× to 2×, full screen. Plays what the player engine plays, with a published list of what was tried. |
+| ✅ 🙋 Play audio and video | L | Open a file, a folder or a drag-and-drop; play, pause, stop, seek, volume, mute, speed 0.5× to 2×, full screen. Plays what the player engine plays, with a published list of what was tried. |
 | Play queue | M | The list of what's next: add, remove, reorder, shuffle, repeat. Saved as M3U or M3U8 and loaded from them. |
 | Subtitles and tracks | M | Pick the audio track and subtitle track; load an `.srt`, `.vtt` or `.ass` file next to the video; change size and colour. |
 | Now playing | S | Title, artist, album and cover, read from the file's tags. Falls back to the file name. |
@@ -177,11 +177,11 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 ## v1.8 — Video discs
 
-🛡️ Held back until step zero says the DVD-menu and Blu-ray parts are licence-safe (decision 3). Without the DVD menus, this release shrinks to playing the main movie of a disc, or is dropped. Tested for real on the owner's Windows drive, which reads Blu-ray, with discs he made himself.
+🛡️ Step zero found that DVD menus can't ship (that part is GPL) and Blu-ray reading can. What is left for DVDs is open: decision 12. Tested for real on the owner's Windows drive, which reads Blu-ray, with discs made at home.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 DVD folders and images | L | `VIDEO_TS` folders and `.iso` files that aren't copy-protected: menus, chapters, audio and subtitle tracks. |
+| 🙋 DVD folders and images | L | The video files of a `VIDEO_TS` folder or `.iso` that isn't copy-protected, played as ordinary files. No DVD menus. Untested; see decision 12. |
 | 🙋 DVD in the drive | M | The same for an unprotected disc in the drive. |
 | 🙋 Blu-ray folders, images and discs | L | An unprotected Blu-ray (a `BDMV` folder, an `.iso`, or the disc in the drive): the main movie, chapters, audio and subtitle tracks. Blu-ray menus written in Java are not played and aren't promised. A Blu-ray that is only a data disc of ordinary files already plays from v1.0, with no disc code. |
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
@@ -189,7 +189,7 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3). Being able to read a Blu-ray in the drive doesn't change that.
 
-**Test:** a home-made DVD folder made by the tests; menus, chapter jump and subtitle switch work on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
+**Test:** a home-made DVD folder made by the tests; its video files play and the subtitle switch works on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
 ## v1.9 — Copying CDs
 
