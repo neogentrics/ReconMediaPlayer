@@ -1,12 +1,15 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Queue;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -35,6 +38,18 @@ public partial class MainWindow : Window
 
         OpenFileButton.Click += OpenFiles;
         OpenFolderButton.Click += OpenFolder;
+        AddFilesButton.Click += AddFiles;
+        AddFolderButton.Click += AddFolder;
+        SaveButton.Click += SaveQueue;
+        UpButton.Click += (_, _) => MoveSelected(-1);
+        DownButton.Click += (_, _) => MoveSelected(1);
+        RemoveButton.Click += (_, _) => RemoveSelected();
+        QueueList.DoubleTapped += (_, e) =>
+        {
+            if ((e.Source as Control)?.DataContext is QueueItem item) Model.PlayChosen(item);
+        };
+        // Before the list handles the arrows itself.
+        QueueList.AddHandler(KeyDownEvent, OnQueueKey, RoutingStrategies.Tunnel);
         FullScreenButton.Click += (_, _) => ToggleFullScreen();
         Stage.DoubleTapped += (_, _) => ToggleFullScreen();
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -65,8 +80,10 @@ public partial class MainWindow : Window
 
         // In full screen the picture takes the whole window and the controls lie on top of it.
         TopBar.IsVisible = !enter;
+        QueuePanel.IsVisible = !enter && Model.ShowQueue;
         Grid.SetRow(Stage, enter ? 0 : 1);
         Grid.SetRowSpan(Stage, enter ? 3 : 1);
+        Grid.SetColumnSpan(Stage, enter ? 2 : 1);
         Controls.VerticalAlignment = VerticalAlignment.Bottom;
         ShowControls();
     }
@@ -91,34 +108,106 @@ public partial class MainWindow : Window
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.HasPicture) && !Model.HasPicture) Video.Clear();
+        if (e.PropertyName == nameof(MainViewModel.ShowQueue)) QueuePanel.IsVisible = Model.ShowQueue && !IsFullScreen;
         if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - Recon Media Player";
     }
 
-    private async void OpenFiles(object? sender, RoutedEventArgs e)
+    private async void OpenFiles(object? sender, RoutedEventArgs e) => OpenItems(await PickFiles("Open"));
+
+    private async void OpenFolder(object? sender, RoutedEventArgs e) => OpenItems(await PickFolder("Open folder"));
+
+    private async void AddFiles(object? sender, RoutedEventArgs e) => AddItems(await PickFiles("Add to the queue"));
+
+    private async void AddFolder(object? sender, RoutedEventArgs e) => AddItems(await PickFolder("Add a folder to the queue"));
+
+    private async void SaveQueue(object? sender, RoutedEventArgs e)
     {
-        var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        if (Model.Queue.Items.Count == 0) return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Open",
+            Title = "Save the queue",
+            SuggestedFileName = "playlist",
+            DefaultExtension = "m3u8",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("M3U8 playlist") { Patterns = ["*.m3u8"] },
+                new FilePickerFileType("M3U playlist") { Patterns = ["*.m3u"] }
+            ]
+        });
+        if (file?.TryGetLocalPath() is { } path) Model.Save(path);
+    }
+
+    private Task<IReadOnlyList<IStorageFile>> PickFiles(string title) =>
+        StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Sound and video") { Patterns = MediaFiles.Extensions.Select(x => "*" + x).ToList() },
+                new FilePickerFileType("Sound, video and playlists")
+                {
+                    Patterns = MediaFiles.Extensions.Append(".m3u").Append(".m3u8").Select(x => "*" + x).ToList()
+                },
                 FilePickerFileTypes.All
             ]
         });
-        OpenItems(picked);
-    }
 
-    private async void OpenFolder(object? sender, RoutedEventArgs e)
+    private Task<IReadOnlyList<IStorageFolder>> PickFolder(string title) =>
+        StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
+
+    // Dropped on the queue adds to it; dropped anywhere else plays at once.
+    private void OnDrop(object? sender, DragEventArgs e)
     {
-        OpenItems(await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Open folder" }));
+        var items = e.DataTransfer.TryGetFiles() ?? [];
+        var onQueue = e.Source is Visual source && (source == QueuePanel || QueuePanel.IsVisualAncestorOf(source));
+        if (onQueue) AddItems(items);
+        else OpenItems(items);
     }
-
-    private void OnDrop(object? sender, DragEventArgs e) => OpenItems(e.DataTransfer.TryGetFiles() ?? []);
 
     private void OpenItems(IEnumerable<IStorageItem> items)
     {
-        var paths = items.Select(i => i.TryGetLocalPath()).OfType<string>().ToList();
+        var paths = LocalPaths(items);
         if (paths.Count > 0) Model.Open(paths);
+    }
+
+    private void AddItems(IEnumerable<IStorageItem> items)
+    {
+        var paths = LocalPaths(items);
+        if (paths.Count > 0) Model.Add(paths);
+    }
+
+    private static List<string> LocalPaths(IEnumerable<IStorageItem> items) =>
+        items.Select(i => i.TryGetLocalPath()).OfType<string>().ToList();
+
+    private List<QueueItem> Selected() =>
+        Model.Queue.Items.Where(i => QueueList.SelectedItems!.Contains(i)).ToList();
+
+    private void RemoveSelected()
+    {
+        var selected = Selected();
+        if (selected.Count > 0) Model.Remove(selected);
+    }
+
+    private void MoveSelected(int by)
+    {
+        var selected = Selected();
+        if (selected.Count == 0) return;
+        // A block already against the end stays as it is.
+        var edge = by < 0 ? 0 : Model.Queue.Items.Count - 1;
+        if (selected.Contains(Model.Queue.Items[edge])) return;
+        if (by > 0) selected.Reverse();
+        foreach (var item in selected) Model.Queue.Move(item, by);
+        QueueList.SelectedItems!.Clear();
+        foreach (var item in selected) QueueList.SelectedItems.Add(item);
+    }
+
+    private void OnQueueKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete) RemoveSelected();
+        else if (e.Key == Key.Enter && QueueList.SelectedItem is QueueItem item) Model.PlayChosen(item);
+        else if (e.Key == Key.Up && e.KeyModifiers == KeyModifiers.Alt) MoveSelected(-1);
+        else if (e.Key == Key.Down && e.KeyModifiers == KeyModifiers.Alt) MoveSelected(1);
+        else return;
+        e.Handled = true;
     }
 }

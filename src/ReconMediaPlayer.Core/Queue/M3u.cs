@@ -1,0 +1,191 @@
+using System.Globalization;
+using System.Text;
+
+namespace ReconMediaPlayer.Core.Queue;
+
+/// <summary>The parts of a playlist file that are not entries, kept for saving it again.</summary>
+public sealed record M3uStyle(
+    IReadOnlyList<string> Header,
+    IReadOnlyList<string> Trailer,
+    string NewLine,
+    bool FinalNewLine,
+    Encoding Encoding);
+
+public sealed record M3uList(List<QueueItem> Items, M3uStyle Style);
+
+/// <summary>
+/// Reads and writes M3U and M3U8 playlists. A playlist may come from anyone, so reading one
+/// never touches the files it names, and entries on the web or on another computer are kept
+/// but not played.
+/// </summary>
+public static class M3u
+{
+    private const int MaxBytes = 8 * 1024 * 1024;
+
+    private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
+    private static readonly Encoding Utf8WithMark = new UTF8Encoding(true, true);
+
+    public static bool IsPlaylist(string path)
+    {
+        var extension = Path.GetExtension(path);
+        return extension.Equals(".m3u", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".m3u8", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <exception cref="IOException">The file can't be read or is too big to be a playlist.</exception>
+    /// <exception cref="UnauthorizedAccessException">The person may not read it.</exception>
+    public static M3uList Read(string path)
+    {
+        path = Path.GetFullPath(path);
+        if (new FileInfo(path).Length > MaxBytes) throw new IOException("Too big to be a playlist.");
+        var (text, encoding) = Decode(File.ReadAllBytes(path));
+        var folder = Path.GetDirectoryName(path)!;
+
+        var newLine = text.Contains("\r\n") ? "\r\n" : "\n";
+        var finalNewLine = text.EndsWith('\n');
+        var lines = text.Split(newLine).ToList();
+        if (finalNewLine) lines.RemoveAt(lines.Count - 1);
+
+        var header = new List<string>();
+        var items = new List<QueueItem>();
+        var block = new List<string>();
+        foreach (var line in lines)
+        {
+            var trimmed = line.Trim();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+            {
+                // Everything before the first #EXTINF or file belongs to the whole list.
+                if (items.Count == 0 && block.Count == 0 && !trimmed.StartsWith("#EXTINF", StringComparison.OrdinalIgnoreCase))
+                    header.Add(line);
+                else
+                    block.Add(line);
+                continue;
+            }
+            items.Add(Entry(trimmed, line, block, folder));
+            block = [];
+        }
+
+        return new M3uList(items, new M3uStyle(header, block, newLine, finalNewLine, encoding));
+    }
+
+    public static void Write(string path, IEnumerable<QueueItem> items, M3uStyle? style = null)
+    {
+        path = Path.GetFullPath(path);
+        var folder = Path.GetDirectoryName(path)!;
+        style ??= new M3uStyle(["#EXTM3U"], [], Environment.NewLine, true, Utf8);
+
+        var lines = new List<string>(style.Header);
+        foreach (var item in items)
+        {
+            lines.AddRange(item.Lines ?? [string.Create(CultureInfo.InvariantCulture, $"#EXTINF:-1,{OneLine(item.Title)}")]);
+            lines.Add(PathToWrite(item, folder));
+        }
+        lines.AddRange(style.Trailer);
+
+        var text = string.Join(style.NewLine, lines) + (style.FinalNewLine ? style.NewLine : "");
+        var encoding = style.Encoding;
+        // An old-style list can't hold every letter: switch rather than write question marks.
+        if (encoding.GetString(encoding.GetBytes(text)) != text) encoding = Utf8WithMark;
+
+        // Written beside the target first, so a failure leaves the old playlist as it was.
+        var temporary = path + ".saving";
+        try
+        {
+            File.WriteAllBytes(temporary, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    private static (string Text, Encoding Encoding) Decode(byte[] bytes)
+    {
+        if (bytes.AsSpan().StartsWith(Utf8WithMark.Preamble))
+            return (Encoding.UTF8.GetString(bytes.AsSpan(3)), Utf8WithMark);
+        try
+        {
+            return (Utf8.GetString(bytes), Utf8);
+        }
+        catch (DecoderFallbackException)
+        {
+            // Older .m3u files use the Western Windows alphabet.
+            var western = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
+            return (western.GetString(bytes), western);
+        }
+    }
+
+    private static QueueItem Entry(string value, string line, List<string> block, string folder)
+    {
+        var title = block
+            .Where(l => l.TrimStart().StartsWith("#EXTINF", StringComparison.OrdinalIgnoreCase))
+            .Select(l => l.IndexOf(',') is var comma and >= 0 ? l[(comma + 1)..].Trim() : "")
+            .LastOrDefault();
+        var (path, problem) = Resolve(value, folder);
+        return new QueueItem(path, title)
+        {
+            Problem = problem,
+            Lines = block,
+            Written = line,
+            WrittenFrom = folder
+        };
+    }
+
+    private static (string Path, QueueProblem Problem) Resolve(string value, string folder)
+    {
+        var entry = value;
+        if (value.Contains("://"))
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || !uri.IsFile)
+                return (value, QueueProblem.WebAddress);
+            entry = uri.IsUnc ? $@"\\{uri.Host}{Uri.UnescapeDataString(uri.AbsolutePath)}" : uri.LocalPath;
+        }
+
+        // Merely looking at a network path makes Windows sign in to that computer, so a playlist
+        // may only name one on the same share it lives on.
+        var network = entry.Replace('/', '\\');
+        if (network.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            var share = Share(folder.Replace('/', '\\'));
+            if (share is null || !share.Equals(Share(network), StringComparison.OrdinalIgnoreCase))
+                return (value, QueueProblem.OtherComputer);
+        }
+
+        // Playlists made on Windows use backslashes.
+        if (Path.DirectorySeparatorChar == '/') entry = entry.Replace('\\', '/');
+        try
+        {
+            var full = Path.GetFullPath(entry, folder);
+            return (full, M3u.IsPlaylist(full) ? QueueProblem.ListInsideList : QueueProblem.None);
+        }
+        catch (ArgumentException)
+        {
+            return (value, QueueProblem.None); // not a possible file name; playing it will say so
+        }
+    }
+
+    /// <summary>"\\server\share" of a network path, or null for an ordinary one.</summary>
+    private static string? Share(string path)
+    {
+        if (!path.StartsWith(@"\\", StringComparison.Ordinal)) return null;
+        var parts = path[2..].Split('\\');
+        if (parts.Length < 2 || parts[0] is "." or "?" || parts.Contains("..")) return null;
+        return $@"\\{parts[0]}\{parts[1]}";
+    }
+
+    private static string PathToWrite(QueueItem item, string folder)
+    {
+        if (item.Written is not null)
+        {
+            // As it was written, if it still means the same file from where we save.
+            if (item.Problem != QueueProblem.None && item.Problem != QueueProblem.ListInsideList) return item.Written;
+            if (Resolve(item.Written.Trim(), folder).Path == item.Path) return item.Written;
+        }
+        var relative = Path.GetRelativePath(folder, item.Path);
+        var inside = !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar);
+        return inside ? relative : item.Path;
+    }
+
+    private static string OneLine(string text) => text.ReplaceLineEndings(" ");
+}

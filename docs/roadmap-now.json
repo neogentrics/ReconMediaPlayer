@@ -1,19 +1,19 @@
 {
   "now": {
-    "title": "The first alpha is being built: the play queue",
-    "note": "Playing audio and video works and is merged. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
+    "title": "The first alpha is being built",
+    "note": "Playing audio and video and the play queue are built and merged. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
     "items": [
       {
         "title": "Done",
-        "text": "Step zero, and the first of nine alpha features: open, play, seek, speed, full screen."
+        "text": "Step zero, and two of nine alpha features: playing audio and video, and the play queue with M3U."
       },
       {
         "title": "Now",
-        "text": "The play queue, with M3U load and save."
+        "text": "Subtitles and audio tracks."
       },
       {
         "title": "Then",
-        "text": "Subtitles and tracks, now playing, remember your place, keyboard, themes, Open With, the Windows installer."
+        "text": "Now playing, remember your place, keyboard, themes, Open With, the Windows installer."
       }
     ]
   },
@@ -24,7 +24,7 @@
   "questions": [
     {
       "q": "How far is 1.0?",
-      "a": "The alpha has 9 features and 1.0 adds 8 more. 1 of those 17 is merged. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
+      "a": "The alpha has 9 features and 1.0 adds 8 more. 2 of those 17 are merged. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
     },
     {
       "q": "Will DVD menus work?",

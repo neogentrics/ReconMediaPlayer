@@ -37,7 +37,7 @@ public sealed class MainWindowTests : IDisposable
         var window = Open();
 
         var controls = window.GetLogicalDescendants()
-            .Where(c => c is Button or Slider or ComboBox)
+            .Where(c => c is Button or Slider or ComboBox or ListBox)
             .Cast<Control>()
             .ToList();
 
@@ -90,6 +90,114 @@ public sealed class MainWindowTests : IDisposable
         window.ToggleFullScreen();
         Assert.False(window.IsFullScreen);
         Assert.True(topBar.IsVisible);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void TheQueueButtonStillWorksAfterFullScreen()
+    {
+        var window = Open();
+        var panel = window.FindControl<Border>("QueuePanel")!;
+        window.Model.ShowQueue = true;
+
+        window.ToggleFullScreen();
+        Assert.False(panel.IsVisible);
+        window.ToggleFullScreen();
+        Assert.True(panel.IsVisible);
+
+        window.Model.ShowQueue = false;
+        Assert.False(panel.IsVisible);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task AMissingFileIsSkippedWithAMessage()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "here.wav"), seconds: 6);
+        var list = Path.Combine(_folder, "list.m3u8");
+        File.WriteAllText(list, "gone.wav\nhttp://example.invalid/radio\nhere.wav\n");
+        var window = Open();
+
+        window.Model.Open([list]);
+
+        await Until(() => window.Model.Title == "here" && window.Model.PositionSeconds > 0.3);
+        Assert.NotEmpty(window.Model.Message);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task AQueueOfBadFilesGivesUpEvenOnRepeat()
+    {
+        var list = Path.Combine(_folder, "list.m3u8");
+        File.WriteAllText(list, "gone.wav\nalso-gone.wav\n");
+        var window = Open();
+        window.Model.RepeatIndex = 1;
+        var changes = 0;
+        window.Model.PropertyChanged += (_, e) => { if (e.PropertyName == "Title") changes++; };
+
+        window.Model.Open([list]);
+        await Task.Delay(1500);
+
+        Assert.InRange(changes, 1, 3);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task BrokenFilesOnRepeatDoNotGoRoundForEver(int repeat)
+    {
+        foreach (var name in new[] { "a.mp4", "b.mp3" })
+        {
+            var junk = new byte[4096];
+            new Random(1).NextBytes(junk);
+            File.WriteAllBytes(Path.Combine(_folder, name), junk);
+        }
+        var window = Open();
+        window.Model.RepeatIndex = repeat;
+        var opens = 0;
+        window.Model.Engine.StateChanged += () => { if (window.Model.Engine.State == PlayerState.Opening) opens++; };
+
+        window.Model.Open([_folder]);
+        await Task.Delay(3000);
+        var after = opens;
+        await Task.Delay(2000);
+
+        Assert.Equal(after, opens); // it has come to rest
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task RepeatOnePlaysTheSameFileAgain()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "a.wav"), seconds: 1);
+        MediaFactory.WriteWav(Path.Combine(_folder, "b.wav"), seconds: 1);
+        var window = Open();
+        window.Model.RepeatIndex = 2;
+        var starts = 0;
+        window.Model.Engine.StateChanged += () => { if (window.Model.Engine.State == PlayerState.Playing) starts++; };
+
+        window.Model.Open([_folder]);
+
+        await Until(() => starts >= 3);
+        Assert.Equal("a", window.Model.Title);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task RemovingTheOnePlayingMovesToTheNext()
+    {
+        foreach (var name in new[] { "a", "b", "c" }) MediaFactory.WriteWav(Path.Combine(_folder, name + ".wav"), seconds: 8);
+        var window = Open();
+        window.Model.Open([_folder]);
+        await Until(() => window.Model.IsPlaying);
+
+        window.Model.Remove([window.Model.Queue.Items[0]]);
+        await Until(() => window.Model.Title == "b" && window.Model.IsPlaying);
+
+        window.Model.ClearQueueCommand.Execute(null);
+        await Until(() => !window.Model.IsPlaying);
+        Assert.Empty(window.Model.Queue.Items);
         window.Close();
     }
 
