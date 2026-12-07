@@ -28,11 +28,15 @@ Every other Recon Towers app is a web-style app (Electron). The shared themes (`
 
 **Pick: LibVLC.** VideoLAN says plainly that non-GPL applications can be built on libVLC if the LGPL's terms are followed, and recommends keeping the app clearly apart from the library ([VideoLAN on LGPL libVLC](https://videolan.org/press/lgpl-libvlc.html), [the wiki](https://wiki.videolan.org/LibVLC)). The wrapper also has an optional paid commercial licence from Videolabs (about $800 a year) for people who don't want to follow the LGPL; we don't need it ([Videolabs](https://videolabs.io/products/libvlcsharp-commercial-license/)).
 
-**What step zero must settle about LibVLC:**
+**Settled in step zero:** the parts and licences are listed in [the player engine](player-engine.md). The package VideoLAN labels LGPL still holds four GPL files, so we ship a trimmed set. DVD menus are not licence-safe; Blu-ray reading is.
+
+**What step zero had to settle about LibVLC:**
 - Whether any part in the package we ship is GPL. As we understand it, the DVD-menu libraries (`libdvdread`, `libdvdnav`) are GPL, and `libdvdcss`, which opens copy-protected discs, is GPL too. If the licence-safe build leaves out DVD menus, v1.8 shrinks or is dropped. **Check.**
 - Codec patents: playing H.264, HEVC, AAC, AC-3 and DTS may carry patent duties that differ by country and system. RT Audio Studio chose not to ship an AAC *encoder* on Linux for this reason (its decision 7). A *player* has the same question, so the owner decides who carries it (decision 9).
 
 **Video inside a skinned window.** In LibVLCSharp's Avalonia support the video is drawn in a native child window, which sits above any button drawn on top of it. That breaks "buttons over the picture" and the see-through skin shapes. The alternative is to take each frame and draw it ourselves, which is slower for big pictures but removes the problem. Step zero tries both on all three systems.
+
+**Result of step zero (7 December 2026): take each frame and draw it ourselves.** Tried side by side on Linux (a virtual screen, no graphics card): a button placed over the engine's own video window was completely hidden by the picture, and the same button over frames we draw was fully visible. Drawing frames is also what skins need, since the picture is then an ordinary part of the window. The cost, decoding H.264 and copying every frame on that machine: about half of one processor core at 1080p 30 with no frames lost, and about one and a half cores at 4K 30 with one frame lost in eight seconds. The cost of putting the frames on screen comes on top and was not measured. **Not yet tried:** Windows and Mac, hardware decoding, and see-through window corners.
 
 ## 3. Sound processing: equaliser and visualiser
 
@@ -45,6 +49,8 @@ The specification names NAudio. NAudio's speaker output is Windows-only, so it c
 | NAudio only for the maths | MIT | Possible, but the maths is a short function we can write ourselves. |
 
 Pick: LibVLC's equaliser for v1.4; for v1.6, whichever of the tap methods step zero shows keeps sync.
+
+**Result of step zero (7 December 2026): the tap works and can keep sync.** With both sound and pictures handed to the program, the engine delivered the sound about 1.1 seconds before it was due (at the very start, 90 milliseconds), each block stamped with the exact time it should be heard, with no jumps between blocks. The pictures changed within 11 milliseconds of that clock over six seconds. So our own output has time to play each block on time, provided the audio library reports its own delay. The last 25 milliseconds of the test file's sound never arrived, so the end of a track needs care (it matters for gapless playback). **Not yet tried:** a real output library and real speakers, which is where drift would show; Windows and Mac. The alpha doesn't tap the sound: it lets the engine play it.
 
 ## 4. Skins
 
