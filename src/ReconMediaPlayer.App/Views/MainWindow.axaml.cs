@@ -50,6 +50,14 @@ public partial class MainWindow : Window
         };
         // Before the list handles the arrows itself.
         QueueList.AddHandler(KeyDownEvent, OnQueueKey, RoutingStrategies.Tunnel);
+        var tracks = (Flyout)TracksButton.Flyout!;
+        tracks.Opening += (_, _) => Model.RefreshTracks();
+        var load = ((Panel)tracks.Content!).Children.OfType<Button>().Single();
+        load.Click += async (_, _) =>
+        {
+            tracks.Hide();
+            await PickSubtitles();
+        };
         FullScreenButton.Click += (_, _) => ToggleFullScreen();
         Stage.DoubleTapped += (_, _) => ToggleFullScreen();
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -59,7 +67,7 @@ public partial class MainWindow : Window
         PointerMoved += (_, _) => ShowControls();
         _hideControls.Tick += (_, _) =>
         {
-            if (!IsFullScreen || Controls.IsPointerOver || !Model.IsPlaying) return;
+            if (!IsFullScreen || Controls.IsPointerOver || TracksButton.Flyout!.IsOpen || !Model.IsPlaying) return;
             Controls.IsVisible = false;
             _hideControls.Stop();
         };
@@ -135,6 +143,22 @@ public partial class MainWindow : Window
             ]
         });
         if (file?.TryGetLocalPath() is { } path) Model.Save(path);
+    }
+
+    private async Task PickSubtitles()
+    {
+        var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Load subtitles",
+            AllowMultiple = true,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Subtitles") { Patterns = SubtitleFiles.Extensions.Select(x => "*" + x).ToList() },
+                FilePickerFileTypes.All
+            ]
+        });
+        var paths = LocalPaths(picked);
+        if (paths.Count > 0) Model.AddSubtitles(paths);
     }
 
     private Task<IReadOnlyList<IStorageFile>> PickFiles(string title) =>

@@ -11,6 +11,8 @@ public partial class MainViewModel : ObservableObject
     private const string Nothing = "Open a file or a folder, or drop one here";
 
     private bool _fromEngine;
+    private bool _fillingTracks;
+    private List<string> _droppedSubtitles = [];
     private bool _over;    // its end or failure has been dealt with
     private int _failures; // files in a row that never played
 
@@ -30,6 +32,13 @@ public partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<string> RepeatChoices { get; } = ["Repeat off", "Repeat all", "Repeat one"];
 
+    public IReadOnlyList<string> SubtitleSizes { get; } = ["Small", "Normal", "Large", "Very large"];
+
+    public IReadOnlyList<string> SubtitleColours { get; } = ["White", "Yellow", "Cyan", "Green"];
+
+    private static readonly int[] Scales = [75, 100, 150, 200];
+    private static readonly int[] Colours = [0xFFFFFF, 0xFFFF00, 0x00FFFF, 0x00FF00];
+
     [ObservableProperty] private string _title = Nothing;
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private double _positionSeconds;
@@ -43,11 +52,27 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _showQueue;
     [ObservableProperty] private bool _shuffle;
     [ObservableProperty] private int _repeatIndex;
+    [ObservableProperty] private IReadOnlyList<TrackInfo> _soundTracks = [];
+    [ObservableProperty] private TrackInfo? _selectedSound;
+    [ObservableProperty] private IReadOnlyList<TrackInfo> _subtitleTracks = [];
+    [ObservableProperty] private TrackInfo? _selectedSubtitle;
+    [ObservableProperty] private int _subtitleSizeIndex = 1;
+    [ObservableProperty] private int _subtitleColourIndex;
 
-    /// <summary>Replaces the queue with the given files, folders or playlist, and plays it.</summary>
+    /// <summary>
+    /// Replaces the queue with the given files, folders or playlist, and plays it. Subtitle files
+    /// go with what is opened beside them, or on their own with what is already playing.
+    /// </summary>
     public void Open(IEnumerable<string> paths)
     {
-        var source = QueueSources.Load(paths);
+        var all = paths.ToList();
+        var subtitles = all.Where(SubtitleFiles.IsSubtitle).ToList();
+        if (subtitles.Count > 0 && subtitles.Count == all.Count)
+        {
+            AddSubtitles(subtitles);
+            return;
+        }
+        var source = QueueSources.Load(all.Except(subtitles));
         if (source.Items.Count == 0)
         {
             Message = WhyNothing(source);
@@ -55,6 +80,7 @@ public partial class MainViewModel : ObservableObject
         }
         Queue.Replace(source.Items, source.Style);
         _failures = 0;
+        _droppedSubtitles = subtitles;
         PlayItem(Queue.Next());
     }
 
@@ -72,6 +98,49 @@ public partial class MainViewModel : ObservableObject
         if (!wasEmpty) return;
         Queue.Style = source.Style;
         PlayItem(Queue.Next());
+    }
+
+    public void AddSubtitles(IEnumerable<string> paths)
+    {
+        if (Engine.State is not (PlayerState.Playing or PlayerState.Paused or PlayerState.Opening))
+        {
+            Message = "Play a video first, then add its subtitles.";
+            return;
+        }
+        foreach (var path in paths) Engine.AddSubtitleFile(path);
+    }
+
+    /// <summary>Reads the tracks of what is playing, when the person asks to see them.</summary>
+    public void RefreshTracks()
+    {
+        _fillingTracks = true;
+        SoundTracks = Engine.SoundTracks;
+        SelectedSound = SoundTracks.FirstOrDefault(t => t.Id == Engine.SoundTrack);
+        SubtitleTracks = Engine.SubtitleTracks.Count == 0
+            ? []
+            : [new TrackInfo(-1, "Off"), .. Engine.SubtitleTracks];
+        SelectedSubtitle = SubtitleTracks.FirstOrDefault(t => t.Id == Engine.SubtitleTrack);
+        _fillingTracks = false;
+    }
+
+    partial void OnSelectedSoundChanged(TrackInfo? value)
+    {
+        if (!_fillingTracks && value is not null) Engine.SoundTrack = value.Id;
+    }
+
+    partial void OnSelectedSubtitleChanged(TrackInfo? value)
+    {
+        if (!_fillingTracks && value is not null) Engine.SubtitleTrack = value.Id;
+    }
+
+    partial void OnSubtitleSizeIndexChanged(int value) => ApplySubtitleStyle();
+
+    partial void OnSubtitleColourIndexChanged(int value) => ApplySubtitleStyle();
+
+    private void ApplySubtitleStyle()
+    {
+        if (SubtitleSizeIndex < 0 || SubtitleColourIndex < 0) return;
+        Engine.SubtitleStyle = new SubtitleStyle(Scales[SubtitleSizeIndex], Colours[SubtitleColourIndex]);
     }
 
     public void PlayChosen(QueueItem item)
@@ -165,7 +234,8 @@ public partial class MainViewModel : ObservableObject
 
         if (item.Problem == QueueProblem.None)
         {
-            Engine.Open(item.Path);
+            Engine.Open(item.Path, _droppedSubtitles);
+            _droppedSubtitles = [];
             return;
         }
         Engine.Stop();

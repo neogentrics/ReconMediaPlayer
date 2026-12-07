@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using ReconMediaPlayer.Core.Playback;
 
 namespace ReconMediaPlayer.Core.Tests;
@@ -43,7 +42,7 @@ public sealed class FormatTests : IDisposable
     public async Task Plays(string name, string arguments, bool picture)
     {
         var path = Path.Combine(_folder, name);
-        if (!Make(path, arguments)) return;
+        if (!Ffmpeg.TryMake(path, arguments)) return;
         using var engine = new PlayerEngine("--aout=dummy");
 
         engine.Open(path);
@@ -67,28 +66,5 @@ public sealed class FormatTests : IDisposable
         }
         Assert.True(sound > 0, "No sound was decoded");
         if (picture) Assert.True(pictures > 0, "No picture was decoded");
-    }
-
-    private static bool Make(string path, string arguments)
-    {
-        var start = new ProcessStartInfo("ffmpeg") { RedirectStandardError = true };
-        foreach (var arg in $"-hide_banner -loglevel error -y {arguments}".Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            start.ArgumentList.Add(arg);
-        start.ArgumentList.Add(path);
-        try
-        {
-            using var ffmpeg = Process.Start(start)!;
-            var errors = ffmpeg.StandardError.ReadToEnd();
-            ffmpeg.WaitForExit();
-            // The Mac's ffmpeg is built without some encoders, so it can't make those files.
-            if (OperatingSystem.IsMacOS() && errors.Contains("Unknown encoder")) return false;
-            Assert.True(ffmpeg.ExitCode == 0, errors);
-            return true;
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            Assert.True(Environment.GetEnvironmentVariable("RMP_REQUIRE_FFMPEG") is null, "ffmpeg is needed");
-            return false;
-        }
     }
 }

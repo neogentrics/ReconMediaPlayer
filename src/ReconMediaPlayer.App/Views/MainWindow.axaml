@@ -3,6 +3,7 @@
         xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
         xmlns:views="using:ReconMediaPlayer.App.Views"
         xmlns:queue="using:ReconMediaPlayer.Core.Queue"
+        xmlns:playback="using:ReconMediaPlayer.Core.Playback"
         x:Class="ReconMediaPlayer.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Recon Media Player"
@@ -100,6 +101,45 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                        <Button Name="TracksButton" Content="Tracks" AutomationProperties.Name="Sound and subtitle tracks">
+                            <Button.Flyout>
+                                <Flyout Placement="TopEdgeAlignedRight">
+                                    <StackPanel Width="280" Spacing="4" x:DataType="vm:MainViewModel">
+                                        <TextBlock Text="Sound"/>
+                                        <ComboBox AutomationProperties.Name="Sound track" HorizontalAlignment="Stretch"
+                                                  PlaceholderText="Nothing playing"
+                                                  ItemsSource="{Binding SoundTracks}" SelectedItem="{Binding SelectedSound}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="playback:TrackInfo">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Text="Subtitles" Margin="0,8,0,0"/>
+                                        <ComboBox AutomationProperties.Name="Subtitle track" HorizontalAlignment="Stretch"
+                                                  PlaceholderText="None"
+                                                  ItemsSource="{Binding SubtitleTracks}" SelectedItem="{Binding SelectedSubtitle}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="playback:TrackInfo">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <Button Name="LoadSubtitleButton" Content="Load subtitle file…"
+                                                AutomationProperties.Name="Load subtitle file"/>
+                                        <Grid ColumnDefinitions="*,8,*" RowDefinitions="Auto,Auto" Margin="0,8,0,0">
+                                            <TextBlock Text="Size"/>
+                                            <TextBlock Grid.Column="2" Text="Colour"/>
+                                            <ComboBox Grid.Row="1" AutomationProperties.Name="Subtitle size" HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding SubtitleSizes}" SelectedIndex="{Binding SubtitleSizeIndex}"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="2" AutomationProperties.Name="Subtitle colour" HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding SubtitleColours}" SelectedIndex="{Binding SubtitleColourIndex}"/>
+                                        </Grid>
+                                        <TextBlock Text="Styled .ass subtitles keep their own look." TextWrapping="Wrap" FontSize="12"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
                         <ToggleButton Content="Mute" AutomationProperties.Name="Mute" IsChecked="{Binding Muted}"/>
                         <Slider Name="VolumeSlider" Width="110" Minimum="0" Maximum="100"
                                 AutomationProperties.Name="Volume" ToolTip.Tip="Volume" Value="{Binding Volume}"

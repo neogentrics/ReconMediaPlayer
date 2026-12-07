@@ -24,12 +24,21 @@ public sealed class PlayerEngine : IDisposable
     public const double MinSpeed = 0.5;
     public const double MaxSpeed = 2.0;
 
-    private readonly LibVLC _vlc;
-    private readonly MediaPlayer _player;
+    private readonly string[] _extraOptions;
+    private LibVLC _vlc = null!;
+    private MediaPlayer _player = null!;
     private Media? _media;
     private int _volume = 80;
     private bool _muted;
     private double _speed = 1.0;
+    private SubtitleStyle _style = new();
+    private SubtitleStyle _builtStyle = new();
+    private readonly List<string> _addedSubtitles = [];
+    private int? _soundChoice;
+    private int? _subtitleChoice;
+    private int _starts;
+    // Where a start part way through is heading, until the engine reports a time of its own.
+    private TimeSpan? _heading;
     private volatile bool _disposed;
     private readonly object _shutdown = new();
 
@@ -42,7 +51,20 @@ public sealed class PlayerEngine : IDisposable
     public PlayerEngine(params string[] extraOptions)
     {
         Initialise();
-        _vlc = new LibVLC(["--quiet", "--no-video-title-show", "--no-metadata-network-access", .. extraOptions]);
+        _extraOptions = extraOptions;
+        Build();
+    }
+
+    private void Build()
+    {
+        _builtStyle = _style;
+        // We choose the subtitle files ourselves. Their size and colour are only read when the
+        // engine starts, so changing them means building it again.
+        _vlc = new LibVLC([
+            "--quiet", "--no-video-title-show", "--no-metadata-network-access", "--no-sub-autodetect-file",
+            FormattableString.Invariant($"--freetype-color={_style.Colour}"),
+            FormattableString.Invariant($"--sub-text-scale={_style.Scale}"),
+            .. _extraOptions]);
         _player = new MediaPlayer(_vlc);
         _player.SetVideoFormatCallbacks(SetFormat, CleanUpFormat);
         _player.SetVideoCallbacks(LockFrame, UnlockFrame, DisplayFrame);
@@ -51,12 +73,17 @@ public sealed class PlayerEngine : IDisposable
         {
             Change(PlayerState.Playing);
             // The sound output only exists once playing, and forgets these between files.
-            ThreadPool.QueueUserWorkItem(_ => ApplySettings());
+            var start = _starts;
+            ThreadPool.QueueUserWorkItem(_ => ApplySettings(start));
         };
         _player.Paused += (_, _) => Change(PlayerState.Paused);
         _player.EndReached += (_, _) => Change(PlayerState.Ended);
         _player.EncounteredError += (_, _) => Change(PlayerState.Failed);
-        _player.TimeChanged += (_, _) => TimeChanged?.Invoke();
+        _player.TimeChanged += (_, e) =>
+        {
+            if (e.Time > 0) _heading = null;
+            TimeChanged?.Invoke();
+        };
         _player.LengthChanged += (_, e) =>
         {
             if (e.Length > 0) HasLength = true;
@@ -74,7 +101,7 @@ public sealed class PlayerEngine : IDisposable
     /// </summary>
     public bool HasLength { get; private set; }
 
-    public TimeSpan Position => _disposed ? TimeSpan.Zero : FromMilliseconds(_player.Time);
+    public TimeSpan Position => _disposed ? TimeSpan.Zero : _heading ?? FromMilliseconds(_player.Time);
 
     public TimeSpan Duration => _disposed ? TimeSpan.Zero : FromMilliseconds(_player.Length);
 
@@ -136,17 +163,81 @@ public sealed class PlayerEngine : IDisposable
         }
     }
 
-    public void Open(string path)
+    /// <param name="subtitles">Subtitle files to load besides those found next to the file.</param>
+    public void Open(string path, IEnumerable<string>? subtitles = null)
     {
         if (_disposed) return;
-        Path = System.IO.Path.GetFullPath(path);
+        var full = System.IO.Path.GetFullPath(path);
+        if (full != Path)
+        {
+            // Playing the same file again keeps what was chosen for it.
+            _addedSubtitles.Clear();
+            _soundChoice = _subtitleChoice = null;
+        }
+        if (subtitles is not null) _addedSubtitles.AddRange(subtitles.Select(System.IO.Path.GetFullPath));
+        Path = full;
         Start(TimeSpan.Zero);
+    }
+
+    public IReadOnlyList<TrackInfo> SoundTracks => Tracks(p => p.AudioTrackDescription);
+
+    public IReadOnlyList<TrackInfo> SubtitleTracks => Tracks(p => p.SpuDescription);
+
+    /// <summary>The number of the sound track being heard.</summary>
+    public int SoundTrack
+    {
+        get => _disposed ? -1 : _player.AudioTrack;
+        set
+        {
+            if (_disposed) return;
+            _soundChoice = value;
+            _player.SetAudioTrack(value);
+        }
+    }
+
+    /// <summary>The number of the subtitle track being shown, or -1 for none.</summary>
+    public int SubtitleTrack
+    {
+        get => _disposed ? -1 : _player.Spu;
+        set
+        {
+            if (_disposed) return;
+            _subtitleChoice = value;
+            _player.SetSpu(value);
+        }
+    }
+
+    /// <summary>Loads a subtitle file for what is playing, and shows it.</summary>
+    public void AddSubtitleFile(string path)
+    {
+        if (_disposed || Path is null) return;
+        var full = System.IO.Path.GetFullPath(path);
+        _addedSubtitles.Add(full);
+        _subtitleChoice = null;
+        if (State is PlayerState.Playing or PlayerState.Paused)
+            _player.AddSlave(MediaSlaveType.Subtitle, SubtitleFiles.Address(full), true);
+    }
+
+    /// <summary>Takes effect at once while playing, otherwise when play next starts.</summary>
+    public SubtitleStyle SubtitleStyle
+    {
+        get => _style;
+        set
+        {
+            if (_disposed || value == _style) return;
+            _style = value;
+            if (State is PlayerState.Playing or PlayerState.Opening) Start(Position);
+        }
     }
 
     public void Play()
     {
         if (_disposed) return;
-        if (State == PlayerState.Paused) _player.SetPause(false);
+        if (State == PlayerState.Paused)
+        {
+            if (_style == _builtStyle) _player.SetPause(false);
+            else Start(Position);
+        }
         else if (State is not (PlayerState.Playing or PlayerState.Opening) && Path is not null) Start(TimeSpan.Zero);
     }
 
@@ -159,6 +250,7 @@ public sealed class PlayerEngine : IDisposable
     {
         if (_disposed) return;
         _player.Stop();
+        _heading = null;
         Change(PlayerState.Stopped);
     }
 
@@ -166,6 +258,7 @@ public sealed class PlayerEngine : IDisposable
     {
         if (_disposed) return;
         if (position < TimeSpan.Zero) position = TimeSpan.Zero;
+        _heading = null;
         if (State is PlayerState.Playing or PlayerState.Paused) _player.Time = (long)position.TotalMilliseconds;
         else if (State == PlayerState.Ended) Start(position);
     }
@@ -178,36 +271,77 @@ public sealed class PlayerEngine : IDisposable
             _disposed = true;
         }
         State = PlayerState.Stopped;
-        _player.Stop();
-        _player.Dispose();
-        _media?.Dispose();
-        _vlc.Dispose();
+        Release();
         Video.Free();
     }
 
     private void Start(TimeSpan from)
     {
-        // A finished player has to be stopped before it will start again.
-        _player.Stop();
+        if (State is PlayerState.Playing or PlayerState.Paused && from > TimeSpan.Zero)
+        {
+            // Starting the same file part way through: keep the tracks as they are.
+            _soundChoice = _player.AudioTrack;
+            _subtitleChoice = _player.Spu;
+        }
+        lock (_shutdown)
+        {
+            _starts++;
+            if (_style != _builtStyle)
+            {
+                Release();
+                Build();
+            }
+            // A finished player has to be stopped before it will start again.
+            else _player.Stop();
+        }
+        _heading = from > TimeSpan.Zero ? from : null;
         // Said at once, so a late message about the file before is not taken for this one.
         HasLength = false;
         Change(PlayerState.Opening);
         _media?.Dispose();
         _media = new Media(_vlc, Path!, FromType.FromPath);
+        foreach (var subtitle in SubtitleFiles.Beside(Path!).Concat(_addedSubtitles))
+            _media.AddSlave(MediaSlaveType.Subtitle, 4, SubtitleFiles.Address(subtitle));
         if (from > TimeSpan.Zero)
             _media.AddOption(FormattableString.Invariant($":start-time={from.TotalSeconds:F3}"));
         if (!File.Exists(Path) || !_player.Play(_media)) Change(PlayerState.Failed);
     }
 
-    private void ApplySettings()
+    private void Release()
     {
-        lock (_shutdown)
+        _player.Stop();
+        _player.Dispose();
+        _media?.Dispose();
+        _media = null;
+        _vlc.Dispose();
+    }
+
+    private void ApplySettings(int start)
+    {
+        // The tracks can appear a moment after playing starts, so try for a while.
+        for (var attempt = 0; attempt < 30; attempt++)
         {
-            if (_disposed) return;
-            _player.Volume = _volume;
-            _player.Mute = _muted;
-            _player.SetRate((float)_speed);
+            lock (_shutdown)
+            {
+                if (_disposed || start != _starts) return;
+                _player.Volume = _volume;
+                _player.Mute = _muted;
+                _player.SetRate((float)_speed);
+
+                var done = true;
+                if (_soundChoice is { } sound && _player.AudioTrack != sound) done &= _player.SetAudioTrack(sound);
+                if (_subtitleChoice is { } subtitle && _player.Spu != subtitle) done &= _player.SetSpu(subtitle);
+                if (done) return;
+            }
+            Thread.Sleep(100);
         }
+    }
+
+    private IReadOnlyList<TrackInfo> Tracks(Func<MediaPlayer, LibVLCSharp.Shared.Structures.TrackDescription[]> read)
+    {
+        if (_disposed || State is not (PlayerState.Playing or PlayerState.Paused)) return [];
+        // -1 is the engine's "off".
+        return read(_player).Where(t => t.Id != -1).Select(t => new TrackInfo(t.Id, t.Name)).ToList();
     }
 
     private void Change(PlayerState state)
