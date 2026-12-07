@@ -113,3 +113,6 @@ Step zero found that the part of the player that opens a DVD as a disc is GPL. B
 - **B. Blu-ray only.** No DVD playing in this release.
 - **C. Drop v1.8.**
 
+## 13. Does the alpha update itself?
+
+**Answered 7 December 2026: yes.** The first alpha includes the update system, so moving from the alpha to 1.0 needs no reinstall.

@@ -67,9 +67,10 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | Keyboard for everything | S | Space, arrows, `F` for full screen, `M` for mute, and every command by name from `Ctrl+K`, like the other apps. |
 | Looks like the rest of the suite | M | The shared Recon themes and the Solid, Metallic and Glass looks, taken in from `recon-theme` (see the [design note](docs/design-note.md)). Auto follows the system. |
 | Open With | S | Registers as a choice for the common audio and video types. It never takes them over unasked. |
-| Installer | M | Windows installer. The alpha does not update itself. |
+| Installer | M | Windows installer. Installed once: later versions arrive as updates and keep the settings and the queue. |
+| Updates | M | The installed app finds, downloads and installs new versions, shows the suite's one update notice and never interrupts playback. In the alpha so that moving to 1.0 needs no reinstall: a test build finds normal releases too. |
 
-**Test:** play a tiny made-up audio file and a tiny made-up video file to the end; seek in both; load a queue from M3U and save it back unchanged; switch every theme and look and check contrast and button names; close and reopen and land at the same second.
+**Test:** play a tiny made-up audio file and a tiny made-up video file to the end; seek in both; load a queue from M3U and save it back unchanged; switch every theme and look and check contrast and button names; close and reopen and land at the same second; update an installed build to a newer one from a test feed without losing the queue.
 
 ## v1.0 — Play it
 
@@ -78,7 +79,7 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 | Feature | Size | Details |
 |---|:-:|---|
 | Windows, Mac and Linux | L | Installers for all three, tested by the tests on all three. |
-| Updates | M | Checks for updates and installs them, like the other apps, and never interrupts playback. |
+| Updates on Mac and Linux | M | The alpha's updater on the other two systems. Where the app can't replace itself, the notice offers the download page. |
 | Help Center, tutorial and command palette | M | Same shape and wording as the other apps: *Help Center* (`F1`), *Tutorial*, *Check for Updates…*, *About Recon Media Player*. |
 | Checked for access and languages | M | Every button has a name, every theme and look passes WCAG AA contrast, Windows high contrast works, everything works from the keyboard. Words live in tables, with Spanish, French and German as in the other apps. |
 | Hardware video decoding | M | On by default where the system supports it, with a switch to turn it off if a computer misbehaves. |
@@ -86,7 +87,7 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 | Installed file | S | Writes `installed/recon-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
 | Crash-safe | S | If a file breaks the player, the app says which file and carries on with the next one. |
 
-**Test:** the alpha's tests on all three systems; install on a clean machine, update from the alpha's build to this one without losing the queue; a broken file in the middle of a queue is skipped with a message.
+**Test:** the alpha's tests on all three systems; install on a clean machine, update from the installed alpha to this one, with no reinstall and without losing the queue; a broken file in the middle of a queue is skipped with a message.
 
 ## v1.1 — Your library
 
