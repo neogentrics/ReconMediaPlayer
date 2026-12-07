@@ -1,73 +1,75 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ReconMediaPlayer.App.ViewModels"
+        xmlns:views="using:ReconMediaPlayer.App.Views"
         x:Class="ReconMediaPlayer.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Recon Media Player"
-        Width="640" Height="420"
-        WindowStartupLocation="CenterScreen"
-        ExtendClientAreaToDecorationsHint="True">
+        Width="760" Height="500" MinWidth="560" MinHeight="300"
+        DragDrop.AllowDrop="True"
+        WindowStartupLocation="CenterScreen">
 
-    <Design.DataContext>
-        <vm:MainViewModel/>
-    </Design.DataContext>
+    <Grid RowDefinitions="Auto,*,Auto">
 
-    <!-- Classic Metallic Chassis Styling -->
-    <Grid Background="#1E1E24" RowDefinitions="Auto,*,Auto">
-        <!-- Top Title Bar -->
-        <Border Grid.Row="0" Background="#2B2D42" Padding="12,8">
-            <TextBlock Text="RECON MEDIA PLAYER" 
-                       Foreground="#8D99AE" 
-                       FontWeight="Bold" 
-                       FontSize="12"
-                       LetterSpacing="1"/>
+        <Border Name="TopBar" Padding="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Name="OpenFileButton" Content="Open file…" AutomationProperties.Name="Open file"/>
+                <Button Name="OpenFolderButton" Content="Open folder…" AutomationProperties.Name="Open folder"/>
+            </StackPanel>
         </Border>
 
-        <!-- Main Display: Visualizer & Track Info LCD -->
-        <Grid Grid.Row="1" Margin="16" RowDefinitions="*,Auto">
-            <!-- Digital LCD Screen -->
-            <Border Background="#0B0C10" 
-                    CornerRadius="4" 
-                    BorderBrush="#1F2833" 
-                    BorderThickness="2" 
-                    Padding="16">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
-                    <TextBlock Text="{Binding CurrentTrackTitle}" 
-                               Foreground="#66FCF1" 
-                               FontSize="20" 
-                               FontWeight="SemiBold" 
-                               HorizontalAlignment="Center"/>
-                    <TextBlock Text="{Binding CurrentArtist}" 
-                               Foreground="#45A29E" 
-                               FontSize="14" 
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
+        <Panel Name="Stage" Grid.Row="1" Background="Black">
+            <views:VideoView Name="Video"/>
+            <StackPanel IsVisible="{Binding !HasPicture}" VerticalAlignment="Center" Margin="24" Spacing="8">
+                <TextBlock Name="TitleText" Text="{Binding Title}" Foreground="White" FontSize="20"
+                           TextAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Message}" Foreground="White" Background="#C0000000" Padding="8"
+                       IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                       HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8"/>
+        </Panel>
 
-            <!-- Seek Slider -->
-            <Slider Grid.Row="1" Margin="0,12,0,0" AutomationProperties.Name="Position"
-                    
-                    Maximum="{Binding Duration.TotalSeconds}" 
-                    Value="{Binding Position.TotalSeconds}"/>
-        </Grid>
-
-        <!-- Bottom Transport Controls -->
-        <Border Grid.Row="2" Background="#2B2D42" Padding="16,12">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <!-- Buttons: Prev, Play/Pause, Stop, Next -->
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="⏮" AutomationProperties.Name="Previous" Command="{Binding PreviousTrackCommand}" Width="36" Height="36"/>
-                    <Button Content="▶" AutomationProperties.Name="Play or pause" Command="{Binding PlayPauseCommand}" Width="44" Height="36" FontWeight="Bold"/>
-                    <Button Content="⏹" AutomationProperties.Name="Stop" Command="{Binding StopCommand}" Width="36" Height="36"/>
-                    <Button Content="⏭" AutomationProperties.Name="Next" Command="{Binding NextTrackCommand}" Width="36" Height="36"/>
-                </StackPanel>
-
-                <!-- Volume Slider -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <TextBlock Text="🔊" VerticalAlignment="Center" Foreground="#8D99AE"/>
-                    <Slider Width="100" AutomationProperties.Name="Volume" Value="{Binding Volume}" Minimum="0" Maximum="100"/>
-                </StackPanel>
-            </Grid>
+        <!-- In full screen this moves on top of the picture. -->
+        <Border Name="Controls" Grid.Row="2" Padding="12,6,12,10"
+                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+            <StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Slider Name="PositionSlider" AutomationProperties.Name="Position" Minimum="0"
+                            Maximum="{Binding DurationSeconds}" Value="{Binding PositionSeconds}"
+                            SmallChange="5" LargeChange="30"/>
+                    <TextBlock Grid.Column="1" Text="{Binding TimeText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Content="⏮" AutomationProperties.Name="Previous" ToolTip.Tip="Previous"
+                                Command="{Binding PreviousCommand}"/>
+                        <Button Name="PlayButton" Content="▶" AutomationProperties.Name="Play" ToolTip.Tip="Play"
+                                IsVisible="{Binding !IsPlaying}" Command="{Binding PlayPauseCommand}"/>
+                        <Button Content="⏸" AutomationProperties.Name="Pause" ToolTip.Tip="Pause"
+                                IsVisible="{Binding IsPlaying}" Command="{Binding PlayPauseCommand}"/>
+                        <Button Content="⏹" AutomationProperties.Name="Stop" ToolTip.Tip="Stop"
+                                Command="{Binding StopCommand}"/>
+                        <Button Content="⏭" AutomationProperties.Name="Next" ToolTip.Tip="Next"
+                                Command="{Binding NextCommand}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                        <ComboBox AutomationProperties.Name="Speed" ToolTip.Tip="Speed" Width="90"
+                                  ItemsSource="{Binding Speeds}" SelectedItem="{Binding Speed}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="x:Double">
+                                    <TextBlock Text="{Binding StringFormat='{}{0}×'}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ToggleButton Content="Mute" AutomationProperties.Name="Mute" IsChecked="{Binding Muted}"/>
+                        <Slider Name="VolumeSlider" Width="110" Minimum="0" Maximum="100"
+                                AutomationProperties.Name="Volume" ToolTip.Tip="Volume" Value="{Binding Volume}"
+                                VerticalAlignment="Center"/>
+                        <Button Name="FullScreenButton" Content="⛶" AutomationProperties.Name="Full screen"
+                                ToolTip.Tip="Full screen"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
         </Border>
     </Grid>
 </Window>

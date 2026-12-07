@@ -18,4 +18,6 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <Import Project="../../build/libvlc-windows.props" />
 </Project>

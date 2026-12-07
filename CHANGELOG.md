@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- It plays. Open a file or a folder, or drop one on the window: play, pause, stop, seek, volume, mute, speed from half to double, and full screen with the controls over the picture. The formats tried are listed in `docs/formats.md`.
 - An icon (a disc with a play mark), a banner, and the README laid out like the other Recon Towers apps, with a starting `THIRD_PARTY_NOTICES.md`. The scripts that draw the icon and banner are in `scripts/`.
 - The roadmap is rewritten as small releases, with a design note on the main technical choices and a list of questions for the owner (`docs/design-note.md`, `docs/decisions.md`).
 - The repository's plan and policy files: roadmap, licence, contributing, code of conduct, security, support, issue and pull request templates, and a code owner.

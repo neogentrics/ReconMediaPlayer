@@ -16,7 +16,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            var window = new MainWindow();
+            // Files and folders given on the command line, as "Open with" does.
+            if (desktop.Args is { Length: > 0 } args) window.Opened += (_, _) => window.Model.Open(args);
+            desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();
     }
