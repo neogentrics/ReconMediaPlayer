@@ -13,6 +13,8 @@ public partial class MainViewModel : ObservableObject
     private bool _fromEngine;
     private bool _fillingTracks;
     private List<string> _droppedSubtitles = [];
+    private readonly List<QueueItem> _asking = []; // on other computers, not yet answered
+    private bool _waiting; // nothing starts until the answer
     private bool _over;    // its end or failure has been dealt with
     private int _failures; // files in a row that never played
 
@@ -41,6 +43,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty] private string _title = Nothing;
     [ObservableProperty] private string _message = "";
+    [ObservableProperty] private string _question = "";
     [ObservableProperty] private double _positionSeconds;
     [ObservableProperty] private double _durationSeconds;
     [ObservableProperty] private string _timeText = "0:00 / 0:00";
@@ -81,7 +84,10 @@ public partial class MainViewModel : ObservableObject
         Queue.Replace(source.Items, source.Style);
         _failures = 0;
         _droppedSubtitles = subtitles;
-        PlayItem(Queue.Next());
+        _asking.Clear();
+        Ask(source.Items);
+        if (Question.Length == 0) PlayItem(Queue.Next());
+        else Wait();
     }
 
     /// <summary>Puts them at the end of the queue. An empty queue starts playing.</summary>
@@ -102,9 +108,46 @@ public partial class MainViewModel : ObservableObject
         }
         var wasEmpty = Queue.Items.Count == 0;
         Queue.Add(source.Items);
+        Ask(source.Items);
         if (!wasEmpty) return;
         Queue.Style = source.Style;
         _droppedSubtitles = subtitles;
+        if (Question.Length == 0) PlayItem(Queue.Next());
+        else Wait();
+    }
+
+    /// <summary>One question for all the entries that are on other computers.</summary>
+    private void Ask(IEnumerable<QueueItem> added)
+    {
+        _asking.AddRange(added.Where(i => i.Computer is not null));
+        var computers = _asking.Select(i => i.Computer!).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        Question = computers.Count == 0 ? "" : $"This playlist uses files on {string.Join(", ", computers)}. Open them?";
+    }
+
+    private void Wait()
+    {
+        Engine.Stop();
+        Title = Nothing;
+        Message = "";
+        _waiting = true;
+    }
+
+    [RelayCommand]
+    private void OpenThem()
+    {
+        foreach (var item in _asking) item.Allow();
+        Answered();
+    }
+
+    [RelayCommand]
+    private void LeaveThem() => Answered();
+
+    private void Answered()
+    {
+        _asking.Clear();
+        Question = "";
+        if (!_waiting) return;
+        _failures = 0;
         PlayItem(Queue.Next());
     }
 
@@ -161,7 +204,10 @@ public partial class MainViewModel : ObservableObject
     public void Remove(IReadOnlyCollection<QueueItem> items)
     {
         var wasActive = Engine.State is PlayerState.Playing or PlayerState.Opening or PlayerState.Paused;
-        if (!Queue.Remove(items)) return;
+        var currentGoes = Queue.Remove(items);
+        _asking.RemoveAll(items.Contains);
+        Ask([]);
+        if (!currentGoes) return;
 
         // The one playing was taken out.
         if (Queue.Current is not null && wasActive) PlayItem(Queue.Current);
@@ -234,6 +280,7 @@ public partial class MainViewModel : ObservableObject
     private void PlayItem(QueueItem? item)
     {
         if (item is null) return;
+        _waiting = false;
         Title = item.Title;
         Message = "";
         HasPicture = false;
@@ -251,7 +298,7 @@ public partial class MainViewModel : ObservableObject
         MoveOn(item.Problem switch
         {
             QueueProblem.WebAddress => $"{item.Title} is a web address, which this version doesn't play.",
-            QueueProblem.OtherComputer => $"{item.Title} is on another computer, so a playlist may not open it.",
+            QueueProblem.OtherComputer => $"{item.Title} is on another computer, so it wasn't opened.",
             _ => $"{item.Title} is a playlist inside a playlist, which isn't played."
         });
     }

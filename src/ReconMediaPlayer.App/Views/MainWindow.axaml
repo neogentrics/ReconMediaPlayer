@@ -27,9 +27,23 @@
                 <TextBlock Name="TitleText" Text="{Binding Title}" Foreground="White" FontSize="20"
                            TextAlignment="Center" TextWrapping="Wrap"/>
             </StackPanel>
-            <TextBlock Text="{Binding Message}" Foreground="White" Background="#C0000000" Padding="8"
-                       IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                       HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8"/>
+            <StackPanel VerticalAlignment="Top" Margin="8" Spacing="8">
+                <Border Name="QuestionPanel" Background="#E0000000" Padding="12" HorizontalAlignment="Center"
+                        IsVisible="{Binding Question, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{Binding Question}" Foreground="White" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                            <Button Content="Open them" AutomationProperties.Name="Open the files on the other computer"
+                                    Command="{Binding OpenThemCommand}"/>
+                            <Button Content="No" AutomationProperties.Name="Leave the files on the other computer"
+                                    Command="{Binding LeaveThemCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding Message}" Foreground="White" Background="#C0000000" Padding="8"
+                           IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           HorizontalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
         </Panel>
 
         <Border Name="QueuePanel" Grid.Row="1" Grid.Column="1" Width="280" IsVisible="False"
