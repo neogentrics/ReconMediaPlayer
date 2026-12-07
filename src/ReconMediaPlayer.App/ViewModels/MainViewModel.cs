@@ -87,7 +87,14 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Puts them at the end of the queue. An empty queue starts playing.</summary>
     public void Add(IEnumerable<string> paths)
     {
-        var source = QueueSources.Load(paths);
+        var all = paths.ToList();
+        var subtitles = all.Where(SubtitleFiles.IsSubtitle).ToList();
+        if (subtitles.Count > 0 && subtitles.Count == all.Count)
+        {
+            AddSubtitles(subtitles);
+            return;
+        }
+        var source = QueueSources.Load(all.Except(subtitles));
         if (source.Items.Count == 0)
         {
             Message = WhyNothing(source);
@@ -97,6 +104,7 @@ public partial class MainViewModel : ObservableObject
         Queue.Add(source.Items);
         if (!wasEmpty) return;
         Queue.Style = source.Style;
+        _droppedSubtitles = subtitles;
         PlayItem(Queue.Next());
     }
 

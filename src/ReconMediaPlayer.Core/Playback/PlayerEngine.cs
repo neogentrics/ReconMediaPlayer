@@ -212,6 +212,7 @@ public sealed class PlayerEngine : IDisposable
     {
         if (_disposed || Path is null) return;
         var full = System.IO.Path.GetFullPath(path);
+        if (AllSubtitles().Contains(full, FileNames)) return;
         _addedSubtitles.Add(full);
         _subtitleChoice = null;
         if (State is PlayerState.Playing or PlayerState.Paused)
@@ -300,12 +301,19 @@ public sealed class PlayerEngine : IDisposable
         Change(PlayerState.Opening);
         _media?.Dispose();
         _media = new Media(_vlc, Path!, FromType.FromPath);
-        foreach (var subtitle in SubtitleFiles.Beside(Path!).Concat(_addedSubtitles))
+        foreach (var subtitle in AllSubtitles())
             _media.AddSlave(MediaSlaveType.Subtitle, 4, SubtitleFiles.Address(subtitle));
         if (from > TimeSpan.Zero)
             _media.AddOption(FormattableString.Invariant($":start-time={from.TotalSeconds:F3}"));
         if (!File.Exists(Path) || !_player.Play(_media)) Change(PlayerState.Failed);
     }
+
+    // A file found beside the video may also have been picked by hand.
+    private IEnumerable<string> AllSubtitles() =>
+        SubtitleFiles.Beside(Path!).Concat(_addedSubtitles).Distinct(FileNames);
+
+    private static StringComparer FileNames =>
+        OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
     private void Release()
     {

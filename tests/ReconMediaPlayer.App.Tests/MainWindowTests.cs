@@ -248,6 +248,26 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task SubtitlesAddedToTheQueueAreNotQueuedOrListedTwice()
+    {
+        var video = Path.Combine(_folder, "clip.avi");
+        MediaFactory.WriteAvi(video, seconds: 20);
+        var subtitles = Path.Combine(_folder, "clip.srt"); // also found by itself
+        File.WriteAllText(subtitles, "1\n00:00:00,000 --> 00:00:19,000\nHello\n");
+        var window = Open();
+
+        window.Model.Add([video, subtitles]);
+        await Until(() => window.Model.IsPlaying && window.Model.PositionSeconds > 0.3);
+        window.Model.Add([subtitles]);
+        await Task.Delay(500);
+        window.Model.RefreshTracks();
+
+        Assert.Single(window.Model.Queue.Items);
+        Assert.Equal(2, window.Model.SubtitleTracks.Count); // "Off" and the one file
+        window.Close();
+    }
+
     private static async Task Until(Func<bool> condition)
     {
         var end = DateTime.UtcNow.AddSeconds(20);
