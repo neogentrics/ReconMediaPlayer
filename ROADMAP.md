@@ -60,7 +60,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | Feature | Size | Details |
 |---|:-:|---|
 | ✅ 🙋 Play audio and video | L | Open a file, a folder or a drag-and-drop; play, pause, stop, seek, volume, mute, speed 0.5× to 2×, full screen. Plays what the player engine plays, with a published list of what was tried. |
-| ✅ Play queue | M | The list of what's next: add, remove, reorder, shuffle, repeat. Saved as M3U or M3U8 and loaded from them. |
+| ✅ Play queue | M | The list of what's next: add, remove, reorder, shuffle, repeat. Saved as M3U or M3U8 and loaded from them. A playlist that points at another computer asks once before opening those files (decision 14). |
 | Subtitles and tracks | M | Pick the audio track and subtitle track; load an `.srt`, `.vtt` or `.ass` file next to the video; change size and colour. |
 | Now playing | S | Title, artist, album and cover, read from the file's tags. Falls back to the file name. |
 | Remember where you were | S | Reopen the last queue, position and window size. |
@@ -178,11 +178,11 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 
 ## v1.8 — Video discs
 
-🛡️ Step zero found that DVD menus can't ship (that part is GPL) and Blu-ray reading can. What is left for DVDs is open: decision 12. Tested for real on the owner's Windows drive, which reads Blu-ray, with discs made at home.
+🛡️ Step zero found that DVD menus can't ship (that part is GPL) and Blu-ray reading can. For DVDs, their video files are played if a test shows it works (decision 12). Tested for real on the owner's Windows drive, which reads Blu-ray, with discs made at home.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 DVD folders and images | L | The video files of a `VIDEO_TS` folder or `.iso` that isn't copy-protected, played as ordinary files. No DVD menus. Untested; see decision 12. |
+| 🙋 DVD folders and images | L | The video files of a `VIDEO_TS` folder or `.iso` that isn't copy-protected, played as ordinary files. No DVD menus. To be tried first (decision 12). |
 | 🙋 DVD in the drive | M | The same for an unprotected disc in the drive. |
 | 🙋 Blu-ray folders, images and discs | L | An unprotected Blu-ray (a `BDMV` folder, an `.iso`, or the disc in the drive): the main movie, chapters, audio and subtitle tracks. Blu-ray menus written in Java are not played and aren't promised. A Blu-ray that is only a data disc of ordinary files already plays from v1.0, with no disc code. |
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |

@@ -107,6 +107,8 @@ Audio CDs and DVDs need a working drive and a few discs to try, including a scra
 
 ## 12. DVD menus can't ship: what should v1.8 do?
 
+**Answered 7 December 2026: A.** Keep Blu-ray, and try playing an unprotected DVD's video files. No menus.
+
 Step zero found that the part of the player that opens a DVD as a disc is GPL. Blu-ray reading is not.
 
 - **A. Keep Blu-ray, and play an unprotected DVD's video files one by one if a test shows it works. (Recommended)** No DVD menus.
@@ -116,3 +118,8 @@ Step zero found that the part of the player that opens a DVD as a disc is GPL. B
 ## 13. Does the alpha update itself?
 
 **Answered 7 December 2026: yes.** The first alpha includes the update system, so moving from the alpha to 1.0 needs no reinstall.
+
+## 14. A playlist points at files on another computer: what happens?
+
+**Answered 7 December 2026: ask once before opening them.** For example: "This playlist uses files on SERVER. Open them?" Looking at a network path makes Windows sign in to that computer, so nothing is touched before the person says yes.
+
