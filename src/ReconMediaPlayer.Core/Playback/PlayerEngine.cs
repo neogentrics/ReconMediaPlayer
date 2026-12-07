@@ -58,12 +58,18 @@ public sealed class PlayerEngine : IDisposable
     private void Build()
     {
         _builtStyle = _style;
+        // No hardware video decoding: the engine can't draw subtitles on its pictures (seen on a
+        // Mac). The Mac's decoder has a switch of its own, which other systems don't know.
+        string[] software = OperatingSystem.IsMacOS()
+            ? ["--avcodec-hw=none", "--no-videotoolbox"]
+            : ["--avcodec-hw=none"];
         // We choose the subtitle files ourselves. Their size and colour are only read when the
         // engine starts, so changing them means building it again.
         _vlc = new LibVLC([
             "--quiet", "--no-video-title-show", "--no-metadata-network-access", "--no-sub-autodetect-file",
             FormattableString.Invariant($"--freetype-color={_style.Colour}"),
             FormattableString.Invariant($"--sub-text-scale={_style.Scale}"),
+            .. software,
             .. _extraOptions]);
         _player = new MediaPlayer(_vlc);
         _player.SetVideoFormatCallbacks(SetFormat, CleanUpFormat);
