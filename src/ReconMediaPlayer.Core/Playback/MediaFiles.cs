@@ -6,7 +6,7 @@ public static class MediaFiles
     public static IReadOnlyList<string> Extensions { get; } =
     [
         // sound
-        ".mp3", ".m4a", ".m4b", ".aac", ".flac", ".ogg", ".oga", ".opus", ".wav", ".wma", ".aif", ".aiff", ".ac3", ".mka",
+        ".mp3", ".m4a", ".m4b", ".aac", ".flac", ".ogg", ".oga", ".opus", ".wav", ".wma", ".aif", ".aiff", ".mka",
         // picture
         ".mp4", ".m4v", ".mkv", ".webm", ".avi", ".mov", ".wmv", ".mpg", ".mpeg", ".ts", ".m2ts", ".flv", ".ogv", ".3gp", ".vob"
     ];

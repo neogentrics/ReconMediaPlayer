@@ -36,6 +36,8 @@ public sealed class FormatTests : IDisposable
     [InlineData("wmv2.wmv", Both + " -c:v wmv2 -c:a wmav2", true)]
     [InlineData("mpeg2.mpg", Both + " -c:v mpeg2video -c:a mp2", true)]
     [InlineData("h264.ts", Both + " -c:v libx264 -c:a ac3", true)]
+    [InlineData("ac3.mkv", Both + " -c:v libx264 -c:a ac3", true)]
+    [InlineData("ac3.vob", Both + " -c:v mpeg2video -c:a ac3 -f vob", true)]
     [InlineData("h264.flv", Both + " -c:v libx264 -c:a aac", true)]
     [InlineData("theora.ogv", Both + " -c:v libtheora -c:a libvorbis", true)]
     public async Task Plays(string name, string arguments, bool picture)
@@ -57,6 +59,12 @@ public sealed class FormatTests : IDisposable
         }
 
         Assert.Equal(PlayerState.Ended, engine.State);
+        // A bare AC-3 file needs a part of the engine that is GPL, so Windows doesn't ship it.
+        if (name == "a.ac3" && OperatingSystem.IsWindows())
+        {
+            Assert.Equal(0, sound);
+            return;
+        }
         Assert.True(sound > 0, "No sound was decoded");
         if (picture) Assert.True(pictures > 0, "No picture was decoded");
     }
@@ -72,6 +80,8 @@ public sealed class FormatTests : IDisposable
             using var ffmpeg = Process.Start(start)!;
             var errors = ffmpeg.StandardError.ReadToEnd();
             ffmpeg.WaitForExit();
+            // The Mac's ffmpeg is built without some encoders, so it can't make those files.
+            if (OperatingSystem.IsMacOS() && errors.Contains("Unknown encoder")) return false;
             Assert.True(ffmpeg.ExitCode == 0, errors);
             return true;
         }
