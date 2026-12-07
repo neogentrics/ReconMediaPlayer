@@ -1,6 +1,6 @@
 {
   "now": {
-    "title": "The first alpha is being built",
+    "title": "The first alpha: two of nine features built",
     "note": "Playing audio and video and the play queue are built and merged. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
     "items": [
       {
@@ -8,7 +8,7 @@
         "text": "Step zero, and two of nine alpha features: playing audio and video, and the play queue with M3U."
       },
       {
-        "title": "Now",
+        "title": "Next",
         "text": "Subtitles and audio tracks."
       },
       {
