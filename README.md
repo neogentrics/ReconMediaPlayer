@@ -22,8 +22,8 @@ Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev De
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: in planning.** There is nothing to download yet. The project has a first app shell that doesn't play anything,
-> a [plan](ROADMAP.md) in small releases, and the choices behind it. Nothing here is a promise of a date.
+> **Status: in planning.** There is nothing to download yet. The first alpha is being built: it plays files, and the rest of the
+> [plan](ROADMAP.md) is still to come. Nothing here is a promise of a date.
 
 ### What it will do
 
@@ -61,7 +61,7 @@ For people working on the code. You need the .NET 10 SDK. From the repository fo
 dotnet run --project src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj
 ```
 
-It opens an empty window. It can't play anything yet.
+It plays sound and video files. On Linux you need VLC's libraries installed (`libvlc-dev` and `vlc-plugin-base` on Ubuntu); on Windows the engine comes with the build.
 
 ## Help, security and licence
 

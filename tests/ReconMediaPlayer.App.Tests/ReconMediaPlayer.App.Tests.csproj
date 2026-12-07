@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj" />
+    <ProjectReference Include="../ReconMediaPlayer.TestMedia/ReconMediaPlayer.TestMedia.csproj" />
 
   </ItemGroup>
 
@@ -18,4 +19,6 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <Import Project="../../build/libvlc-windows.props" />
 </Project>

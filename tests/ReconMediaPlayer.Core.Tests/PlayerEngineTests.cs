@@ -1,0 +1,147 @@
+using System.Runtime.InteropServices;
+using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.TestMedia;
+
+namespace ReconMediaPlayer.Core.Tests;
+
+public sealed class PlayerEngineTests : IDisposable
+{
+    private readonly string _folder = Directory.CreateTempSubdirectory("rmp-test-").FullName;
+    private readonly PlayerEngine _engine = new("--aout=dummy");
+
+    public void Dispose()
+    {
+        _engine.Dispose();
+        Directory.Delete(_folder, recursive: true);
+    }
+
+    [Theory]
+    [InlineData("tone.wav")]
+    [InlineData("clip.avi")]
+    public async Task PlaysToTheEnd(string name)
+    {
+        _engine.Open(Make(name, seconds: 1));
+
+        await Until(() => _engine.State == PlayerState.Ended);
+    }
+
+    [Theory]
+    [InlineData("tone.wav")]
+    [InlineData("clip.avi")]
+    public async Task Seeks(string name)
+    {
+        _engine.Open(Make(name, seconds: 8));
+        await Until(() => _engine.State == PlayerState.Playing && _engine.Duration > TimeSpan.Zero);
+
+        _engine.Seek(TimeSpan.FromSeconds(5));
+
+        await Until(() => _engine.Position >= TimeSpan.FromSeconds(5));
+        Assert.InRange(_engine.Duration.TotalSeconds, 7.5, 8.5);
+    }
+
+    [Fact]
+    public async Task ThePictureFollowsASeek()
+    {
+        _engine.Open(Make("clip.avi", seconds: 8));
+        await Until(() => Colour() == "red");
+
+        _engine.Seek(TimeSpan.FromSeconds(4.2)); // second 4 is green
+
+        await Until(() => Colour() == "green");
+        Assert.Equal((64, 48), (_engine.Video.Width, _engine.Video.Height));
+    }
+
+    [Fact]
+    public async Task PausingHoldsTheTime()
+    {
+        _engine.Open(Make("tone.wav", seconds: 8));
+        await Until(() => _engine.Position > TimeSpan.FromSeconds(0.5));
+
+        _engine.Pause();
+        await Until(() => _engine.State == PlayerState.Paused);
+        var held = _engine.Position;
+        await Task.Delay(600);
+
+        Assert.InRange((_engine.Position - held).TotalSeconds, -0.2, 0.2);
+        _engine.Play();
+        await Until(() => _engine.Position > held + TimeSpan.FromSeconds(0.5));
+    }
+
+    [Fact]
+    public async Task TwiceTheSpeedTakesAboutHalfTheTime()
+    {
+        _engine.Speed = 2;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        _engine.Open(Make("tone.wav", seconds: 6));
+
+        await Until(() => _engine.State == PlayerState.Ended);
+
+        Assert.InRange(clock.Elapsed.TotalSeconds, 2, 5);
+    }
+
+    [Fact]
+    public async Task AFileThatIsNotThereFails()
+    {
+        _engine.Open(Path.Combine(_folder, "missing.mp3"));
+
+        await Until(() => _engine.State == PlayerState.Failed);
+    }
+
+    [Fact]
+    public void VolumeAndSpeedStayInRange()
+    {
+        _engine.Volume = 500;
+        _engine.Speed = 9;
+
+        Assert.Equal(100, _engine.Volume);
+        Assert.Equal(2, _engine.Speed);
+    }
+
+    [Fact]
+    public async Task NothingCrashesAfterShutDown()
+    {
+        _engine.Open(Make("clip.avi", seconds: 4));
+        await Until(() => _engine.Position > TimeSpan.Zero);
+
+        _engine.Dispose();
+
+        Assert.Equal(TimeSpan.Zero, _engine.Position);
+        Assert.Equal(TimeSpan.Zero, _engine.Duration);
+        Assert.Equal(1, _engine.PixelAspect);
+        _engine.Volume = 10;
+        _engine.Seek(TimeSpan.FromSeconds(1));
+        _engine.Play();
+        _engine.Stop();
+    }
+
+    private string Make(string name, double seconds)
+    {
+        var path = Path.Combine(_folder, name);
+        if (name.EndsWith(".wav")) MediaFactory.WriteWav(path, seconds);
+        else MediaFactory.WriteAvi(path, seconds);
+        return path;
+    }
+
+    private string? Colour()
+    {
+        var pixel = 0;
+        if (!_engine.Video.TryRead((buffer, width, height) =>
+                pixel = Marshal.ReadInt32(buffer, (height / 2 * width + width / 2) * 4)))
+            return null;
+        var (red, green, blue) = ((pixel >> 16) & 255, (pixel >> 8) & 255, pixel & 255);
+        if (red > 180 && green < 80 && blue < 80) return "red";
+        if (green > 180 && red < 80 && blue < 80) return "green";
+        if (blue > 180 && red < 80 && green < 80) return "blue";
+        return null;
+    }
+
+    private static async Task Until(Func<bool> condition)
+    {
+        var end = DateTime.UtcNow.AddSeconds(20);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < end, "Timed out");
+            await Task.Delay(20);
+        }
+    }
+}

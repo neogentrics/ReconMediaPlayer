@@ -24,6 +24,24 @@ jobs:
       with:
         dotnet-version: 10.0.x
 
+    # ffmpeg only makes the test files. Windows gets the engine from the app's own package;
+    # Linux and Mac use an installed VLC, as no engine is shipped for them yet.
+    - name: Test tools (Linux)
+      if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y libvlc-dev vlc-plugin-base ffmpeg
+
+    - name: Test tools (Mac)
+      if: runner.os == 'macOS'
+      run: |
+        brew install ffmpeg
+        brew install --cask vlc
+        echo "RMP_LIBVLC_DIR=/Applications/VLC.app/Contents/MacOS/lib" >> "$GITHUB_ENV"
+        echo "VLC_PLUGIN_PATH=/Applications/VLC.app/Contents/MacOS/plugins" >> "$GITHUB_ENV"
+
+    - name: Test tools (Windows)
+      if: runner.os == 'Windows'
+      run: choco install ffmpeg -y --no-progress
+
     - name: Restore dependencies
       run: dotnet restore ReconMediaPlayer.sln
 
@@ -31,10 +49,18 @@ jobs:
       run: dotnet build ReconMediaPlayer.sln --configuration Release --no-restore
 
     - name: Test
-      run: dotnet test ReconMediaPlayer.sln --configuration Release --no-build
+      run: dotnet test ReconMediaPlayer.sln --configuration Release --no-build --blame-hang-timeout 5m
+      env:
+        RMP_REQUIRE_FFMPEG: '1'
 
+    # Windows is self-contained so it can be tried on a computer with nothing else installed.
     - name: Publish Desktop App
-      run: dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release -o publish/
+      shell: bash
+      run: |
+        extra=""
+        if [ "$RUNNER_OS" = "Windows" ]; then extra="--runtime win-x64 --self-contained"; fi
+        dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release $extra -o publish/
+        cp LICENSE THIRD_PARTY_NOTICES.md publish/
 
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
