@@ -19,3 +19,6 @@ project.assets.json
 [Dd]esktop.ini
 Thumbs.db
 .DS_Store
+
+# Built by scripts/make-roadmap-page.cjs
+dist/

@@ -104,3 +104,22 @@ Audio CDs and DVDs need a working drive and a few discs to try, including a scra
 
 - **A. Yes, there's a CD/DVD drive on the Windows PC and a few discs. (Recommended answer if true.)** v1.3 can be tested for real. Mac and Linux need a drive on those machines too, or those parts stay "built but untested" in the notes.
 - **B. No drive.** v1.3, v1.8 and v1.9 can't be tested and wait until you have one.
+
+## 12. DVD menus can't ship: what should v1.8 do?
+
+**Answered 7 December 2026: A.** Keep Blu-ray, and try playing an unprotected DVD's video files. No menus.
+
+Step zero found that the part of the player that opens a DVD as a disc is GPL. Blu-ray reading is not.
+
+- **A. Keep Blu-ray, and play an unprotected DVD's video files one by one if a test shows it works. (Recommended)** No DVD menus.
+- **B. Blu-ray only.** No DVD playing in this release.
+- **C. Drop v1.8.**
+
+## 13. Does the alpha update itself?
+
+**Answered 7 December 2026: yes.** The first alpha includes the update system, so moving from the alpha to 1.0 needs no reinstall.
+
+## 14. A playlist points at files on another computer: what happens?
+
+**Answered 7 December 2026: ask once before opening them.** For example: "This playlist uses files on SERVER. Open them?" Looking at a network path makes Windows sign in to that computer, so nothing is touched before the person says yes.
+
