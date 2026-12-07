@@ -26,7 +26,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | Release | Theme | Status |
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | In progress |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | Planned |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | In progress: playing and the queue are built |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
