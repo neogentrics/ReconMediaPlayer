@@ -6,9 +6,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "/src/ReconMediaPlayer.App/bin/Debug/net8.0/ReconMediaPlayer.App.dll",
+      "program": "${workspaceFolder}/src/ReconMediaPlayer.App/bin/Debug/net10.0/ReconMediaPlayer.App.dll",
       "args": [],
-      "cwd": "/src/ReconMediaPlayer.App",
+      "cwd": "${workspaceFolder}/src/ReconMediaPlayer.App",
       "stopAtEntry": false,
       "console": "internalConsole"
     }

@@ -55,7 +55,7 @@ systems. It starts when the owner says so. Everything is in the [roadmap](ROADMA
 
 ## Trying the skeleton
 
-For people working on the code. You need the .NET SDK. From the repository folder, run `run-player.bat` on Windows, or:
+For people working on the code. You need the .NET 10 SDK. From the repository folder, run `run-player.bat` on Windows, or:
 
 ```
 dotnet run --project src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj
