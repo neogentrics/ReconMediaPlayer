@@ -5,7 +5,7 @@
 <br>
 
 [![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/ReconMediaPlayer/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/ReconMediaPlayer/actions/workflows/build.yml)
-[![Status](https://img.shields.io/badge/status-alpha%20being%20tested-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-first%20alpha%20out-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
@@ -22,8 +22,8 @@ Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev De
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: the first alpha is built and being tested.** Test builds, once there are any, are on the
-> [releases page](https://github.com/neogentrics/ReconMediaPlayer/releases). It plays sound and video with a
+> **Status: the first alpha is out, as a test build for Windows.**
+> [Download 0.1.0-alpha.1](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1). It plays sound and video with a
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
 
@@ -53,7 +53,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-Trying the first alpha by hand on Windows, then **1.0.0** on all three systems. Everything is in the [roadmap](ROADMAP.md).
+A second alpha with a new look, then **1.0.0** on all three systems. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|
