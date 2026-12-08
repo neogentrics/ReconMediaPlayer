@@ -62,7 +62,7 @@ jobs:
         dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release $extra -o publish/
 
     - name: Upload Build Artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ReconMediaPlayer-${{ matrix.os }}
         path: publish/
@@ -78,7 +78,7 @@ jobs:
 
     - name: Upload the Windows installer
       if: runner.os == 'Windows'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ReconMediaPlayer-Setup
         path: installer/
