@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Licences.** The licence texts of the open-source parts travel with every copy, listed in `THIRD_PARTY_NOTICES.md`.
 
 ### Changed
+- **Three layouts**, switched from the View menu or Settings without stopping what is playing: Library (the default, with the playlist as a table), Classic (the playlist beside the screen) and Compact (a small upright player).
 - **A new look, with depth.** A menu bar (File, Play, View, Tools, Help) instead of a row of buttons, chrome bars, a recessed glass screen, raised round buttons and a glossy round play button, in every theme. High Contrast stays flat.
 - The playlist shows each file's number, title and length, and how long the whole list is.
 - Theme, look, subtitle look and update checking are together in a new Settings window.

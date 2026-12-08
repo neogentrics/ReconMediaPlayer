@@ -47,8 +47,8 @@ public partial class MainWindow
 
         TopBar.Background = Brush(depth.Menu);
         Controls.Background = Brush(depth.Bar);
-        QueuePanel.Background = Brush(depth.Side);
-        TopSheen.Background = ControlsSheen.Background = QueueSheen.Background = Grain(depth.Grain);
+        QueuePanel.Background = SideBar.Background = Brush(depth.Side);
+        TopSheen.Background = ControlsSheen.Background = QueueSheen.Background = SideSheen.Background = Grain(depth.Grain);
         TopBar.BoxShadow = Shadows(flat, dark ? "inset 0 1 0 0 #47FFFFFF, 0 3 8 0 #73000000" : "inset 0 1 0 0 #CCFFFFFF, 0 2 6 0 #33000000");
         Controls.BoxShadow = Shadows(flat, dark
             ? "inset 0 1 0 0 #80FFFFFF, inset 0 -2 3 0 #80000000, 0 -4 14 0 #8C000000"
@@ -59,7 +59,8 @@ public partial class MainWindow
 
         // Pop-ups opened from a bar need a solid background of the bar's kind.
         var solid = Brush(skin.Bar.Base.At(0).Over(skin.Page).Over(skin.Page));
-        foreach (var panel in new[] { TopBar, Controls, QueuePanel })
+        SideBar.BoxShadow = QueuePanel.BoxShadow;
+        foreach (var panel in new[] { TopBar, Controls, QueuePanel, SideBar })
         {
             Dress(panel.Resources, skin.BarText, skin.BarAccent, skin.BarOnAccent, skin.BarSelection, skin.ButtonBorder,
                 solid, Brush(skin.Button), Brush(skin.ButtonHover));
@@ -104,7 +105,12 @@ public partial class MainWindow
 
         Palette.Background = Brush(skin.Page);
         Palette.BorderBrush = Brush(skin.Border);
+        // Buttons lying on the dark glass of the screen.
+        var glassButton = Brush(Rgba.White.WithAlpha(0.14));
+        Dress(ScreenFrame.Resources, depth.ScreenText, skin.Accent, skin.OnAccent, skin.Selection, Rgba.White.WithAlpha(0.3),
+            glassButton, glassButton, Brush(Rgba.White.WithAlpha(0.26)));
         PaintStage();
+        ApplyLayout();
         if (_settingsWindow is not null) DressWindow(_settingsWindow, skin);
     }
 
@@ -142,7 +148,8 @@ public partial class MainWindow
         Recess.BorderThickness = new Thickness(d.Flat ? 1 : 0);
         Recess.BorderBrush = Brushes.White;
         TitleText.Foreground = Brush(d.ScreenText);
-        DetailsText.Foreground = Brush(d.ScreenSoft);
+        NowLabel.Foreground = BigTime.Foreground = Brush(d.ScreenAccent);
+        DetailsText.Foreground = BigLength.Foreground = Brush(d.ScreenSoft);
     }
 
     private static BoxShadows Shadows(bool none, string shadows) => none ? default : BoxShadows.Parse(shadows);

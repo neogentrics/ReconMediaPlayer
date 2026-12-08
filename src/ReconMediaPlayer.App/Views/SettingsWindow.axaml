@@ -24,6 +24,11 @@
 
     <StackPanel Margin="20,6,20,18" Spacing="8">
         <TextBlock Classes="heading" Text="Appearance"/>
+        <Grid ColumnDefinitions="90,*">
+            <TextBlock Classes="label" Text="Layout"/>
+            <ComboBox Grid.Column="1" AutomationProperties.Name="Layout"
+                      ItemsSource="{Binding LayoutChoices}" SelectedIndex="{Binding LayoutIndex}"/>
+        </Grid>
         <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,8,Auto">
             <TextBlock Classes="label" Text="Theme"/>
             <ComboBox Grid.Column="1" AutomationProperties.Name="Theme" MaxDropDownHeight="300"

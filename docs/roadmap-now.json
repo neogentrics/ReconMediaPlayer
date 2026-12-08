@@ -5,11 +5,11 @@
     "items": [
       {
         "title": "Done",
-        "text": "The first alpha is out, as a test build for Windows. The new look is chosen. The licence texts and the app icon missed it and come with the next build."
+        "text": "The first alpha is out, as a test build for Windows. The new look is built: a menu bar, controls with depth, three layouts and a Settings window."
       },
       {
         "title": "Next",
-        "text": "A menu bar, controls with depth, three layouts (Library, Classic, Compact) and a Settings window."
+        "text": "A second test build with the new look, the licence texts and the app icon, when you say yes."
       },
       {
         "title": "Then",
@@ -18,8 +18,8 @@
     ]
   },
   "waiting": {
-    "title": "Nothing",
-    "text": "The new look is being built from the mock-up you picked."
+    "title": "Your yes for a second test build",
+    "text": "The new look is built. It has not been seen on Windows yet."
   },
   "questions": [
     {

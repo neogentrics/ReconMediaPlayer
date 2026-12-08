@@ -27,7 +27,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
 | [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) 8 December 2026, a Windows test build |
-| [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | 🚧 Being built |
+| [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | 🚧 Built, waiting to be tried on Windows |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |

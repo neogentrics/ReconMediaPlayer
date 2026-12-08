@@ -52,6 +52,10 @@ public partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<string> LookChoices { get; } = Enum.GetNames<Look>();
 
+    public IReadOnlyList<string> LayoutChoices { get; } = Enum.GetNames<PlayerLayout>();
+
+    [ObservableProperty] private int _layoutIndex;
+
     public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
     public IReadOnlyList<string> RepeatChoices { get; } = ["Repeat off", "Repeat all", "Repeat one"];
@@ -237,6 +241,7 @@ public partial class MainViewModel : ObservableObject
         settings.CheckUpdates = CheckUpdates;
         settings.Theme = SelectedTheme?.Id ?? "auto";
         settings.Look = ((Look)Math.Max(0, LookIndex)).ToString();
+        settings.Layout = ((PlayerLayout)Math.Max(0, LayoutIndex)).ToString();
 
         var resuming = _resume is not null && _resume == Queue.Current;
         var active = Engine.State is PlayerState.Playing or PlayerState.Paused or PlayerState.Opening;
@@ -256,6 +261,7 @@ public partial class MainViewModel : ObservableObject
         Muted = settings.Muted;
         RepeatIndex = Math.Clamp(settings.Repeat, 0, RepeatChoices.Count - 1);
         ShowQueue = settings.ShowQueue;
+        LayoutIndex = Enum.TryParse<PlayerLayout>(settings.Layout, out var layout) && Enum.IsDefined(layout) ? (int)layout : 0;
         SubtitleSizeIndex = Math.Clamp(settings.SubtitleSize, 0, SubtitleSizes.Count - 1);
         SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
         Shuffle = settings.Shuffle;

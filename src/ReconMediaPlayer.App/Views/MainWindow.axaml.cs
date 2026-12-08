@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -63,8 +62,6 @@ public partial class MainWindow : Window
         };
         FullScreenButton.Click += (_, _) => ToggleFullScreen();
         Stage.DoubleTapped += (_, _) => ToggleFullScreen();
-        // The cover gives way to the title in a small window.
-        Stage.SizeChanged += (_, e) => CoverImage.MaxHeight = Math.Clamp(e.NewSize.Height - 120, 0, 270);
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(DragDrop.DragOverEvent, (_, e) =>
             e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None);
@@ -76,10 +73,12 @@ public partial class MainWindow : Window
             Controls.IsVisible = false;
             _hideControls.Stop();
         };
+        SetUpLayout();
         SetUpKeys();
         SetUpMenus(); // after the commands they show
         _store = store;
         _settings = store?.Load() ?? new Settings();
+        if (store is null) RestoreSize();
         if (store is not null)
         {
             Restore(restoreQueue);
@@ -103,11 +102,8 @@ public partial class MainWindow : Window
 
     private void Restore(bool queue)
     {
-        if (_settings.Width >= MinWidth && _settings.Height >= MinHeight)
-        {
-            Width = Math.Min(_settings.Width, 10_000);
-            Height = Math.Min(_settings.Height, 10_000);
-        }
+        Model.Restore(_settings, queue);
+        RestoreSize(); // the layout says which size
         if (_settings.Maximized) WindowState = WindowState.Maximized;
         // A size from a bigger screen is brought back inside this one.
         Opened += (_, _) =>
@@ -117,7 +113,6 @@ public partial class MainWindow : Window
             if (Width > room.Width) Width = room.Width;
             if (Height > room.Height) Height = room.Height;
         };
-        Model.Restore(_settings, queue);
     }
 
     private void Keep()
@@ -125,11 +120,7 @@ public partial class MainWindow : Window
         var state = IsFullScreen ? _before : WindowState;
         if (state != WindowState.Minimized) _settings.Maximized = state == WindowState.Maximized;
         // The size to go back to is the one the window has when it is neither.
-        if (WindowState == WindowState.Normal)
-        {
-            _settings.Width = Width;
-            _settings.Height = Height;
-        }
+        if (WindowState == WindowState.Normal) KeepSize();
         Model.Keep(_settings);
         _store!.Save(_settings);
     }
@@ -141,16 +132,7 @@ public partial class MainWindow : Window
         WindowState = enter ? WindowState.FullScreen : _before;
 
         PlaceUpdateCard();
-        // In full screen the picture takes the whole window and the controls lie on top of it.
-        ScreenFrame.Margin = new Thickness(enter ? 0 : 10);
-        ScreenFrame.CornerRadius = ScreenClip.CornerRadius = Recess.CornerRadius = new CornerRadius(enter ? 0 : 14);
-        Recess.IsVisible = !enter;
-        TopBar.IsVisible = !enter;
-        QueuePanel.IsVisible = !enter && Model.ShowQueue;
-        Grid.SetRow(ScreenFrame, enter ? 0 : 1);
-        Grid.SetRowSpan(ScreenFrame, enter ? 3 : 1);
-        Grid.SetColumnSpan(ScreenFrame, enter ? 2 : 1);
-        Controls.VerticalAlignment = VerticalAlignment.Bottom;
+        ApplyLayout();
         ShowControls();
     }
 
@@ -183,10 +165,10 @@ public partial class MainWindow : Window
             if (!Model.HasPicture) Video.Clear();
             PaintStage();
         }
+        LayoutFollows(e.PropertyName);
         if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();
         if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) && _skin is not null)
             ApplyTheme();
-        if (e.PropertyName == nameof(MainViewModel.ShowQueue)) QueuePanel.IsVisible = Model.ShowQueue && !IsFullScreen;
         if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - Recon Media Player";
     }
 
