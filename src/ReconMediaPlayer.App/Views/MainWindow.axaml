@@ -41,6 +41,26 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
+                <Button Name="HelpButton" AutomationProperties.Name="Help">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="Help"/>
+                        <Ellipse Name="UpdateDot" Width="7" Height="7" VerticalAlignment="Top" IsVisible="{Binding UpdatePutOff}"
+                                 Fill="{Binding $parent[Button].Foreground}" AutomationProperties.Name="An update is ready"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft">
+                            <StackPanel Width="260" Spacing="6" x:DataType="vm:MainViewModel">
+                                <TextBlock Text="{Binding VersionText}" TextWrapping="Wrap"/>
+                                <Button Name="HelpRestartButton" Content="{Binding RestartText}" AutomationProperties.Name="Restart to update"
+                                        IsVisible="{Binding ReadyVersion, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                <Button Name="CheckNowButton" Content="Check for updates" AutomationProperties.Name="Check for updates"/>
+                                <CheckBox Content="Check by itself" AutomationProperties.Name="Check for updates by itself"
+                                          IsChecked="{Binding CheckUpdates}"/>
+                                <TextBlock Text="Ctrl+K lists every command and its keys." TextWrapping="Wrap" FontSize="12"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
             </StackPanel>
         </Border>
         </Border>
@@ -120,7 +140,7 @@
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto">
                     <Slider Name="PositionSlider" AutomationProperties.Name="Position" Minimum="0"
-                            Maximum="{Binding DurationSeconds}" Value="{Binding PositionSeconds}"
+                            Maximum="{Binding BarLength}" Value="{Binding PositionSeconds}"
                             SmallChange="5" LargeChange="30"/>
                     <TextBlock Grid.Column="1" Text="{Binding TimeText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                 </Grid>
@@ -195,6 +215,17 @@
                 </Grid>
             </StackPanel>
         </Border>
+        </Border>
+
+        <!-- The suite's update notice: solid, bottom centre, above the content. -->
+        <Border Name="UpdateCard" Grid.Row="1" Grid.ColumnSpan="2" IsVisible="False" Margin="16" Padding="14,10" CornerRadius="8"
+                BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                BoxShadow="0 6 20 0 #60000000" AutomationProperties.LiveSetting="Polite">
+            <WrapPanel ItemSpacing="10" LineSpacing="8">
+                <TextBlock Name="UpdateText" Text="{Binding ReadyText}" VerticalAlignment="Center"/>
+                <Button Name="RestartButton" Content="Restart to update" AutomationProperties.Name="Restart to update"/>
+                <Button Name="LaterButton" Content="Later" AutomationProperties.Name="Update later" Command="{Binding LaterCommand}"/>
+            </WrapPanel>
         </Border>
 
         <Border Name="Palette" Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="False" Width="440" MaxHeight="380"

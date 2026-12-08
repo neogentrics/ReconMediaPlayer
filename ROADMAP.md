@@ -26,7 +26,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | Release | Theme | Status |
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Being built: eight of ten features are built |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Built: all ten features; not yet tried by hand or released |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -67,8 +67,8 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | ✅ Keyboard for everything | S | Space, arrows, `F` for full screen, `M` for mute, and every command by name from `Ctrl+K`, like the other apps. |
 | ✅ Looks like the rest of the suite | M | The shared Recon themes and the Solid, Metallic and Glass looks, taken in from `recon-theme` (see the [design note](docs/design-note.md)). Auto follows the system. |
 | ✅ Open With | S | Registers as a choice for the common audio and video types. It never takes them over unasked. |
-| Installer | M | Windows installer. Installed once: later versions arrive as updates and keep the settings and the queue. |
-| Updates | M | The installed app finds, downloads and installs new versions, shows the suite's one update notice and never interrupts playback. In the alpha so that moving to 1.0 needs no reinstall: a test build finds normal releases too. |
+| ✅ Installer | M | Windows installer. Installed once: later versions arrive as updates and keep the settings and the queue. |
+| ✅ Updates | M | The installed app finds, downloads and installs new versions, shows the suite's one update notice and never interrupts playback. In the alpha so that moving to 1.0 needs no reinstall: a test build finds normal releases too. |
 
 **Test:** play a tiny made-up audio file and a tiny made-up video file to the end; seek in both; load a queue from M3U and save it back unchanged; switch every theme and look and check contrast and button names; close and reopen and land at the same second; update an installed build to a newer one from a test feed without losing the queue.
 

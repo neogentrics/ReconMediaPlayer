@@ -106,7 +106,7 @@ public sealed class MainWindowTests : IDisposable
     {
         var window = Open();
 
-        var flyouts = new[] { "TracksButton", "ThemeButton" }
+        var flyouts = new[] { "TracksButton", "ThemeButton", "HelpButton" }
             .SelectMany(n => ((Panel)((Flyout)window.FindControl<Button>(n)!.Flyout!).Content!).GetLogicalDescendants());
         var controls = window.GetLogicalDescendants().Concat(flyouts)
             .Where(c => c is Button or Slider or ComboBox or ListBox or TextBox)

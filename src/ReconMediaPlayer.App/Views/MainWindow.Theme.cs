@@ -54,6 +54,15 @@ public partial class MainWindow
         }
         Controls.BorderBrush = TopBar.BorderBrush = QueuePanel.BorderBrush = Brush(skin.BarBorder);
 
+        // The update card is always solid, in the page's colours, with edges that show.
+        UpdateCard.Background = Brush(skin.Page);
+        UpdateCard.BorderBrush = Brush(skin.SoftText);
+        TextElement.SetForeground(UpdateCard, Brush(skin.Text));
+        Dress(LaterButton.Resources, skin.Text, skin.Accent, skin.OnAccent, skin.Selection, skin.SoftText,
+            Brush(skin.Page), Brush(skin.Page), Brush(skin.Selection));
+        Dress(RestartButton.Resources, skin.OnAccent, skin.Accent, skin.OnAccent, skin.Selection, skin.SoftText,
+            Brush(skin.Page), Brush(skin.Accent), Brush(skin.Accent));
+
         Palette.Background = Brush(skin.Page);
         Palette.BorderBrush = Brush(skin.Border);
         PaintStage();
@@ -106,7 +115,9 @@ public partial class MainWindow
             "TextControlForegroundPointerOver", "TextControlForegroundFocused", "TextControlPlaceholderForeground",
             "TextControlPlaceholderForegroundPointerOver", "TextControlPlaceholderForegroundFocused",
             "SystemControlForegroundBaseHighBrush", "SystemControlHighlightAltBaseHighBrush", "ToolTipForeground",
-            "FlyoutPresenterForeground");
+            "FlyoutPresenterForeground", "CheckBoxForegroundUnchecked", "CheckBoxForegroundUncheckedPointerOver",
+            "CheckBoxForegroundChecked", "CheckBoxForegroundCheckedPointerOver", "CheckBoxForegroundCheckedPressed",
+            "CheckBoxForegroundUncheckedPressed");
         Set(line, "ButtonBorderBrush", "ButtonBorderBrushPointerOver", "ButtonBorderBrushPressed", "ToggleButtonBorderBrush",
             "ToggleButtonBorderBrushPointerOver", "ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver",
             "ComboBoxDropDownBorderBrush", "TextControlBorderBrush", "TextControlBorderBrushPointerOver",

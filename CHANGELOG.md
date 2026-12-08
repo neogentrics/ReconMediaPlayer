@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- A Windows installer, and updates inside the app: it finds and downloads new versions, shows one notice with Restart to update and Later, and installs when asked or when closed. Settings and the queue are kept. Checking can be turned off in Help.
 - Open With: on Windows it can add itself to the "Open with" list for sound, video and playlist types, without becoming the default for any of them.
 - Themes: the 26 shared Recon themes, with Auto following the system, and the Solid, Metallic and Glass looks.
 - The keyboard runs it: Space plays and pauses, the arrows seek and change the volume, F is full screen, M mutes, and Ctrl+K finds any command by name and shows its keys.
