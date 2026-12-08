@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using ReconMediaPlayer.App.Updates;
 using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
@@ -31,11 +32,11 @@ public partial class MainWindow : Window
 
     /// <param name="store">Where the last run is kept. None: nothing is remembered.</param>
     /// <param name="restoreQueue">False when the app was started to open something else.</param>
-    public MainWindow(PlayerEngine engine, SessionStore? store = null, bool restoreQueue = true)
+    public MainWindow(PlayerEngine engine, SessionStore? store = null, bool restoreQueue = true, IUpdater? updater = null)
     {
         InitializeComponent();
         _engine = engine;
-        Model = new MainViewModel(engine);
+        Model = new MainViewModel(engine) { Updater = updater };
         DataContext = Model;
 
         Video.Attach(engine);
@@ -91,6 +92,7 @@ public partial class MainWindow : Window
             Closing += (_, _) => Keep();
         }
         SetUpTheme(); // after the saved choice is back
+        SetUpUpdates();
         Closed += (_, _) =>
         {
             _keep.Stop();
@@ -140,6 +142,7 @@ public partial class MainWindow : Window
         if (enter) _before = WindowState;
         WindowState = enter ? WindowState.FullScreen : _before;
 
+        PlaceUpdateCard();
         // In full screen the picture takes the whole window and the controls lie on top of it.
         TopBar.IsVisible = !enter;
         QueuePanel.IsVisible = !enter && Model.ShowQueue;
@@ -155,6 +158,11 @@ public partial class MainWindow : Window
         if (e.Key == Key.Escape && IsFullScreen)
         {
             ToggleFullScreen();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && Model.ShowUpdateCard)
+        {
+            Model.LaterCommand.Execute(null);
             e.Handled = true;
         }
         base.OnKeyDown(e);
@@ -174,6 +182,7 @@ public partial class MainWindow : Window
             if (!Model.HasPicture) Video.Clear();
             PaintStage();
         }
+        if (e.PropertyName == nameof(MainViewModel.ShowUpdateCard)) PlaceUpdateCard();
         if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) && _skin is not null)
             ApplyTheme();
         if (e.PropertyName == nameof(MainViewModel.ShowQueue)) QueuePanel.IsVisible = Model.ShowQueue && !IsFullScreen;

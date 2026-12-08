@@ -62,6 +62,8 @@ public partial class MainWindow
             new("Change subtitle colour", "", () => Flash("Subtitles: " + Model.SubtitleColours[Model.SubtitleColourIndex = (Model.SubtitleColourIndex + 1) % Model.SubtitleColours.Count])),
             new("Open the files on the other computer", "", () => Model.OpenThemCommand.Execute(null)),
             new("Leave the files on the other computer", "", () => Model.LeaveThemCommand.Execute(null)),
+            new("Check for updates", "", () => _ = Model.LookForUpdate(asked: true)),
+            new("Restart to update", "", RestartToUpdate),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),

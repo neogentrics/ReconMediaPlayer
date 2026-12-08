@@ -44,6 +44,9 @@ public partial class MainViewModel : ObservableObject
         engine.TimeChanged += () => Dispatcher.UIThread.Post(OnTimeChanged);
     }
 
+    // A bar of no length draws its handle at the far end, so an empty one has a length of one.
+    public double BarLength => DurationSeconds > 0 ? DurationSeconds : 1;
+
     public IReadOnlyList<ThemeChoice> ThemeChoices { get; }
 
     public IReadOnlyList<string> LookChoices { get; } = Enum.GetNames<Look>();
@@ -65,7 +68,9 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private string _question = "";
     [ObservableProperty] private double _positionSeconds;
-    [ObservableProperty] private double _durationSeconds;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BarLength))]
+    private double _durationSeconds;
     [ObservableProperty] private string _timeText = "0:00 / 0:00";
     [ObservableProperty] private double _volume;
     [ObservableProperty] private bool _muted;
@@ -226,6 +231,7 @@ public partial class MainViewModel : ObservableObject
         settings.ShowQueue = ShowQueue;
         settings.SubtitleSize = SubtitleSizeIndex;
         settings.SubtitleColour = SubtitleColourIndex;
+        settings.CheckUpdates = CheckUpdates;
         settings.Theme = SelectedTheme?.Id ?? "auto";
         settings.Look = ((Look)Math.Max(0, LookIndex)).ToString();
 
@@ -250,6 +256,7 @@ public partial class MainViewModel : ObservableObject
         SubtitleSizeIndex = Math.Clamp(settings.SubtitleSize, 0, SubtitleSizes.Count - 1);
         SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
         Shuffle = settings.Shuffle;
+        CheckUpdates = settings.CheckUpdates;
         var id = ReconThemes.Find(settings.Theme)?.Id;
         SelectedTheme = ThemeChoices.FirstOrDefault(c => c.Id == id) ?? ThemeChoices[0];
         LookIndex = Enum.TryParse<Look>(settings.Look, out var look) && Enum.IsDefined(look) ? (int)look : 0;

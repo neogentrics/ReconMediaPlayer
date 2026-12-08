@@ -5,7 +5,7 @@
 <br>
 
 [![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/ReconMediaPlayer/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/ReconMediaPlayer/actions/workflows/build.yml)
-[![Status](https://img.shields.io/badge/status-in%20planning-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-alpha%20being%20tested-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
@@ -22,15 +22,16 @@ Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev De
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: in planning.** There is nothing to download yet. The first alpha is being built: it plays files, and the rest of the
-> [plan](ROADMAP.md) is still to come. Nothing here is a promise of a date.
+> **Status: the first alpha is built and being tested.** There is nothing to download yet. It plays sound and video with a
+> queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
+> [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
 
 ### What it will do
 
-These are the plans, in the order they are planned. None of them is built yet.
+These are the plans, in the order they are planned. Much of the first is in the alpha; the others are not built.
 
-- **Play it.** Music and video, a queue, subtitles, the covers and names from your files. Hardware video decoding, and a
-  published list of the formats that were tried.
+- **Play it.** Music and video, a queue, subtitles, the covers and names from your files. Hardware video decoding (not in the
+  alpha), and a published list of the formats that were tried.
 - **Your library and playlists.** The folders you choose, searchable, with M3U, PLS, XSPF and WPL playlists.
 - **Audiobooks.** Pick up where you stopped, jump by chapter, bookmarks, a sleep timer.
 - **Audio CDs and, later, DVDs and Blu-ray you made yourself.** Shop-bought copy-protected discs are not planned.
@@ -42,9 +43,7 @@ On Windows, Mac and Linux, with the shared Recon Towers themes and looks.
 
 ### What's next
 
-The first step is **step zero**: five small tests of the hard parts, such as video inside an odd-shaped window and exactly
-which parts the player engine includes. Then comes a first alpha, a plain player for Windows, and **1.0.0** on all three
-systems. It starts when the owner says so. Everything is in the [roadmap](ROADMAP.md).
+Trying the first alpha by hand on Windows, then **1.0.0** on all three systems. Everything is in the [roadmap](ROADMAP.md).
 
 | | |
 |---|---|
@@ -53,7 +52,7 @@ systems. It starts when the owner says so. Everything is in the [roadmap](ROADMA
 | [Decisions](docs/decisions.md) | The questions the plan needed answered, and the owner's answers |
 | [Specification](MEDIA_PLAYER_SPECIFICATION.md) | The original idea, from before the plan |
 
-## Trying the skeleton
+## Running it from the code
 
 For people working on the code. You need the .NET 10 SDK. From the repository folder, run `run-player.bat` on Windows, or:
 
