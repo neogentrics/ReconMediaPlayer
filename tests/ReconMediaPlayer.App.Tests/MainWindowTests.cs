@@ -102,6 +102,9 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void TheWindowHasTheAppIcon() => Assert.NotNull(Open().Icon);
+
+    [AvaloniaFact]
     public void EveryControlHasAName()
     {
         var window = Open();
