@@ -10,7 +10,7 @@ tags: [roadmap, planning]
 
 Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). Building started on 7 December 2026.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the first alpha is built; the second changes how it looks. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the [first alpha is out](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1); the second changes how it looks. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
@@ -26,7 +26,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | Release | Theme | Status |
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Built: all ten features; tried on Windows by the owner |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) 8 December 2026, a Windows test build |
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | 🚧 Being built |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
@@ -56,7 +56,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## First alpha — `0.1.0-alpha.1`
 
-🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
+**[Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) on 8 December 2026.** 🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
 
 | Feature | Size | Details |
 |---|:-:|---|
