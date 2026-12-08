@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.LogicalTree;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Playback;
@@ -106,7 +108,7 @@ public sealed class MainWindowTests : IDisposable
 
         var tracks = (Panel)((Flyout)window.FindControl<Button>("TracksButton")!.Flyout!).Content!;
         var controls = window.GetLogicalDescendants().Concat(tracks.GetLogicalDescendants())
-            .Where(c => c is Button or Slider or ComboBox or ListBox)
+            .Where(c => c is Button or Slider or ComboBox or ListBox or TextBox)
             .Cast<Control>()
             .ToList();
 
@@ -420,6 +422,89 @@ public sealed class MainWindowTests : IDisposable
 
     private static readonly byte[] OnePixelPng = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
+    private static void Press(MainWindow window, PhysicalKey key, RawInputModifiers with = RawInputModifiers.None)
+    {
+        window.KeyPressQwerty(key, with);
+        window.KeyReleaseQwerty(key, with);
+    }
+
+    [AvaloniaFact]
+    public async Task TheKeyboardRunsThePlayer()
+    {
+        var song = Path.Combine(_folder, "song.wav");
+        MediaFactory.WriteWav(song, seconds: 60);
+        var window = Open();
+        window.Model.Open([song]);
+        await Until(() => window.Model.IsPlaying && window.Model.DurationSeconds > 50);
+
+        Press(window, PhysicalKey.ArrowRight);
+        Press(window, PhysicalKey.ArrowRight, RawInputModifiers.Control);
+        await Until(() => window.Model.Engine.Position.TotalSeconds > 34);
+        Press(window, PhysicalKey.Space);
+        await Until(() => !window.Model.IsPlaying);
+
+        Press(window, PhysicalKey.ArrowDown);
+        Assert.Equal(75, window.Model.Volume);
+        Press(window, PhysicalKey.M);
+        Assert.True(window.Model.Muted);
+        Press(window, PhysicalKey.BracketRight);
+        Assert.Equal(1.25, window.Model.Speed);
+        Press(window, PhysicalKey.Q);
+        Assert.True(window.Model.ShowQueue);
+        Press(window, PhysicalKey.F);
+        Assert.True(window.IsFullScreen);
+        Press(window, PhysicalKey.Escape);
+        Assert.False(window.IsFullScreen);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void SpaceStillWorksAButtonReachedWithTab()
+    {
+        var window = Open();
+        var mute = window.GetLogicalDescendants().OfType<ToggleButton>()
+            .Single(b => AutomationProperties.GetName(b) == "Mute");
+        mute.Focus(NavigationMethod.Tab);
+
+        Press(window, PhysicalKey.Space);
+
+        Assert.True(window.Model.Muted); // the button was pressed, not play/pause
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ACommandIsFoundByNameAndRun()
+    {
+        var window = Open();
+
+        Press(window, PhysicalKey.K, RawInputModifiers.Control);
+        Assert.True(window.IsPaletteOpen);
+        window.KeyTextInput("unmu");
+        Press(window, PhysicalKey.Enter);
+
+        Assert.False(window.IsPaletteOpen);
+        Assert.True(window.Model.Muted);
+
+        // Letters typed into the search are not shortcuts.
+        Press(window, PhysicalKey.K, RawInputModifiers.Control);
+        Press(window, PhysicalKey.M);
+        Assert.True(window.Model.Muted);
+        Press(window, PhysicalKey.Escape);
+        Assert.False(window.IsPaletteOpen);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void NoTwoCommandsShareAKey()
+    {
+        var window = Open();
+
+        var keys = window.Commands.Where(c => c.Key != Key.None).Select(c => (c.Key, c.With)).ToList();
+
+        Assert.Equal(keys.Count, keys.Distinct().Count());
+        window.Close();
+    }
 
     private static async Task Until(Func<bool> condition)
     {

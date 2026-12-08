@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The keyboard runs it: Space plays and pauses, the arrows seek and change the volume, F is full screen, M mutes, and Ctrl+K finds any command by name and shows its keys.
 - It remembers where you were: reopen it and the queue, the file and the second are back, waiting for Play. The window size, volume, shuffle, repeat and subtitle look come back too.
 - Now playing: the title, artist, album and cover from the file's tags, or the file name when it has none.
 - Subtitles and tracks: choose the sound and subtitle track. Subtitle files next to a video (`.srt`, `.vtt`, `.ass`) load by themselves, others can be loaded or dropped on the window, and plain subtitles can be made larger or coloured.
