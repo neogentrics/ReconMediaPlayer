@@ -5,8 +5,12 @@ using CommunityToolkit.Mvvm.Input;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
 using ReconMediaPlayer.Core.Session;
+using ReconMediaPlayer.Core.Theming;
 
 namespace ReconMediaPlayer.App.ViewModels;
+
+/// <param name="Id">What is saved: a theme's id, or "auto".</param>
+public sealed record ThemeChoice(string Id, string Label);
 
 public partial class MainViewModel : ObservableObject
 {
@@ -29,10 +33,20 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(PlayerEngine engine)
     {
         Engine = engine;
+        ThemeChoices =
+        [
+            new ThemeChoice("auto", "Auto (follow the system)"),
+            .. ReconThemes.All.Select(t => new ThemeChoice(t.Id, t.Label))
+        ];
+        _selectedTheme = ThemeChoices[0];
         _volume = engine.Volume;
         engine.StateChanged += () => Dispatcher.UIThread.Post(OnStateChanged);
         engine.TimeChanged += () => Dispatcher.UIThread.Post(OnTimeChanged);
     }
+
+    public IReadOnlyList<ThemeChoice> ThemeChoices { get; }
+
+    public IReadOnlyList<string> LookChoices { get; } = Enum.GetNames<Look>();
 
     public IReadOnlyList<double> Speeds { get; } = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
@@ -67,6 +81,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private TrackInfo? _selectedSubtitle;
     [ObservableProperty] private int _subtitleSizeIndex = 1;
     [ObservableProperty] private int _subtitleColourIndex;
+    [ObservableProperty] private ThemeChoice _selectedTheme;
+    [ObservableProperty] private int _lookIndex;
 
     /// <summary>
     /// Replaces the queue with the given files, folders or playlist, and plays it. Subtitle files
@@ -210,6 +226,8 @@ public partial class MainViewModel : ObservableObject
         settings.ShowQueue = ShowQueue;
         settings.SubtitleSize = SubtitleSizeIndex;
         settings.SubtitleColour = SubtitleColourIndex;
+        settings.Theme = SelectedTheme?.Id ?? "auto";
+        settings.Look = ((Look)Math.Max(0, LookIndex)).ToString();
 
         var resuming = _resume is not null && _resume == Queue.Current;
         var active = Engine.State is PlayerState.Playing or PlayerState.Paused or PlayerState.Opening;
@@ -232,6 +250,9 @@ public partial class MainViewModel : ObservableObject
         SubtitleSizeIndex = Math.Clamp(settings.SubtitleSize, 0, SubtitleSizes.Count - 1);
         SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
         Shuffle = settings.Shuffle;
+        var id = ReconThemes.Find(settings.Theme)?.Id;
+        SelectedTheme = ThemeChoices.FirstOrDefault(c => c.Id == id) ?? ThemeChoices[0];
+        LookIndex = Enum.TryParse<Look>(settings.Look, out var look) && Enum.IsDefined(look) ? (int)look : 0;
 
         if (!queue || settings.Queue is not { Items: not null } saved) return;
         saved.RestoreTo(Queue);

@@ -4,5 +4,10 @@
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
 
+  <!-- The shared themes, copied by scripts/theme-sync.mjs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Theming/recon/*" LogicalName="recon.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <Import Project="../../build/libvlc-windows.props" />
 </Project>

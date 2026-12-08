@@ -19,6 +19,8 @@ public sealed class Settings
     public bool ShowQueue { get; set; }
     public int SubtitleSize { get; set; } = 1;
     public int SubtitleColour { get; set; }
+    public string Theme { get; set; } = "auto";
+    public string Look { get; set; } = "Solid";
     public SavedQueue? Queue { get; set; }
 }
 
