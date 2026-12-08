@@ -1,19 +1,19 @@
 {
   "now": {
-    "title": "The first alpha: seven of ten features built",
-    "note": "Playing audio and video, the play queue, subtitles, now playing, remembering your place, the keyboard and themes are built. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
+    "title": "The first alpha: eight of ten features built",
+    "note": "Playing audio and video, the play queue, subtitles, now playing, remembering your place, the keyboard, themes and Open With are built. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
     "items": [
       {
         "title": "Done",
-        "text": "Step zero, and seven of ten alpha features: playing audio and video, the play queue with M3U, subtitles and sound tracks, now playing, remembering your place, the keyboard, and the shared themes."
+        "text": "Step zero, and eight of ten alpha features: playing audio and video, the play queue with M3U, subtitles and sound tracks, now playing, remembering your place, the keyboard, the shared themes, and Open With."
       },
       {
         "title": "Next",
-        "text": "Open With for the common sound and video types."
+        "text": "The Windows installer, with updates inside the app."
       },
       {
         "title": "Then",
-        "text": "The Windows installer and updates."
+        "text": "Legal advice, licence texts and your yes before anything is released."
       }
     ]
   },
@@ -24,7 +24,7 @@
   "questions": [
     {
       "q": "How far is 1.0?",
-      "a": "The alpha has 10 features and 1.0 adds 8 more. 7 of those 18 are built. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
+      "a": "The alpha has 10 features and 1.0 adds 8 more. 8 of those 18 are built. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
     },
     {
       "q": "Will DVD menus work?",

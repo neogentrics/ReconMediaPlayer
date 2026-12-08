@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Open With: on Windows it can add itself to the "Open with" list for sound, video and playlist types, without becoming the default for any of them.
 - Themes: the 26 shared Recon themes, with Auto following the system, and the Solid, Metallic and Glass looks.
 - The keyboard runs it: Space plays and pauses, the arrows seek and change the volume, F is full screen, M mutes, and Ctrl+K finds any command by name and shows its keys.
 - It remembers where you were: reopen it and the queue, the file and the second are back, waiting for Play. The window size, volume, shuffle, repeat and subtitle look come back too.
