@@ -64,6 +64,13 @@ WaitFor { Offered } 'the Open With entry'
 Start-Sleep -Seconds 5
 Get-Process ReconMediaPlayer -ErrorAction SilentlyContinue | Stop-Process -Force
 
+# The licences travel with the installed app.
+$texts = @(Get-ChildItem "$PSScriptRoot/../licenses" -Filter *.txt | ForEach-Object { "licenses\$($_.Name)" })
+$texts += 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses\dotnet-LICENSE.txt', 'licenses\dotnet-THIRD-PARTY-NOTICES.txt'
+$missing = @($texts | Where-Object { -not (Test-Path (Join-Path $install "current\$_")) })
+if ($missing) { throw "Not installed: $($missing -join ', ')" }
+Write-Host "$($texts.Count) licence and notice files installed"
+
 New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
 
 # Opened the way "Open with" does it. The app notes its place every few seconds, and notes zero

@@ -17,6 +17,7 @@ The first alpha. Its release notes are in [`docs/release-notes/`](docs/release-n
 - **Themes.** The 26 shared Recon themes, with Auto following the system, and the Solid, Metallic and Glass looks.
 - **Open With.** On Windows it adds itself to the "Open with" list for sound, video and playlist types, without becoming the default for any of them.
 - **A Windows installer and updates.** The app finds and downloads new versions, shows one notice with Restart to update and Later, and installs when asked or when closed. Settings and the queue are kept. Checking can be turned off in Help.
+- **Licences.** The licence texts of the open-source parts travel with every copy, listed in `THIRD_PARTY_NOTICES.md`.
 - **The project itself.** An icon and a banner, a roadmap of small releases with a design note and the owner's decisions, third-party notices, automated tests that make their own sounds and pictures, and a release workflow that is started by hand.
 
 ### Changed
