@@ -18,9 +18,7 @@ $settings = Join-Path $env:APPDATA 'ReconMediaPlayer\settings.json'
 $offer = 'HKCU:\Software\Classes\.mp3\OpenWithProgids'
 
 function Pack([string] $version) {
-  vpk pack --packId $id --packVersion $version --packDir $Publish --mainExe ReconMediaPlayer.exe `
-    --packTitle 'Recon Media Player' --packAuthors 'Recon Towers' --icon build/icon.ico --outputDir $feed
-  if ($LASTEXITCODE -ne 0) { throw "Packing $version failed" }
+  & "$PSScriptRoot/pack.ps1" -Publish $Publish -Version $version -Output $feed
 }
 
 function Installed {
