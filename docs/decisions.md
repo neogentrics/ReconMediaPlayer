@@ -123,3 +123,14 @@ Step zero found that the part of the player that opens a DVD as a disc is GPL. B
 
 **Answered 7 December 2026: ask once before opening them.** For example: "This playlist uses files on SERVER. Open them?" Looking at a network path makes Windows sign in to that computer, so nothing is touched before the person says yes.
 
+## 15. What should the player look like?
+
+**Answered 7 December 2026, after trying the first alpha: three layouts the person can switch between.** The alpha played and kept its place, but looked like a box that plays music: things not lined up, odd shapes, buttons in odd places, no menu bar. From mock-ups the owner chose:
+
+- **Three layouts, chosen in a Settings window and in the View menu:** Library (the usual one), Classic and Compact. They may become skins in 1.5.
+- **A real menu bar** in all three: File, Play, View, Tools, Help.
+- **Familiar to someone who used Windows Media Player, without copying it.**
+- **Not flat:** depth, raised round buttons, a glossy round play button and shaded bars, in every theme.
+- **No dead controls.** The library sections wait for 1.1 and the sound bars for 1.6.
+
+This is the work of `0.1.0-alpha.2`.

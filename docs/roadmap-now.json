@@ -1,30 +1,34 @@
 {
   "now": {
-    "title": "The first alpha: all ten features built",
-    "note": "Playing audio and video, the play queue, subtitles, now playing, remembering your place, the keyboard, themes, Open With, the installer and updates are built. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
+    "title": "The second alpha: the new look",
+    "note": "The owner tried the first alpha on Windows: it plays an MP3 and an MKV and comes back where he left off, but he doesn't like how it looks. The second alpha changes the look and nothing else.",
     "items": [
       {
         "title": "Done",
-        "text": "Step zero and all ten alpha features: playing, the queue, subtitles, now playing, remembering your place, the keyboard, themes, Open With, the Windows installer and updates."
+        "text": "The first alpha is out, as a test build for Windows. The new look is chosen. The licence texts and the app icon missed it and come with the next build."
       },
       {
         "title": "Next",
-        "text": "Your try of the Windows installer, and fixing what it turns up."
+        "text": "A menu bar, controls with depth, three layouts (Library, Classic, Compact) and a Settings window."
       },
       {
         "title": "Then",
-        "text": "Licence texts and your yes before the alpha is released. Legal advice comes before 1.0."
+        "text": "Your try of the new look, and fixing what it turns up."
       }
     ]
   },
   "waiting": {
-    "title": "Try the Windows installer",
-    "text": "Install it, play a video with subtitles and a song with a cover, close and reopen it, press Ctrl+K and try a few themes."
+    "title": "Nothing",
+    "text": "The new look is being built from the mock-up you picked."
   },
   "questions": [
     {
       "q": "How far is 1.0?",
       "a": "The alpha has 10 features and 1.0 adds 8 more. 10 of those 18 are built. Before 1.0 it also needs legal advice on the bundled decoders, a check of the licence notices, tries on all three systems and your yes."
+    },
+    {
+      "q": "Can I switch layouts?",
+      "a": "Yes, from the View menu or the Settings window, without stopping what is playing. The layouts may become skins in 1.5."
     },
     {
       "q": "Will DVD menus work?",

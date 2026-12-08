@@ -3,9 +3,17 @@
 All notable changes to Recon Media Player are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.1.0-alpha.1] - not yet released
+## [0.1.0-alpha.2] - not yet released
 
-The first alpha. Its release notes are in [`docs/release-notes/`](docs/release-notes/v0.1.0-alpha.1.md).
+### Added
+- **Licences.** The licence texts of the open-source parts travel with every copy, listed in `THIRD_PARTY_NOTICES.md`.
+
+### Fixed
+- The window and the program file have the app's icon.
+
+## [0.1.0-alpha.1] - 2026-12-08
+
+The first alpha, [released as a test build for Windows](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1). Its release notes are in [`docs/release-notes/`](docs/release-notes/v0.1.0-alpha.1.md).
 
 ### Added
 - **Playing.** Open a file or a folder, or drop one on the window: play, pause, stop, seek, volume, mute, speed from half to double, and full screen with the controls over the picture. The formats tried are listed in `docs/formats.md`.

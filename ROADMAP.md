@@ -10,7 +10,7 @@ tags: [roadmap, planning]
 
 Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). Building started on 7 December 2026.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers to the eleven questions (all of them the recommended choice) are in [decisions](docs/decisions.md). Step zero is done and the first alpha is being built; nothing is released. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the [first alpha is out](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1); the second changes how it looks. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
@@ -26,7 +26,8 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | Release | Theme | Status |
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Built: all ten features; not yet tried by hand or released |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) 8 December 2026, a Windows test build |
+| [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | 🚧 Being built |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -55,7 +56,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## First alpha — `0.1.0-alpha.1`
 
-🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
+**[Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) on 8 December 2026.** 🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -71,6 +72,19 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | ✅ Updates | M | The installed app finds, downloads and installs new versions, shows the suite's one update notice and never interrupts playback. In the alpha so that moving to 1.0 needs no reinstall: a test build finds normal releases too. |
 
 **Test:** play a tiny made-up audio file and a tiny made-up video file to the end; seek in both; load a queue from M3U and save it back unchanged; switch every theme and look and check contrast and button names; close and reopen and land at the same second; update an installed build to a newer one from a test feed without losing the queue.
+
+## Second alpha — `0.1.0-alpha.2`
+
+🙋 The owner tried the first alpha: it works, but looks like a box that plays music. This release is only about how it looks and where things are (decision 15).
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 A menu bar | S | File, Play, View, Tools and Help, with the keys shown beside each command. |
+| 🙋 Controls with depth | M | Raised round buttons, a glossy round play button and shaded bars, in every theme. High Contrast stays flat. |
+| 🙋 Three layouts | L | Library (the usual one), Classic and Compact, switched from the View menu or Settings. No control that does nothing: library sections come in 1.1, sound bars in 1.6. |
+| 🙋 A Settings window | S | Layout, theme, look, subtitle look and updates in one place. |
+
+**Test:** each layout in screenshots, lined up at its usual and smallest size; every theme and look keeps words and button marks readable; switching layout never stops what is playing.
 
 ## v1.0 — Play it
 
