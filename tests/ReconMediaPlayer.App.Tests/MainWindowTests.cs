@@ -268,6 +268,56 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task APlaylistWithFilesOnAnotherComputerAsksFirst()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "here.wav"), seconds: 20);
+        var list = Path.Combine(_folder, "list.m3u8");
+        File.WriteAllText(list, "//elsewhere.invalid/share/there.wav\nhere.wav\n");
+        var window = Open();
+
+        window.Model.Open([list]);
+
+        Assert.Equal("This playlist uses files on elsewhere.invalid. Open them?", window.Model.Question);
+        Assert.Null(window.Model.Queue.Current);
+        Assert.Null(window.Model.Engine.Path); // nothing was touched
+
+        window.Model.LeaveThemCommand.Execute(null);
+
+        await Until(() => window.Model.IsPlaying && window.Model.Title == "here");
+        Assert.Equal("", window.Model.Question);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task SayingYesLetsThemBeOpened()
+    {
+        var list = Path.Combine(_folder, "list.m3u8");
+        File.WriteAllText(list, "//elsewhere.invalid/share/there.wav\n");
+        var window = Open();
+        window.Model.Open([list]);
+
+        window.Model.OpenThemCommand.Execute(null);
+
+        // There is no such computer, so opening it is tried and fails.
+        await Until(() => window.Model.Message == "Can't play there.wav.");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ClearingTheQueueDropsTheQuestion()
+    {
+        var list = Path.Combine(_folder, "list.m3u8");
+        File.WriteAllText(list, "//elsewhere.invalid/share/there.wav\n");
+        var window = Open();
+        window.Model.Open([list]);
+
+        window.Model.ClearQueueCommand.Execute(null);
+
+        Assert.Equal("", window.Model.Question);
+        window.Close();
+    }
+
     private static async Task Until(Func<bool> condition)
     {
         var end = DateTime.UtcNow.AddSeconds(20);

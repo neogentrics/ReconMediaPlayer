@@ -26,7 +26,16 @@ public sealed class QueueItem : INotifyPropertyChanged
 
     public string Title { get; }
 
-    public QueueProblem Problem { get; init; }
+    public QueueProblem Problem { get; internal set; }
+
+    /// <summary>The computer to ask about before this entry may be opened, if there is one.</summary>
+    public string? Computer { get; internal init; }
+
+    /// <summary>The person said yes to opening files on that computer.</summary>
+    public void Allow()
+    {
+        if (Computer is not null) Problem = QueueProblem.None;
+    }
 
     // What a loaded playlist said, so that saving it again changes nothing.
     internal IReadOnlyList<string>? Lines { get; init; }

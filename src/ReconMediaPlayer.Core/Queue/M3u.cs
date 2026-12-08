@@ -15,8 +15,8 @@ public sealed record M3uList(List<QueueItem> Items, M3uStyle Style);
 
 /// <summary>
 /// Reads and writes M3U and M3U8 playlists. A playlist may come from anyone, so reading one
-/// never touches the files it names, and entries on the web or on another computer are kept
-/// but not played.
+/// never touches the files it names. Entries on the web are kept but not played, and those on
+/// another computer only once the person has said yes.
 /// </summary>
 public static class M3u
 {
@@ -122,34 +122,43 @@ public static class M3u
             .Where(l => l.TrimStart().StartsWith("#EXTINF", StringComparison.OrdinalIgnoreCase))
             .Select(l => l.IndexOf(',') is var comma and >= 0 ? l[(comma + 1)..].Trim() : "")
             .LastOrDefault();
-        var (path, problem) = Resolve(value, folder);
+        var (path, problem, computer) = Resolve(value, folder);
         return new QueueItem(path, title)
         {
             Problem = problem,
+            Computer = computer,
             Lines = block,
             Written = line,
             WrittenFrom = folder
         };
     }
 
-    private static (string Path, QueueProblem Problem) Resolve(string value, string folder)
+    private static (string Path, QueueProblem Problem, string? Computer) Resolve(string value, string folder)
     {
         var entry = value;
         if (value.Contains("://"))
         {
             if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || !uri.IsFile)
-                return (value, QueueProblem.WebAddress);
+                return (value, QueueProblem.WebAddress, null);
             entry = uri.IsUnc ? $@"\\{uri.Host}{Uri.UnescapeDataString(uri.AbsolutePath)}" : uri.LocalPath;
         }
 
         // Merely looking at a network path makes Windows sign in to that computer, so a playlist
-        // may only name one on the same share it lives on.
+        // opens one only on the share it lives on, or after the person says yes. Not even
+        // Path.GetFullPath is used before then: on Windows it can look at the disk.
         var network = entry.Replace('/', '\\');
+        if (network.StartsWith(@"\??\", StringComparison.Ordinal))
+            return (value, QueueProblem.OtherComputer, null);
         if (network.StartsWith(@"\\", StringComparison.Ordinal))
         {
             var share = Share(folder.Replace('/', '\\'));
             if (share is null || !share.Equals(Share(network), StringComparison.OrdinalIgnoreCase))
-                return (value, QueueProblem.OtherComputer);
+            {
+                var computer = IsPlaylist(network) ? null : ComputerOf(network);
+                return computer is null
+                    ? (value, QueueProblem.OtherComputer, null)
+                    : (network.Replace('\\', Path.DirectorySeparatorChar), QueueProblem.OtherComputer, computer);
+            }
         }
 
         // Playlists made on Windows use backslashes.
@@ -157,11 +166,11 @@ public static class M3u
         try
         {
             var full = Path.GetFullPath(entry, folder);
-            return (full, M3u.IsPlaylist(full) ? QueueProblem.ListInsideList : QueueProblem.None);
+            return (full, IsPlaylist(full) ? QueueProblem.ListInsideList : QueueProblem.None, null);
         }
         catch (ArgumentException)
         {
-            return (value, QueueProblem.None); // not a possible file name; playing it will say so
+            return (value, QueueProblem.None, null); // not a possible file name; playing it will say so
         }
     }
 
@@ -172,6 +181,15 @@ public static class M3u
         var parts = path[2..].Split('\\');
         if (parts.Length < 2 || parts[0] is "." or "?" || parts.Contains("..")) return null;
         return $@"\\{parts[0]}\{parts[1]}";
+    }
+
+    // "\\server\share\file" or "\\?\UNC\server\share\file". Other device paths are never opened.
+    private static string? ComputerOf(string network)
+    {
+        var parts = network[2..].Split('\\');
+        if (parts[0] is "?" or ".")
+            parts = parts.Length > 2 && parts[1].Equals("UNC", StringComparison.OrdinalIgnoreCase) ? parts[2..] : [];
+        return parts.Length >= 3 && parts[0] is not ("" or "." or "?") ? parts[0] : null;
     }
 
     private static string PathToWrite(QueueItem item, string folder)

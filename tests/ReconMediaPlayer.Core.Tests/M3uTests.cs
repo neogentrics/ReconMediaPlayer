@@ -76,6 +76,41 @@ public sealed class M3uTests : IDisposable
         Assert.Equal(problem, M3u.Read(path).Items.Single().Problem);
     }
 
+    [Theory]
+    [InlineData(@"\\SERVER\music\a.mp3", "SERVER")]
+    [InlineData("//server/music/a~1.mp3", "server")]
+    [InlineData("file://server/music/a%20b.mp3", "server")]
+    [InlineData(@"\\?\UNC\server\music\a.mp3", "server")]
+    [InlineData(@"\\?\C:\music\a.mp3", null)]
+    [InlineData(@"\\.\pipe\thing", null)]
+    [InlineData(@"\??\UNC\server\music\a.mp3", null)]
+    [InlineData(@"\\server\music\other.m3u", null)]
+    public void OnlyARealComputerIsAskedAbout(string entry, string? computer)
+    {
+        var path = Put("list.m3u8", Encoding.UTF8.GetBytes(entry + "\n"));
+
+        var item = M3u.Read(path).Items.Single();
+
+        Assert.Equal(QueueProblem.OtherComputer, item.Problem);
+        Assert.Equal(computer, item.Computer);
+        item.Allow();
+        Assert.Equal(computer is null ? QueueProblem.OtherComputer : QueueProblem.None, item.Problem);
+    }
+
+    [Fact]
+    public void AnAllowedEntryIsStillSavedAsItWasWritten()
+    {
+        var text = "file://server/music/a%20b.mp3\n//server/music/c.mp3\n";
+        var path = Put("list.m3u8", Encoding.UTF8.GetBytes(text));
+        var list = M3u.Read(path);
+        foreach (var item in list.Items) item.Allow();
+
+        M3u.Write(path, list.Items, list.Style);
+
+        Assert.Equal(text, File.ReadAllText(path));
+        Assert.Equal("a b", list.Items[0].Title);
+    }
+
     [Fact]
     public void SavedSomewhereElseItStillPointsAtTheSameFiles()
     {
