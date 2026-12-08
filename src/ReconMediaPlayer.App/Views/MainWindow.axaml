@@ -24,8 +24,14 @@
         <Panel Name="Stage" Grid.Row="1" Background="Black">
             <views:VideoView Name="Video"/>
             <StackPanel IsVisible="{Binding !HasPicture}" VerticalAlignment="Center" Margin="24" Spacing="8">
+                <Image Name="CoverImage" Source="{Binding Cover}" MaxWidth="260" MaxHeight="260"
+                       AutomationProperties.Name="Cover"
+                       IsVisible="{Binding Cover, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                 <TextBlock Name="TitleText" Text="{Binding Title}" Foreground="White" FontSize="20"
                            TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock Name="DetailsText" Text="{Binding Details}" Foreground="#C0FFFFFF"
+                           TextAlignment="Center" TextWrapping="Wrap"
+                           IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             </StackPanel>
             <StackPanel VerticalAlignment="Top" Margin="8" Spacing="8">
                 <Border Name="QuestionPanel" Background="#E0000000" Padding="12" HorizontalAlignment="Center"

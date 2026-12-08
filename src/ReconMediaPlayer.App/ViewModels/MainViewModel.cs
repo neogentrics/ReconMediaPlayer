@@ -1,3 +1,4 @@
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,6 +11,7 @@ public partial class MainViewModel : ObservableObject
 {
     private const string Nothing = "Open a file or a folder, or drop one here";
 
+    private QueueItem? _shown; // the entry the title and cover are about
     private bool _fromEngine;
     private bool _fillingTracks;
     private List<string> _droppedSubtitles = [];
@@ -42,6 +44,8 @@ public partial class MainViewModel : ObservableObject
     private static readonly int[] Colours = [0xFFFFFF, 0xFFFF00, 0x00FFFF, 0x00FF00];
 
     [ObservableProperty] private string _title = Nothing;
+    [ObservableProperty] private string _details = "";
+    [ObservableProperty] private Bitmap? _cover;
     [ObservableProperty] private string _message = "";
     [ObservableProperty] private string _question = "";
     [ObservableProperty] private double _positionSeconds;
@@ -127,7 +131,7 @@ public partial class MainViewModel : ObservableObject
     private void Wait()
     {
         Engine.Stop();
-        Title = Nothing;
+        Show(null);
         Message = "";
         _waiting = true;
     }
@@ -214,7 +218,7 @@ public partial class MainViewModel : ObservableObject
         else
         {
             Engine.Stop();
-            Title = Queue.Current?.Title ?? Nothing;
+            Show(Queue.Current);
         }
     }
 
@@ -281,7 +285,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (item is null) return;
         _waiting = false;
-        Title = item.Title;
+        Show(item);
         Message = "";
         HasPicture = false;
         _over = false;
@@ -291,6 +295,7 @@ public partial class MainViewModel : ObservableObject
         {
             Engine.Open(item.Path, _droppedSubtitles);
             _droppedSubtitles = [];
+            ReadTags(item);
             return;
         }
         Engine.Stop();
@@ -301,6 +306,28 @@ public partial class MainViewModel : ObservableObject
             QueueProblem.OtherComputer => $"{item.Title} is on another computer, so it wasn't opened.",
             _ => $"{item.Title} is a playlist inside a playlist, which isn't played."
         });
+    }
+
+    private void Show(QueueItem? item)
+    {
+        _shown = item;
+        Title = item?.Title ?? Nothing;
+        Details = "";
+        Cover = null;
+    }
+
+    // Away from the window's thread: a file on a slow disk mustn't freeze it.
+    private async void ReadTags(QueueItem item)
+    {
+        var (tags, cover) = await Task.Run(() =>
+        {
+            var read = MediaTags.Read(item.Path);
+            return (read, CoverArt.Decode(read.Cover));
+        });
+        if (_shown != item) return; // something else is playing by now
+        Title = tags.Title ?? item.Title;
+        Details = string.Join(" — ", new[] { tags.Artist, tags.Album }.OfType<string>());
+        Cover = cover;
     }
 
     /// <summary>Skips a file that can't play, but never goes round a queue of them for ever.</summary>

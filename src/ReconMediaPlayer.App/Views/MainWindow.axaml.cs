@@ -60,6 +60,8 @@ public partial class MainWindow : Window
         };
         FullScreenButton.Click += (_, _) => ToggleFullScreen();
         Stage.DoubleTapped += (_, _) => ToggleFullScreen();
+        // The cover gives way to the title in a small window.
+        Stage.SizeChanged += (_, e) => CoverImage.MaxHeight = Math.Clamp(e.NewSize.Height - 110, 0, 260);
         AddHandler(DragDrop.DropEvent, OnDrop);
         AddHandler(DragDrop.DragOverEvent, (_, e) =>
             e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None);

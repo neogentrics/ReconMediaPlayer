@@ -318,6 +318,41 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task TagsAndCoverAreShownAndTheFileNameStandsInWithoutThem()
+    {
+        var tagged = Path.Combine(_folder, "tagged.wav");
+        MediaFactory.WriteWav(tagged, seconds: 20);
+        using (var file = TagLib.File.Create(tagged))
+        {
+            file.Tag.Title = "A Song";
+            file.Tag.Performers = ["A Band"];
+            file.Tag.Album = "A Record";
+            file.Tag.Pictures = [new TagLib.Picture(new TagLib.ByteVector(OnePixelPng)) { Type = TagLib.PictureType.FrontCover }];
+            file.Save();
+        }
+        var plain = Path.Combine(_folder, "plain.wav");
+        MediaFactory.WriteWav(plain, seconds: 20);
+        var window = Open();
+
+        window.Model.Open([tagged, plain]);
+
+        await Until(() => window.Model.Cover is not null);
+        Assert.Equal("A Song", window.Model.Title);
+        Assert.Equal("A Band — A Record", window.Model.Details);
+
+        window.Model.NextCommand.Execute(null);
+
+        await Until(() => window.Model.IsPlaying);
+        Assert.Equal("plain", window.Model.Title);
+        Assert.Equal("", window.Model.Details);
+        Assert.Null(window.Model.Cover);
+        window.Close();
+    }
+
+    private static readonly byte[] OnePixelPng = Convert.FromBase64String(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+
     private static async Task Until(Func<bool> condition)
     {
         var end = DateTime.UtcNow.AddSeconds(20);

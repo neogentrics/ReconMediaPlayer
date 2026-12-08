@@ -73,7 +73,7 @@ A bad skin must never stop the app opening: it falls back to the plain window. A
 | Window kit | Avalonia 11 | MIT | Take the newest 11.x when building. |
 | Code structure | CommunityToolkit.Mvvm | MIT | Already in the skeleton. |
 | Library database | Microsoft.Data.Sqlite | MIT (SQLite is public domain) | One local file. |
-| Reading and writing tags | ATL .NET | MIT, **check** | TagLibSharp (LGPL 2.1) is the other candidate; both are allowed, MIT means one less notice duty. |
+| Reading and writing tags | TagLibSharp | LGPL 2.1 | ATL .NET is MIT, but it depends on a text-detector package that does not include its licence, so it was not taken. |
 | Playlist formats | our own small readers | ours | M3U, PLS, XSPF, WPL, CUE are simple text or XML. |
 | Online names for CDs, covers | our own small client for MusicBrainz and Cover Art Archive | their data is open | Opt-in only, sends the disc number and nothing else, with a polite identifying header. |
 | Tracker music | libopenmpt | BSD | v1.10. |
