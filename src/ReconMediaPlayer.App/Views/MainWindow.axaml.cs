@@ -79,6 +79,7 @@ public partial class MainWindow : Window
             Controls.IsVisible = false;
             _hideControls.Stop();
         };
+        SetUpKeys();
         _store = store;
         _settings = store?.Load() ?? new Settings();
         if (store is not null)

@@ -18,10 +18,11 @@
                 <Button Name="OpenFileButton" Content="Open file…" AutomationProperties.Name="Open file"/>
                 <Button Name="OpenFolderButton" Content="Open folder…" AutomationProperties.Name="Open folder"/>
                 <ToggleButton Content="Queue" AutomationProperties.Name="Show the queue" IsChecked="{Binding ShowQueue}"/>
+                <Button Name="CommandsButton" Content="Commands" AutomationProperties.Name="All commands" ToolTip.Tip="All commands (Ctrl+K)"/>
             </StackPanel>
         </Border>
 
-        <Panel Name="Stage" Grid.Row="1" Background="Black">
+        <Panel Name="Stage" Grid.Row="1" Background="Black" Focusable="True">
             <views:VideoView Name="Video"/>
             <StackPanel IsVisible="{Binding !HasPicture}" VerticalAlignment="Center" Margin="24" Spacing="8">
                 <Image Name="CoverImage" Source="{Binding Cover}" MaxWidth="260" MaxHeight="260"
@@ -169,6 +170,25 @@
                     </StackPanel>
                 </Grid>
             </StackPanel>
+        </Border>
+
+        <Border Name="Palette" Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="False" Width="440" MaxHeight="380"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,36,12,12" Padding="8" CornerRadius="8"
+                BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+            <DockPanel>
+                <TextBox Name="PaletteSearch" DockPanel.Dock="Top" Watermark="Type a command" AutomationProperties.Name="Find a command"/>
+                <ListBox Name="PaletteList" AutomationProperties.Name="Commands" Margin="0,6,0,0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="views:PlayerCommand">
+                            <Grid ColumnDefinitions="*,Auto" Background="Transparent">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Keys}" Margin="12,0,0,0" Opacity="0.7"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
         </Border>
     </Grid>
 </Window>

@@ -1,0 +1,215 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+
+namespace ReconMediaPlayer.App.Views;
+
+/// <summary>Something the player can be told to do, by name or by key.</summary>
+/// <param name="Keys">The keys as shown to the person; empty when there are none.</param>
+public sealed record PlayerCommand(string Name, string Keys, Action Run, Key Key = Key.None, KeyModifiers With = KeyModifiers.None);
+
+// The keyboard, and the list of commands opened with Ctrl+K.
+public partial class MainWindow
+{
+    private readonly DispatcherTimer _flash = new() { Interval = TimeSpan.FromSeconds(3) };
+    private string _flashed = "";
+
+    public IReadOnlyList<PlayerCommand> Commands { get; private set; } = [];
+
+    private void SetUpKeys()
+    {
+        const KeyModifiers ctrl = KeyModifiers.Control;
+        const KeyModifiers shift = KeyModifiers.Shift;
+        Commands =
+        [
+            new("Play or pause", "Space", () => Model.PlayPauseCommand.Execute(null), Key.Space),
+            new("Stop", "S", () => Model.StopCommand.Execute(null), Key.S),
+            new("Next", "N", () => Model.NextCommand.Execute(null), Key.N),
+            new("Previous", "P", () => Model.PreviousCommand.Execute(null), Key.P),
+            new("Forward 5 seconds", "Right", () => Skip(5), Key.Right),
+            new("Back 5 seconds", "Left", () => Skip(-5), Key.Left),
+            new("Forward 30 seconds", "Ctrl+Right", () => Skip(30), Key.Right, ctrl),
+            new("Back 30 seconds", "Ctrl+Left", () => Skip(-30), Key.Left, ctrl),
+            new("Volume up", "Up", () => Louder(5), Key.Up),
+            new("Volume down", "Down", () => Louder(-5), Key.Down),
+            new("Mute or unmute", "M", () => Model.Muted = !Model.Muted, Key.M),
+            new("Full screen", "F", ToggleFullScreen, Key.F),
+            new("Faster", "]", () => ChangeSpeed(1), Key.OemCloseBrackets),
+            new("Slower", "[", () => ChangeSpeed(-1), Key.OemOpenBrackets),
+            new("Normal speed", "Backspace", () => Model.Speed = 1.0, Key.Back),
+            new("Open file", "Ctrl+O", () => OpenFiles(this, new RoutedEventArgs()), Key.O, ctrl),
+            new("Open folder", "Ctrl+Shift+O", () => OpenFolder(this, new RoutedEventArgs()), Key.O, ctrl | shift),
+            new("Show or hide the queue", "Q", () => Model.ShowQueue = !Model.ShowQueue, Key.Q),
+            new("Add files to the queue", "", () => AddFiles(this, new RoutedEventArgs())),
+            new("Add a folder to the queue", "", () => AddFolder(this, new RoutedEventArgs())),
+            new("Save the queue as a playlist", "Ctrl+S", () => SaveQueue(this, new RoutedEventArgs()), Key.S, ctrl),
+            new("Remove the selected entries from the queue", "Delete in the queue", RemoveSelected),
+            new("Move the selected entries up", "Alt+Up in the queue", () => MoveSelected(-1)),
+            new("Move the selected entries down", "Alt+Down in the queue", () => MoveSelected(1)),
+            new("Clear the queue", "", () => Model.ClearQueueCommand.Execute(null)),
+            new("Shuffle on or off", "H", () => Flash((Model.Shuffle = !Model.Shuffle) ? "Shuffle on" : "Shuffle off"), Key.H),
+            new("Change repeat", "R", () => Flash(Model.RepeatChoices[Model.RepeatIndex = (Model.RepeatIndex + 1) % 3]), Key.R),
+            new("Subtitles on or off", "V", ToggleSubtitles, Key.V),
+            new("Next subtitle track", "Shift+V", () => NextTrack(subtitles: true), Key.V, shift),
+            new("Next sound track", "B", () => NextTrack(subtitles: false), Key.B),
+            new("Load subtitle file", "", () => _ = PickSubtitles()),
+            new("Larger subtitles", "", () => Model.SubtitleSizeIndex = Math.Min(Model.SubtitleSizeIndex + 1, Model.SubtitleSizes.Count - 1)),
+            new("Smaller subtitles", "", () => Model.SubtitleSizeIndex = Math.Max(Model.SubtitleSizeIndex - 1, 0)),
+            new("Change subtitle colour", "", () => Flash("Subtitles: " + Model.SubtitleColours[Model.SubtitleColourIndex = (Model.SubtitleColourIndex + 1) % Model.SubtitleColours.Count])),
+            new("Open the files on the other computer", "", () => Model.OpenThemCommand.Execute(null)),
+            new("Leave the files on the other computer", "", () => Model.LeaveThemCommand.Execute(null)),
+            new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
+        ];
+
+        _flash.Tick += (_, _) =>
+        {
+            _flash.Stop();
+            if (Model.Message == _flashed) Model.Message = "";
+        };
+        CommandsButton.Click += (_, _) => ShowPalette();
+        PaletteSearch.TextChanged += (_, _) => FilterPalette();
+        PaletteList.Tapped += (_, e) =>
+        {
+            if ((e.Source as Control)?.DataContext is PlayerCommand command) RunFromPalette(command);
+        };
+        AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+        // A click anywhere else puts the list away.
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (Palette.IsVisible && e.Source is Visual v && v != Palette && !Palette.IsVisualAncestorOf(v)) HidePalette();
+        }, RoutingStrategies.Tunnel);
+    }
+
+    private void OnShortcut(object? sender, KeyEventArgs e)
+    {
+        if (Palette.IsVisible)
+        {
+            OnPaletteKey(e);
+            return;
+        }
+        // Keys inside an open panel or drop-down belong to it.
+        if (e.Source is Visual source && source.GetVisualRoot() != this) return;
+
+        var with = e.KeyModifiers;
+        // On a Mac the Command key does what Ctrl does elsewhere.
+        if (with.HasFlag(KeyModifiers.Meta) && OperatingSystem.IsMacOS()) with = (with & ~KeyModifiers.Meta) | KeyModifiers.Control;
+        var command = Commands.FirstOrDefault(c => c.Key != Key.None && c.Key == e.Key && c.With == with);
+        if (command is null || BelongsToControl(e.Source as Control, e.Key, with)) return;
+        command.Run();
+        e.Handled = true;
+    }
+
+    // Someone moving about with Tab expects Space and the arrows to work the thing they are on.
+    // After a mouse click they mean the player.
+    private static bool BelongsToControl(Control? focused, Key key, KeyModifiers with)
+    {
+        if (focused is null || with != KeyModifiers.None) return false;
+        if (focused is TextBox) return true;
+        var arrow = key is Key.Up or Key.Down or Key.Left or Key.Right;
+        if (key is Key.Up or Key.Down && focused.FindAncestorOfType<ListBox>(includeSelf: true) is not null) return true;
+        if (!focused.Classes.Contains(":focus-visible")) return false;
+        if (key == Key.Space) return focused is Button or ListBoxItem or ComboBox;
+        return arrow && focused is Slider or ComboBox or ListBox or ListBoxItem or Thumb;
+    }
+
+    private void Skip(int seconds)
+    {
+        if (Model.DurationSeconds <= 0) return;
+        Model.PositionSeconds = Math.Clamp(Model.PositionSeconds + seconds, 0, Model.DurationSeconds);
+    }
+
+    private void Louder(int by)
+    {
+        Model.Volume = Math.Clamp(Model.Volume + by, 0, 100);
+        Flash($"Volume {Model.Volume:0}");
+    }
+
+    private void ChangeSpeed(int steps)
+    {
+        var index = Model.Speeds.ToList().IndexOf(Model.Speed) + steps;
+        Model.Speed = Model.Speeds[Math.Clamp(index, 0, Model.Speeds.Count - 1)];
+        Flash($"Speed {Model.Speed}×");
+    }
+
+    private void ToggleSubtitles()
+    {
+        Model.RefreshTracks();
+        if (Model.SubtitleTracks.Count == 0)
+        {
+            Flash("No subtitles for this file.");
+            return;
+        }
+        var off = Model.SelectedSubtitle is null or { Id: -1 };
+        Model.SelectedSubtitle = Model.SubtitleTracks[off ? 1 : 0];
+        Flash(off ? "Subtitles on" : "Subtitles off");
+    }
+
+    private void NextTrack(bool subtitles)
+    {
+        Model.RefreshTracks();
+        var tracks = subtitles ? Model.SubtitleTracks : Model.SoundTracks;
+        if (tracks.Count == 0) return;
+        var current = subtitles ? Model.SelectedSubtitle : Model.SelectedSound;
+        var next = tracks[(tracks.ToList().IndexOf(current!) + 1) % tracks.Count];
+        if (subtitles) Model.SelectedSubtitle = next;
+        else Model.SelectedSound = next;
+        Flash($"{(subtitles ? "Subtitles" : "Sound")}: {next.Name}");
+    }
+
+    // A short note for a change that might not show.
+    private void Flash(string text)
+    {
+        Model.Message = _flashed = text;
+        _flash.Stop();
+        _flash.Start();
+    }
+
+    public bool IsPaletteOpen => Palette.IsVisible;
+
+    private void ShowPalette()
+    {
+        Palette.IsVisible = true;
+        PaletteSearch.Text = "";
+        FilterPalette();
+        PaletteSearch.Focus();
+    }
+
+    private void HidePalette()
+    {
+        Palette.IsVisible = false;
+        Stage.Focus();
+    }
+
+    private void FilterPalette()
+    {
+        var words = (PaletteSearch.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        PaletteList.ItemsSource = Commands
+            .Where(c => words.All(w => c.Name.Contains(w, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        PaletteList.SelectedIndex = 0;
+    }
+
+    private void OnPaletteKey(KeyEventArgs e)
+    {
+        var count = PaletteList.ItemCount;
+        if (e.Key == Key.Escape) HidePalette();
+        else if (e.Key == Key.Enter && PaletteList.SelectedItem is PlayerCommand command) RunFromPalette(command);
+        else if (e.Key is Key.Down or Key.Up && count > 0)
+        {
+            PaletteList.SelectedIndex = (PaletteList.SelectedIndex + (e.Key == Key.Down ? 1 : count - 1)) % count;
+            PaletteList.ScrollIntoView(PaletteList.SelectedIndex);
+        }
+        else return; // typing goes to the search box
+        e.Handled = true;
+    }
+
+    private void RunFromPalette(PlayerCommand command)
+    {
+        HidePalette();
+        command.Run();
+    }
+}
