@@ -140,4 +140,41 @@
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
     </ControlTheme>
+
+    <!-- A place to go in the Library layout's side bar; the one shown is a glossy bar of the accent. -->
+    <ControlTheme x:Key="Nav" TargetType="Button">
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="Plate" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"/>
+                    <Border Name="Light" CornerRadius="{TemplateBinding CornerRadius}"/>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}" Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Light">
+            <Setter Property="Background" Value="#1FFFFFFF"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#Light">
+            <Setter Property="BorderBrush" Value="{DynamicResource RoundMark}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="^.on">
+            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PickedText}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="^.on /template/ Border#Plate">
+            <Setter Property="BoxShadow" Value="{DynamicResource PickedShadow}"/>
+        </Style>
+    </ControlTheme>
 </ResourceDictionary>

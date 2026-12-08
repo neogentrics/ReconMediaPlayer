@@ -67,6 +67,7 @@ public partial class MainWindow
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
             new("Settings", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
+            .. Model.LayoutChoices.Select((name, i) => new PlayerCommand($"Layout: {name}", "", () => Model.LayoutIndex = i)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
         ];
 

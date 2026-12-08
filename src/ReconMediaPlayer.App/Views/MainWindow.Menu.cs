@@ -31,6 +31,7 @@ public partial class MainWindow
             Tick("_Playlist", Model.ShowQueue, () => Model.ShowQueue = !Model.ShowQueue, "Show or hide the playlist"),
             Run("_Full screen", "Full screen"),
             new Separator(),
+            Choices("L_ayout", Model.LayoutChoices, Model.LayoutIndex, i => Model.LayoutIndex = i),
             Choices("_Theme", Model.ThemeChoices.Select(t => t.Label), Model.ThemeChoices.ToList().IndexOf(Model.SelectedTheme),
                 i => Model.SelectedTheme = Model.ThemeChoices[i]),
             Choices("_Look", Model.LookChoices, Model.LookIndex, i => Model.LookIndex = i)

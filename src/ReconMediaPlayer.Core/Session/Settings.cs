@@ -22,6 +22,10 @@ public sealed class Settings
     public bool CheckUpdates { get; set; } = true;
     public string Theme { get; set; } = "auto";
     public string Look { get; set; } = "Solid";
+    public string Layout { get; set; } = "Library";
+    // The Compact layout is narrow and tall, so it keeps a size of its own.
+    public double CompactWidth { get; set; }
+    public double CompactHeight { get; set; }
     public SavedQueue? Queue { get; set; }
 }
 

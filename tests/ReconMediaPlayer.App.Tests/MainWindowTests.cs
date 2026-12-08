@@ -179,6 +179,84 @@ public sealed class MainWindowTests : IDisposable
         window.Close();
     }
 
+    private static void Choose(MainWindow window, PlayerLayout layout) => window.Model.LayoutIndex = (int)layout;
+
+    private static bool Shown(MainWindow window, string name) => window.FindControl<Control>(name)!.IsVisible;
+
+    [AvaloniaFact]
+    public async Task ChangingTheLayoutDoesNotInterruptPlaying()
+    {
+        var song = Path.Combine(_folder, "song.wav");
+        MediaFactory.WriteWav(song, seconds: 60);
+        var window = Open();
+        Assert.Equal(PlayerLayout.Library, window.CurrentLayout); // what a new copy starts with
+        window.Model.Open([song]);
+        await Until(() => window.Model.IsPlaying && window.Model.PositionSeconds > 0.5);
+
+        foreach (var layout in new[] { PlayerLayout.Compact, PlayerLayout.Classic, PlayerLayout.Library })
+        {
+            var before = window.Model.Engine.Position;
+            Choose(window, layout);
+            Assert.Equal(layout == PlayerLayout.Library, Shown(window, "SideBar"));
+            Assert.True(Shown(window, "ScreenFrame") && Shown(window, "QueuePanel"));
+            await Until(() => window.Model.Engine.Position > before + TimeSpan.FromSeconds(0.3));
+            Assert.True(window.Model.IsPlaying);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void TheLayoutAndItsSizeAreRemembered()
+    {
+        var first = OpenRemembering();
+        first.Width = 1100;
+        Choose(first, PlayerLayout.Compact);
+        Assert.Equal((560, 660), (first.Width, first.Height));
+        first.Width = 500;
+        first.Close();
+
+        var second = OpenRemembering();
+        Assert.Equal(PlayerLayout.Compact, second.CurrentLayout);
+        Assert.Equal(500, second.Width);
+        Choose(second, PlayerLayout.Classic);
+        Assert.Equal(1100, second.Width);
+        second.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task TheLibraryShowsThePlaylistAloneUntilThereIsSomethingToSee()
+    {
+        MediaFactory.WriteAvi(Path.Combine(_folder, "film.avi"), seconds: 5);
+        var window = Open();
+        var playlist = window.FindControl<Button>("PlaylistViewButton")!;
+
+        playlist.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.False(Shown(window, "ScreenFrame"));
+        Assert.True(Shown(window, "QueuePanel"));
+
+        window.Model.Open([Path.Combine(_folder, "film.avi")]);
+        await Until(() => window.Model.HasPicture);
+        Assert.True(Shown(window, "ScreenFrame"));
+        Assert.False(Shown(window, "QueuePanel")); // the film takes the room
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void FullScreenLeavesEveryLayoutAsItWas()
+    {
+        var window = Open();
+        foreach (var layout in Enum.GetValues<PlayerLayout>())
+        {
+            Choose(window, layout);
+            Press(window, PhysicalKey.F);
+            Assert.False(Shown(window, "TopBar") || Shown(window, "SideBar") || Shown(window, "QueuePanel"));
+            Press(window, PhysicalKey.Escape);
+            Assert.True(Shown(window, "TopBar") && Shown(window, "QueuePanel"));
+            Assert.Equal(layout == PlayerLayout.Library, Shown(window, "SideBar"));
+        }
+        window.Close();
+    }
+
     [AvaloniaFact]
     public async Task AFolderPlaysOneFileAfterAnother()
     {

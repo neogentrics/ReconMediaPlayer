@@ -17,6 +17,34 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="/Views/Controls.axaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- A playlist entry as a short row, and as a row of the Library's table. -->
+            <DataTemplate x:Key="ListRow" x:DataType="queue:QueueItem">
+                <Border Classes="row" Classes.current="{Binding IsCurrent}" Padding="14,0" ToolTip.Tip="{Binding Path}">
+                    <Grid ColumnDefinitions="28,*,Auto">
+                        <TextBlock Classes="soft" Text="{Binding Number}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Classes="title" Text="{Binding ShownTitle}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Classes="soft" Text="{Binding Details.Time}" VerticalAlignment="Center"
+                                   Margin="10,0,0,0"/>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+            <DataTemplate x:Key="TableRow" x:DataType="queue:QueueItem">
+                <Border Classes="row" Classes.current="{Binding IsCurrent}" Padding="20,0" ToolTip.Tip="{Binding Path}">
+                    <Grid ColumnDefinitions="32,2*,2*,1.4*,56" ColumnSpacing="8">
+                        <TextBlock Classes="soft" Text="{Binding Number}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Classes="title" Text="{Binding ShownTitle}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Classes="soft" Text="{Binding Details.Artist}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="3" Classes="soft" Text="{Binding Details.Album}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="4" Classes="soft" Text="{Binding Details.Time}" VerticalAlignment="Center"
+                                   TextAlignment="Right"/>
+                    </Grid>
+                </Border>
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -52,8 +80,19 @@
         <Style Selector="Border.row.current TextBlock.title">
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
+        <Style Selector="TextBlock.head">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
         <Style Selector="TextBlock.soft">
             <Setter Property="Opacity" Value="0.8"/>
+        </Style>
+        <Style Selector="Button.pill">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="CornerRadius" Value="17"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="13"/>
         </Style>
         <Style Selector="Button.wide">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -65,9 +104,10 @@
         </Style>
     </Window.Styles>
 
-    <Grid Name="Root" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,Auto">
+    <!-- One set of controls; MainWindow.Layout.cs arranges them for each layout. -->
+    <Grid Name="Root" RowDefinitions="Auto,*,0,Auto" ColumnDefinitions="Auto,*,Auto">
 
-        <Border Name="TopBar" Grid.ColumnSpan="2" ZIndex="3">
+        <Border Name="TopBar" Grid.ColumnSpan="3" ZIndex="3">
             <Border Name="TopSheen" Padding="6,1">
                 <Menu Name="MainMenu" Background="Transparent">
                     <MenuItem Name="FileMenu" Header="_File"/>
@@ -87,13 +127,24 @@
             </Border>
         </Border>
 
+        <!-- The Library layout's places to go. Library sections arrive with the library, in 1.1. -->
+        <Border Name="SideBar" Grid.Row="1" Grid.RowSpan="2" Width="190" ZIndex="1" IsVisible="False">
+            <Border Name="SideSheen" Padding="8,10">
+                <StackPanel Spacing="2">
+                    <Button Name="NowButton" Theme="{StaticResource Nav}" Content="Now playing" AutomationProperties.Name="Now playing"/>
+                    <Button Name="PlaylistViewButton" Theme="{StaticResource Nav}" Content="Playlist" AutomationProperties.Name="Playlist view"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
         <!-- The screen: dark glass, set into the window. -->
         <Border Name="ScreenFrame" Grid.Row="1" Margin="10" CornerRadius="14">
             <Border Name="ScreenClip" CornerRadius="14" ClipToBounds="True">
                 <Panel Name="Stage" Focusable="True" Background="Transparent">
                     <views:VideoView Name="Video"/>
                     <Border Name="Glare" IsHitTestVisible="False" IsVisible="{Binding !HasPicture}"/>
-                    <StackPanel Name="NowPanel" IsVisible="{Binding !HasPicture}" VerticalAlignment="Center" Margin="24" Spacing="12">
+                    <Grid Name="NowPanel" IsVisible="{Binding !HasPicture}" VerticalAlignment="Center" Margin="24"
+                          RowDefinitions="Auto,Auto">
                         <Border Name="CoverFrame" CornerRadius="8" HorizontalAlignment="Center" BorderThickness="1" BorderBrush="#66FFFFFF"
                                 BoxShadow="0 10 24 0 #99000000"
                                 IsVisible="{Binding Cover, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -102,14 +153,24 @@
                                        AutomationProperties.Name="Cover"/>
                             </Border>
                         </Border>
-                        <StackPanel Name="NowText" Spacing="6">
+                        <StackPanel Name="NowText" Grid.Row="1" Spacing="6" Margin="0,12,0,0">
+                            <TextBlock Name="NowLabel" Text="NOW PLAYING" FontSize="12" FontWeight="SemiBold" LetterSpacing="2"/>
                             <TextBlock Name="TitleText" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold"
                                        TextAlignment="Center" TextWrapping="Wrap"/>
                             <TextBlock Name="DetailsText" Text="{Binding Details}" FontSize="14"
                                        TextAlignment="Center" TextWrapping="Wrap"
                                        IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            <StackPanel Name="BigClock" Orientation="Horizontal" Spacing="8">
+                                <TextBlock Name="BigTime" Text="{Binding PositionText}" FontSize="36" FontWeight="Light"/>
+                                <TextBlock Name="BigLength" Text="{Binding DurationText, StringFormat='of {0}'}" FontSize="13"
+                                           VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                            </StackPanel>
+                            <StackPanel Name="HeaderButtons" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                                <Button Name="HeaderAddButton" Classes="pill" Content="Add files" AutomationProperties.Name="Add files"/>
+                                <Button Name="HeaderSaveButton" Classes="pill" Content="Save playlist" AutomationProperties.Name="Save playlist"/>
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                     <Border Name="Recess" CornerRadius="14" IsHitTestVisible="False"/>
                     <StackPanel VerticalAlignment="Top" Margin="12" Spacing="8">
                 <Border Name="QuestionPanel" Background="#E0000000" Padding="12" HorizontalAlignment="Center"
@@ -132,54 +193,56 @@
             </Border>
         </Border>
 
-        <Border Name="QueuePanel" Grid.Row="1" Grid.Column="1" Width="290" ZIndex="1">
+        <Border Name="QueuePanel" Grid.Row="1" Grid.Column="2" Width="290" ZIndex="1">
             <Border Name="QueueSheen">
                 <DockPanel>
-                    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Height="44" Margin="14,0">
+                    <Grid Name="ListTitle" DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Height="44" Margin="14,0">
                         <TextBlock Text="Playlist" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="1" Classes="soft" Text="{Binding PlaylistSummary}" FontSize="12"
                                    HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
-                    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,8,*,8,*" Margin="14,10,14,12">
+                    <Grid Name="ColumnHeads" DockPanel.Dock="Top" ColumnDefinitions="32,2*,2*,1.4*,56" ColumnSpacing="8" Margin="20,0" Height="30">
+                        <TextBlock Classes="soft head" Text="#"/>
+                        <TextBlock Grid.Column="1" Classes="soft head" Text="Title"/>
+                        <TextBlock Grid.Column="2" Classes="soft head" Text="Artist"/>
+                        <TextBlock Grid.Column="3" Classes="soft head" Text="Album"/>
+                        <TextBlock Grid.Column="4" Classes="soft head" Text="Time" TextAlignment="Right"/>
+                    </Grid>
+                    <Grid Name="ListActions" DockPanel.Dock="Bottom" ColumnDefinitions="*,8,*,8,*" Margin="14,10,14,12">
                         <Button Name="AddFilesButton" Classes="wide" Content="Add…" AutomationProperties.Name="Add files to the playlist"/>
                         <Button Name="RemoveButton" Grid.Column="2" Classes="wide" Content="Remove" AutomationProperties.Name="Remove from the playlist"/>
                         <Button Name="SaveButton" Grid.Column="4" Classes="wide" Content="Save…" AutomationProperties.Name="Save the playlist"/>
                     </Grid>
                     <ListBox Name="QueueList" Classes="playlist" AutomationProperties.Name="Playlist" SelectionMode="Multiple"
                              Background="Transparent" ItemsSource="{Binding Queue.Items}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="queue:QueueItem">
-                                <Border Classes="row" Classes.current="{Binding IsCurrent}" Padding="14,0" ToolTip.Tip="{Binding Path}">
-                                    <Grid ColumnDefinitions="28,*,Auto">
-                                        <TextBlock Classes="soft" Text="{Binding Number}" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Classes="title" Text="{Binding ShownTitle}" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="2" Classes="soft" Text="{Binding Details.Time}" VerticalAlignment="Center"
-                                                   Margin="10,0,0,0"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
                 </DockPanel>
             </Border>
         </Border>
 
         <!-- In full screen this moves on top of the picture. -->
-        <Border Name="Controls" Grid.Row="2" Grid.ColumnSpan="2" ZIndex="2">
+        <Border Name="Controls" Grid.Row="3" Grid.ColumnSpan="3" ZIndex="2">
             <Border Name="ControlsSheen" Padding="18,8,18,10">
-                <StackPanel Spacing="4">
+                <Grid Name="ControlsGrid" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="4">
+                    <StackPanel Name="MiniInfo" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" IsVisible="False">
+                        <Border CornerRadius="4" ClipToBounds="True" VerticalAlignment="Center"
+                                IsVisible="{Binding Cover, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Image Source="{Binding Cover}" Width="48" Height="48" Stretch="UniformToFill" AutomationProperties.Name="Cover, small"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Classes="soft" Text="{Binding Details}" FontSize="12" MaxWidth="200" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </StackPanel>
                     <Grid Name="SeekRow" ColumnDefinitions="Auto,*,Auto">
-                        <TextBlock Text="{Binding PositionText}" FontSize="12" VerticalAlignment="Center" MinWidth="40"/>
+                        <TextBlock Name="PositionLabel" Text="{Binding PositionText}" FontSize="12" VerticalAlignment="Center" MinWidth="40"/>
                         <Slider Name="PositionSlider" Grid.Column="1" Margin="10,0" AutomationProperties.Name="Position" Minimum="0"
                                 Maximum="{Binding BarLength}" Value="{Binding PositionSeconds}"
                                 SmallChange="5" LargeChange="30"/>
-                        <TextBlock Grid.Column="2" Text="{Binding DurationText}" FontSize="12" VerticalAlignment="Center"
+                        <TextBlock Name="DurationLabel" Grid.Column="2" Text="{Binding DurationText}" FontSize="12" VerticalAlignment="Center"
                                    MinWidth="40" TextAlignment="Right"/>
                     </Grid>
-                    <Grid Name="ButtonRow" ColumnDefinitions="*,Auto,*">
-                        <StackPanel Name="LeftGroup" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+                        <StackPanel Name="LeftGroup" Grid.Row="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
                             <Button Theme="{StaticResource Round}" AutomationProperties.Name="Stop" ToolTip.Tip="Stop (S)"
                                     Command="{Binding StopCommand}">
                                 <PathIcon Classes="mark" Data="{StaticResource StopIcon}"/>
@@ -189,7 +252,7 @@
                                 <PathIcon Classes="mark" Data="{StaticResource ListIcon}"/>
                             </ToggleButton>
                         </StackPanel>
-                        <Border Name="ButtonDock" Grid.Column="1" CornerRadius="36" Padding="12,5">
+                        <Border Name="ButtonDock" Grid.Row="1" Grid.Column="1" CornerRadius="36" Padding="12,5" HorizontalAlignment="Center">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <ToggleButton Theme="{StaticResource RoundToggle}" IsChecked="{Binding Shuffle}"
                                               AutomationProperties.Name="Shuffle" ToolTip.Tip="Shuffle (H)">
@@ -220,7 +283,7 @@
                                 </Button>
                             </StackPanel>
                         </Border>
-                        <StackPanel Name="Extras" Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                        <StackPanel Name="Extras" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
                             <ComboBox AutomationProperties.Name="Speed" ToolTip.Tip="Speed" Width="74" FontSize="12" CornerRadius="6"
                                       VerticalAlignment="Center" ItemsSource="{Binding Speeds}" SelectedItem="{Binding Speed}">
                                 <ComboBox.ItemTemplate>
@@ -285,13 +348,12 @@
                                 <PathIcon Classes="mark" Data="{StaticResource FullScreenIcon}"/>
                             </Button>
                         </StackPanel>
-                    </Grid>
-                </StackPanel>
+                </Grid>
             </Border>
         </Border>
 
         <!-- The suite's update notice: solid, bottom centre, above the content. -->
-        <Border Name="UpdateCard" Grid.Row="1" Grid.ColumnSpan="2" ZIndex="5" IsVisible="False" Margin="16" Padding="14,10" CornerRadius="8"
+        <Border Name="UpdateCard" Grid.Row="1" Grid.RowSpan="2" Grid.ColumnSpan="3" ZIndex="5" IsVisible="False" Margin="16" Padding="14,10" CornerRadius="8"
                 BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Bottom"
                 BoxShadow="0 6 20 0 #60000000" AutomationProperties.LiveSetting="Polite">
             <WrapPanel ItemSpacing="10" LineSpacing="8">
@@ -301,7 +363,7 @@
             </WrapPanel>
         </Border>
 
-        <Border Name="Palette" Grid.RowSpan="3" Grid.ColumnSpan="2" ZIndex="6" IsVisible="False" Width="440" MaxHeight="380"
+        <Border Name="Palette" Grid.RowSpan="4" Grid.ColumnSpan="3" ZIndex="6" IsVisible="False" Width="440" MaxHeight="380"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12,36,12,12" Padding="8" CornerRadius="8"
                 BorderThickness="1">
             <DockPanel>
