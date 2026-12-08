@@ -30,5 +30,17 @@
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- A self-contained copy bundles the .NET runtime. Its licence and notices are taken from the
+       very runtime package used, which can be newer on one computer than on another. -->
+  <Target Name="CopyRuntimeNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_Runtime Include="@(ResolvedRuntimePack)" Condition="'%(FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <_RuntimeNotice Include="@(_Runtime->'%(PackageDirectory)/LICENSE.TXT')" As="dotnet-LICENSE.txt" />
+      <_RuntimeNotice Include="@(_Runtime->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')" As="dotnet-THIRD-PARTY-NOTICES.txt" />
+    </ItemGroup>
+    <Error Condition="'@(_RuntimeNotice)' == ''" Text="The licence files of the bundled .NET runtime were not found." />
+    <Copy SourceFiles="@(_RuntimeNotice)" DestinationFiles="@(_RuntimeNotice->'$(PublishDir)licenses/%(As)')" />
+  </Target>
+
   <Import Project="../../build/libvlc-windows.props" />
 </Project>

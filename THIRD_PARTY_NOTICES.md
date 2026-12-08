@@ -2,21 +2,27 @@
 
 Recon Media Player uses open-source parts, each under its own licence. This page lists them. It is kept up to date at every release, and each licence is read from the package itself when the part is added (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-**Status: a starting list.** Nothing has been released yet. These are the packages the app uses today. Each licence was read from the package itself.
+Nothing has been released yet. This is what the Windows installer holds. The licence texts are in the `licenses` folder of every copy. Each was read from the package itself; where a package carries no text, it was read from the project's own source for the version used, and the file says where.
 
-| Part | What it is used for | Licence |
-|---|---|---|
-| [Avalonia](https://avaloniaui.net/) (and its desktop, Fluent theme and font packages) | The windows and controls | MIT |
-| [Inter](https://rsms.me/inter/) (through Avalonia's font package) | The default font | SIL Open Font Licence 1.1 |
-| [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | How the app's code is organised | MIT |
-| [LibVLCSharp](https://github.com/videolan/libvlcsharp) | The .NET wrapper for the player engine | LGPL 2.1 or later |
-| [LibVLC](https://www.videolan.org/vlc/libvlc.html) 3.0.24, a trimmed set from `VideoLAN.LibVLC.Windows` (Windows) | Playing sound and video | LGPL 2.1 or later; the libraries inside it are listed in [the player engine](docs/player-engine.md) |
-| [TagLibSharp](https://github.com/mono/taglib-sharp) | Titles, artists, albums and covers | LGPL 2.1 |
-| [Velopack](https://velopack.io/) | The installer and updates | MIT |
-| [SkiaSharp](https://github.com/mono/SkiaSharp) and the [Skia](https://skia.org/) engine inside it | Drawing | MIT (wrapper), BSD 3-Clause (Skia) |
-| [HarfBuzzSharp](https://github.com/mono/SkiaSharp) and [HarfBuzz](https://harfbuzz.github.io/) | Laying out text | MIT |
-| [ANGLE](https://chromium.googlesource.com/angle/angle) (Windows only) | Graphics on Windows | BSD 3-Clause |
-| [MicroCom](https://github.com/kekekeks/MicroCom), [Tmds.DBus.Protocol](https://github.com/tmds/Tmds.DBus) | Talking to the system | MIT |
+| Part | What it is used for | Licence | Text in `licenses` |
+|---|---|---|---|
+| [.NET runtime](https://github.com/dotnet/runtime) 10, bundled | Running the app | MIT, except the two files named below | `dotnet-LICENSE.txt`, `dotnet-THIRD-PARTY-NOTICES.txt` |
+| [Avalonia](https://avaloniaui.net/) (and its desktop, Fluent theme and font packages) | The windows and controls | MIT | `avalonia.txt` |
+| [Inter](https://rsms.me/inter/) (through Avalonia's font package) | The default font | SIL Open Font Licence 1.1 | `inter-font.txt` |
+| [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | How the app's code is organised | MIT | `communitytoolkit-mvvm.txt` |
+| [LibVLCSharp](https://github.com/videolan/libvlcsharp) | The .NET wrapper for the player engine | LGPL 2.1 or later | `LGPL-2.1.txt` |
+| [LibVLC](https://www.videolan.org/vlc/libvlc.html) 3.0.24, a trimmed set from `VideoLAN.LibVLC.Windows` | Playing sound and video | LGPL 2.1 or later | `LGPL-2.1.txt` |
+| The libraries inside that engine, listed in [the player engine](docs/player-engine.md) | Reading and decoding | LGPL, BSD, MIT, ISC, zlib, FreeType and IJG licences | `engine-libraries.txt`, `LGPL-2.1.txt` |
+| [TagLibSharp](https://github.com/mono/taglib-sharp) | Titles, artists, albums and covers | LGPL 2.1 | `LGPL-2.1.txt` |
+| [Velopack](https://velopack.io/) | The installer and updates | MIT | `velopack.txt` |
+| The Rust parts inside Velopack's installer and updater, and Microsoft's WebView2 loader | The installer and updates | MIT, Apache 2.0, BSD, ISC, zlib, Unicode and CDLA licences | `velopack-rust-parts.txt` |
+| [SkiaSharp](https://github.com/mono/SkiaSharp) and the [Skia](https://skia.org/) engine inside it | Drawing | MIT (wrapper), BSD 3-Clause (Skia) | `skiasharp-harfbuzzsharp.txt` |
+| [HarfBuzzSharp](https://github.com/mono/SkiaSharp) and [HarfBuzz](https://harfbuzz.github.io/) | Laying out text | MIT | `skiasharp-harfbuzzsharp.txt` |
+| [ANGLE](https://chromium.googlesource.com/angle/angle) | Graphics on Windows | BSD 3-Clause | `angle.txt` |
+| [MicroCom](https://github.com/kekekeks/MicroCom) | Talking to Windows | MIT | `microcom.txt` |
+| [Tmds.DBus.Protocol](https://github.com/tmds/Tmds.DBus) | Talking to Linux (comes along unused on Windows) | MIT | `tmds-dbus.txt` |
+
+**Two .NET files are not MIT.** Microsoft licenses `coreclr.dll` and `Microsoft.DiaSymReader.Native.amd64.dll`, as built for Windows, under the [.NET Library License](https://dotnet.microsoft.com/dotnet_library_license.htm), as [Microsoft explains](https://github.com/dotnet/core/blob/main/license-information-windows.md).
 
 ## Parts planned, not yet in the code
 
@@ -33,8 +39,6 @@ Portions of this software are copyright The FreeType Project. This software is b
 
 ## LGPL parts
 
-An LGPL part is shipped as its own separate file that you can replace, never merged into the app's own program, and its licence text goes with every release. The engine is in the `libvlc` folder beside the app the wrapper is `LibVLCSharp.dll` and the tag reader is `TagLibSharp.dll`.
+An LGPL part is shipped as its own separate file that you can replace, never merged into the app's own program, and its licence text goes with every release. The engine is in the `libvlc` folder beside the app, the wrapper is `LibVLCSharp.dll` and the tag reader is `TagLibSharp.dll`.
 
-The LGPL 2.1 text is in the `licenses` folder of every copy, with this page and the app's own licence.
-
-**Still to do before any release:** check that every other part's licence notice travels with the installer as its licence asks.
+This page is not legal advice. Legal advice is planned before 1.0. There are no Mac or Linux downloads, and their parts have not been checked.
