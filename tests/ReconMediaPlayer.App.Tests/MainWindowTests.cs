@@ -36,7 +36,8 @@ public sealed class MainWindowTests : IDisposable
     {
         var window = Open();
 
-        var controls = window.GetLogicalDescendants()
+        var tracks = (Panel)((Flyout)window.FindControl<Button>("TracksButton")!.Flyout!).Content!;
+        var controls = window.GetLogicalDescendants().Concat(tracks.GetLogicalDescendants())
             .Where(c => c is Button or Slider or ComboBox or ListBox)
             .Cast<Control>()
             .ToList();
@@ -198,6 +199,72 @@ public sealed class MainWindowTests : IDisposable
         window.Model.ClearQueueCommand.Execute(null);
         await Until(() => !window.Model.IsPlaying);
         Assert.Empty(window.Model.Queue.Items);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task ASubtitleFileDroppedOnAPlayingVideoIsOffered()
+    {
+        var video = Path.Combine(_folder, "clip.avi");
+        MediaFactory.WriteAvi(video, seconds: 20);
+        var subtitles = Path.Combine(_folder, "other.srt");
+        File.WriteAllText(subtitles, "1\n00:00:00,000 --> 00:00:19,000\nHello\n");
+        var window = Open();
+        window.Model.Open([video]);
+        await Until(() => window.Model.IsPlaying && window.Model.PositionSeconds > 0.3);
+
+        window.Model.Open([subtitles]);
+
+        await Until(() =>
+        {
+            window.Model.RefreshTracks();
+            return window.Model.SubtitleTracks.Count == 2;
+        });
+        Assert.Equal("Off", window.Model.SubtitleTracks[0].Name);
+        Assert.Single(window.Model.Queue.Items); // the queue is untouched
+
+        window.Model.SelectedSubtitle = window.Model.SubtitleTracks[0];
+        await Until(() => window.Model.Engine.SubtitleTrack == -1);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task SubtitlesOpenedWithTheirVideoGoWithIt()
+    {
+        var video = Path.Combine(_folder, "clip.avi");
+        MediaFactory.WriteAvi(video, seconds: 20);
+        var subtitles = Path.Combine(_folder, "other.srt");
+        File.WriteAllText(subtitles, "1\n00:00:00,000 --> 00:00:19,000\nHello\n");
+        var window = Open();
+
+        window.Model.Open([video, subtitles]);
+
+        await Until(() =>
+        {
+            window.Model.RefreshTracks();
+            return window.Model.SubtitleTracks.Count == 2;
+        });
+        Assert.Single(window.Model.Queue.Items);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task SubtitlesAddedToTheQueueAreNotQueuedOrListedTwice()
+    {
+        var video = Path.Combine(_folder, "clip.avi");
+        MediaFactory.WriteAvi(video, seconds: 20);
+        var subtitles = Path.Combine(_folder, "clip.srt"); // also found by itself
+        File.WriteAllText(subtitles, "1\n00:00:00,000 --> 00:00:19,000\nHello\n");
+        var window = Open();
+
+        window.Model.Add([video, subtitles]);
+        await Until(() => window.Model.IsPlaying && window.Model.PositionSeconds > 0.3);
+        window.Model.Add([subtitles]);
+        await Task.Delay(500);
+        window.Model.RefreshTracks();
+
+        Assert.Single(window.Model.Queue.Items);
+        Assert.Equal(2, window.Model.SubtitleTracks.Count); // "Off" and the one file
         window.Close();
     }
 

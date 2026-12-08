@@ -57,6 +57,10 @@ The Windows package carries no licence texts, so each licence below was read fro
 
 Two credits are owed in the app's About box or notices: *"Portions of this software are copyright The FreeType Project"* and *"This software is based in part on the work of the Independent JPEG Group."*
 
+## Hardware video decoding is off
+
+On a Mac the engine showed the picture but drew no subtitles on ordinary H.264 video: its hardware decoder makes pictures the subtitles can't be drawn on. Windows with a graphics card is likely to do the same, and the test machines have none, so hardware decoding is off on every system (`--avcodec-hw=none`, and `--no-videotoolbox` on a Mac). The cost is more processor use, and very large (4K) video may stutter on a slow computer. Turning it back on needs a test on real hardware.
+
 ## Discs (for v1.8)
 
 - **DVD menus are not in the licence-safe package.** `libdvdnav` and `libdvdread` are GPL and VideoLAN removes them. Without them the engine can't open a DVD as a disc. The video files on an unprotected DVD (`.VOB`) can still be played one by one as ordinary files, which is untested. So v1.8's DVD part shrinks to that or is dropped, as the roadmap said it might.

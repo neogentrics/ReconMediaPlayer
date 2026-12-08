@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Subtitles and tracks: choose the sound and subtitle track. Subtitle files next to a video (`.srt`, `.vtt`, `.ass`) load by themselves, others can be loaded or dropped on the window, and plain subtitles can be made larger or coloured.
 - A play queue: add files, folders and playlists, remove, move up and down, shuffle, repeat one or all, and save it as an M3U or M3U8 playlist. Saving a playlist you opened keeps it as it was. A file that can't play is skipped with a message. A playlist can't make the app reach out to the web or to another computer.
 - It plays. Open a file or a folder, or drop one on the window: play, pause, stop, seek, volume, mute, speed from half to double, and full screen with the controls over the picture. The formats tried are listed in `docs/formats.md`.
 - An icon (a disc with a play mark), a banner, and the README laid out like the other Recon Towers apps, with a starting `THIRD_PARTY_NOTICES.md`. The scripts that draw the icon and banner are in `scripts/`.
