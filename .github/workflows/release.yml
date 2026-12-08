@@ -1,0 +1,74 @@
+name: Release
+
+# Started by hand only (Actions, Release, Run workflow, on main). It releases the version in
+# Directory.Build.props: tests, the installer proof, then a GitHub release with every file
+# the packer makes. A version with a "-" in it is marked as a pre-release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    # First, so a run that can't publish stops in seconds.
+    - name: Check this can be released
+      id: check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: bash scripts/check-release.sh
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Test tools
+      run: choco install ffmpeg -y --no-progress
+
+    - name: Build
+      run: dotnet build ReconMediaPlayer.sln --configuration Release
+
+    - name: Test
+      run: dotnet test ReconMediaPlayer.sln --configuration Release --no-build --blame-hang-timeout 5m
+      env:
+        RMP_REQUIRE_FFMPEG: '1'
+
+    - name: Publish Desktop App
+      run: dotnet publish src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj --configuration Release --runtime win-x64 --self-contained -o publish/
+
+    - name: Prove the installer and updates
+      shell: pwsh
+      run: |
+        dotnet tool install --global vpk --version 1.2.161
+        ./scripts/test-installer.ps1 -Publish publish -Output installer
+
+    # Into an empty folder, so none of the proof's test builds can be released.
+    - name: Pack the release
+      shell: pwsh
+      env:
+        VERSION: ${{ steps.check.outputs.version }}
+      run: ./scripts/pack.ps1 -Publish publish -Version $env:VERSION -Output release -ReleaseNotes "docs/release-notes/v$env:VERSION.md"
+
+    - name: Publish the release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ steps.check.outputs.version }}
+      run: |
+        bash scripts/check-release.sh   # again, as time has passed
+        kind=()
+        case "$VERSION" in *-*) kind=(--prerelease) ;; esac
+        gh release create "v$VERSION" release/* --target "$GITHUB_SHA" "${kind[@]}" \
+          --title "Recon Media Player $VERSION" --notes-file "docs/release-notes/v$VERSION.md"
