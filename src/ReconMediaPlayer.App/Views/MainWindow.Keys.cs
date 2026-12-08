@@ -63,6 +63,8 @@ public partial class MainWindow
             new("Open the files on the other computer", "", () => Model.OpenThemCommand.Execute(null)),
             new("Leave the files on the other computer", "", () => Model.LeaveThemCommand.Execute(null)),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
+            .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
+            .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
         ];
 
         _flash.Tick += (_, _) =>

@@ -1,0 +1,144 @@
+namespace ReconMediaPlayer.Core.Theming;
+
+public enum Look
+{
+    Solid,
+    Metallic,
+    Glass
+}
+
+/// <summary>A surface: its own colour or gradient, and the finish painted over it.</summary>
+public sealed record Surface(Fill Base, Fill? Sheen);
+
+/// <summary>Every colour the window uses, worked out from a theme and a look.</summary>
+public sealed record Skin(
+    bool PageDark,
+    bool PanelDark,
+    Fill? Desk,
+    Surface Bar,
+    Surface Side,
+    Fill Button,
+    Rgba ButtonBorder,
+    Rgba ButtonHover,
+    Rgba BarText,
+    Rgba BarAccent,
+    Rgba BarOnAccent,
+    Rgba BarSelection,
+    Rgba BarBorder,
+    Rgba Page,
+    Rgba Text,
+    Rgba SoftText,
+    Rgba Accent,
+    Rgba OnAccent,
+    Rgba Selection,
+    Rgba Border)
+{
+    /// <summary>
+    /// Solid is the theme as it is. Metallic and Glass follow recon-theme's finishes, with the
+    /// same strengths: how strong each layer is comes from the lightness of the text on it.
+    /// </summary>
+    public static Skin For(Theme theme, Look look)
+    {
+        if (theme.Flat) look = Look.Solid;
+        var page = theme.Page;
+        var panel = theme.Panel;
+
+        var text = panel.Colour("text");
+        var chrome = panel.Colour("page");
+        var l = panel.Colour("text-soft", "text").Lightness();
+        var bar = new Surface(page.Fill("toolbar-fill") ?? Fill.Solid(chrome), null);
+        var side = new Surface(page.Fill("sidebar-fill") ?? Fill.Solid(chrome), null);
+        Fill? desk = null;
+        var button = Fill.Solid(panel.Colour("btn-hover"));
+        var border = panel.Colour("rule-strong", "chrome-border");
+
+        Rgba Light(double a, double min, double max) => Rgba.White.WithAlpha(Math.Clamp(a, min, max));
+        Rgba Dark(double a, double min, double max) => Rgba.Shade.WithAlpha(Math.Clamp(a, min, max));
+
+        if (look == Look.Metallic)
+        {
+            var top = Light(1.22 - 1.444 * l, .14, .80);
+            var faded = Light(.34 - .4 * l, .04, .22);
+            var band = Dark(-.05 + .422 * l, .07, .26);
+            var low = Light(.533 - .644 * l, .08, .34);
+            bar = bar with { Sheen = Down((top, 0), (faded, .3), (band, .7), (low, 1)) };
+            side = side with { Sheen = Down((top, 0), (faded, .1), (Rgba.White.WithAlpha(0), .22), (Rgba.White.WithAlpha(0), .82), (band, 1)) };
+            button = Down((Light(1.233 - 1.444 * l, .16, .80), 0), (faded, .5), (Dark(.033 + .222 * l, .10, .20), 1));
+            border = Dark(-.06 + .62 * l, .24, .45);
+        }
+        else if (look == Look.Glass)
+        {
+            var hi = Light(.74 - .8 * l, .14, .55);
+            var lo = Light(.187 - .222 * l, .02, .14);
+            var pane = Fill.Solid(chrome.WithAlpha(.62));
+            bar = new Surface(pane, Down((hi, 0), (lo, 1)));
+            side = new Surface(pane, Down((hi, 0), (lo, .4), (lo, 1)));
+            desk = page.Fill("glass-desk") ?? Frosted(page);
+            button = Down((hi, 0), (lo, 1));
+            border = panel.Colour("chrome-border").WithAlpha(.6);
+        }
+
+        return new Skin(
+            page.Dark,
+            panel.Dark,
+            desk,
+            bar,
+            side,
+            Readable(button, text, desk ?? Fill.Solid(page.Colour("page")), bar, side),
+            border,
+            panel.Colour("btn-hover"),
+            text,
+            panel.Colour("accent"),
+            panel.Colour("on-accent"),
+            panel.Colour("accent-soft"),
+            panel.Colour("chrome-border"),
+            page.Colour("page"),
+            page.Colour("text"),
+            page.Colour("text-soft", "text"),
+            page.Colour("accent"),
+            page.Colour("on-accent"),
+            page.Colour("accent-soft"),
+            page.Colour("rule-strong", "chrome-border"));
+    }
+
+    // A button's plate that would make the words on it hard to read is thinned until it doesn't.
+    private static Fill Readable(Fill plate, Rgba text, Fill desk, params Surface[] surfaces)
+    {
+        double[] places = [0, .25, .5, .75, 1];
+        var behind = (
+            from surface in surfaces
+            from under in places
+            from own in places
+            from at in places[1..^1]
+            let painted = surface.Base.At(own).Over(desk.At(under))
+            select surface.Sheen?.At(at).Over(painted) ?? painted).Distinct().ToList();
+
+        foreach (var strength in new[] { 1, .75, .5, .25 })
+        {
+            var thinned = plate with
+            {
+                Stops = plate.Stops.Select(x => x with { Colour = x.Colour.WithAlpha(x.Colour.A * strength) }).ToList()
+            };
+            var readable = behind.All(b => new[] { .3, .5, .7 }
+                .Select(at => thinned.At(at).Over(b))
+                .All(on => Rgba.Contrast(text.Over(on), on) >= 4.5));
+            if (readable) return thinned;
+        }
+        return Fill.Solid(Rgba.Clear);
+    }
+
+    private static Fill Down(params (Rgba Colour, double At)[] stops) =>
+        new(180, stops.Select(s => new Stop(s.Colour, s.At)).ToList());
+
+    // What Glass is frosted over when a theme gives no plain gradient: its two accents on its desk.
+    private static Fill Frosted(Palette page)
+    {
+        var desk = page.Colour("desk");
+        return new Fill(135,
+        [
+            new Stop(page.Colour("accent").WithAlpha(.55).Over(desk), 0),
+            new Stop(desk, .5),
+            new Stop(page.Colour("accent-2", "accent").WithAlpha(.5).Over(desk), 1)
+        ]);
+    }
+}

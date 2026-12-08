@@ -64,8 +64,9 @@ public sealed class VideoView : Control
 
     public override void Render(DrawingContext context)
     {
-        context.FillRectangle(Brushes.Black, new Rect(Bounds.Size));
+        // With nothing to show, the stage behind (and the title on it) is seen through.
         if (_bitmap is null) return;
+        context.FillRectangle(Brushes.Black, new Rect(Bounds.Size));
 
         var size = new Size(_bitmap.PixelSize.Width * _pixelAspect, _bitmap.PixelSize.Height);
         var scale = Math.Min(Bounds.Width / size.Width, Bounds.Height / size.Height);

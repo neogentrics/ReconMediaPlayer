@@ -93,7 +93,7 @@ Its themes are CSS files: tokens like `--text`, `--accent`, `--chrome`, the ten 
 
 | Option | Verdict |
 |---|---|
-| **A small script turns the pinned CSS tokens into an Avalonia resource file, with a lock file and a drift test** (pick) | Same pattern as `theme-sync.mjs` in the other apps: pin a tag, copy, test fails if edited by hand. The script runs on the developer's machine, not the person's. The contrast tests are re-run on the converted colours. |
+| **A small script copies the theme files at a pinned tag, with a lock file and a drift test, and the app reads the CSS tokens itself** (pick, as built) | Same pattern as `theme-sync.mjs` in the other apps: pin a tag, copy, test fails if edited by hand. The copy is in `src/ReconMediaPlayer.Core/Theming/recon` and the script is `scripts/theme-sync.mjs`. Nothing generated can fall out of step. The contrast tests run on the colours the app really uses. |
 | Ask `recon-theme` to publish `tokens.json` beside the CSS | A small ask of the theme session that makes the script trivial and removes any guessing at CSS. Recommended as part of the same work. |
 | Copy the colours by hand | Drifts the first time a theme is fixed. No. |
 

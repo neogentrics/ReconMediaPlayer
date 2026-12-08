@@ -90,6 +90,7 @@ public partial class MainWindow : Window
             _keep.Start();
             Closing += (_, _) => Keep();
         }
+        SetUpTheme(); // after the saved choice is back
         Closed += (_, _) =>
         {
             _keep.Stop();
@@ -168,7 +169,13 @@ public partial class MainWindow : Window
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainViewModel.HasPicture) && !Model.HasPicture) Video.Clear();
+        if (e.PropertyName == nameof(MainViewModel.HasPicture))
+        {
+            if (!Model.HasPicture) Video.Clear();
+            PaintStage();
+        }
+        if (e.PropertyName is nameof(MainViewModel.SelectedTheme) or nameof(MainViewModel.LookIndex) && _skin is not null)
+            ApplyTheme();
         if (e.PropertyName == nameof(MainViewModel.ShowQueue)) QueuePanel.IsVisible = Model.ShowQueue && !IsFullScreen;
         if (e.PropertyName == nameof(MainViewModel.Title)) Title = $"{Model.Title} - Recon Media Player";
     }

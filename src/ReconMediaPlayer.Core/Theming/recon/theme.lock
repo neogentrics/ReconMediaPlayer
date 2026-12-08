@@ -1,0 +1,8 @@
+{
+  "tag": "v0.4.0",
+  "commit": "6fcc8445269cb473b041fbf43cbf4dd4e214a317",
+  "files": {
+    "theme.css": "d7fa0046e75833279f17d71687d9cea620ad99527d1a6e41ecf5c2121498f661",
+    "themes.json": "46b80aa14e10a27752c83af77f8ccd51db18e1519f4e57719366977f732be9e0"
+  }
+}

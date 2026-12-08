@@ -106,8 +106,9 @@ public sealed class MainWindowTests : IDisposable
     {
         var window = Open();
 
-        var tracks = (Panel)((Flyout)window.FindControl<Button>("TracksButton")!.Flyout!).Content!;
-        var controls = window.GetLogicalDescendants().Concat(tracks.GetLogicalDescendants())
+        var flyouts = new[] { "TracksButton", "ThemeButton" }
+            .SelectMany(n => ((Panel)((Flyout)window.FindControl<Button>(n)!.Flyout!).Content!).GetLogicalDescendants());
+        var controls = window.GetLogicalDescendants().Concat(flyouts)
             .Where(c => c is Button or Slider or ComboBox or ListBox or TextBox)
             .Cast<Control>()
             .ToList();
@@ -504,6 +505,39 @@ public sealed class MainWindowTests : IDisposable
 
         Assert.Equal(keys.Count, keys.Distinct().Count());
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void EveryThemeAndLookCanBePutOn()
+    {
+        var window = Open();
+
+        foreach (var choice in window.Model.ThemeChoices)
+            for (var look = 0; look < window.Model.LookChoices.Count; look++)
+            {
+                window.Model.SelectedTheme = choice;
+                window.Model.LookIndex = look;
+                if (choice.Id != "auto") Assert.Equal(choice.Id, window.CurrentTheme.Id);
+                // Only Glass has a coloured desk behind the bars, and High Contrast never does.
+                Assert.Equal(look == 2 && choice.Id != "contrast", window.Skin.Desk is not null);
+            }
+        Assert.Contains(window.Commands, c => c.Name == "Theme: Night");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void TheThemeComesBack()
+    {
+        var first = OpenRemembering();
+        first.Model.SelectedTheme = first.Model.ThemeChoices.Single(c => c.Id == "sepia");
+        first.Model.LookIndex = 1;
+        first.Close();
+
+        var second = OpenRemembering();
+
+        Assert.Equal("sepia", second.CurrentTheme.Id);
+        Assert.Equal(1, second.Model.LookIndex);
+        second.Close();
     }
 
     private static async Task Until(Func<bool> condition)
