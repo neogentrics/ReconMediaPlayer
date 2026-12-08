@@ -28,6 +28,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
 | [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ Released 8 December 2026, since replaced by the second alpha |
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
+| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | Planned |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -87,6 +88,18 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | 🙋 A Settings window | S | Layout, theme, look, subtitle look and updates in one place. |
 
 **Test:** each layout in screenshots, lined up at its usual and smallest size; every theme and look keeps words and button marks readable; switching layout never stops what is playing.
+
+## Next update — `0.1.0-alpha.3`
+
+🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. Not started.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| 🙋 Buttons that stand apart | S | Every button is easy to tell from what is behind it, in every theme and look, to the shared contrast figures. |
+| 🙋 The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared colours (`theme/crystal-colors.json`). Not yet tried in this app's toolkit. High Contrast stays flat. |
+| Library bottom bar lined up | S | Only if the owner asks: the play controls sit higher than the volume and speed controls there. |
+
+**Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.
 
 ## v1.0 — Play it
 

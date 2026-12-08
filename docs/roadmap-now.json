@@ -1,25 +1,25 @@
 {
   "now": {
-    "title": "The second alpha: the new look",
-    "note": "The owner tried the first alpha on Windows: it plays an MP3 and an MKV and comes back where he left off, but he doesn't like how it looks. The second alpha changes the look and nothing else.",
+    "title": "The second alpha is out",
+    "note": "A Windows test build with the new look. The next update takes the shared themes v0.5.0.",
     "items": [
       {
         "title": "Done",
-        "text": "The first alpha is out, as a test build for Windows. The new look is built: a menu bar, controls with depth, three layouts and a Settings window."
+        "text": "Two test builds. The second has the menu bar, three layouts, controls with depth and a Settings window."
       },
       {
         "title": "Next",
-        "text": "A second test build with the new look, the licence texts and the app icon, when you say yes."
+        "text": "Your try of the new look on Windows."
       },
       {
         "title": "Then",
-        "text": "Your try of the new look, and fixing what it turns up."
+        "text": "The next update: clearer buttons, the Crystal look and fixes for what you find."
       }
     ]
   },
   "waiting": {
-    "title": "Your yes for a second test build",
-    "text": "The new look is built. It has not been seen on Windows yet."
+    "title": "Try the second alpha",
+    "text": "Switch between Library, Classic and Compact under View, and say what looks wrong."
   },
   "questions": [
     {
