@@ -26,7 +26,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | Release | Theme | Status |
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Being built: four of ten features are built |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | 🚧 Being built: five of ten features are built |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -63,7 +63,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | ✅ Play queue | M | The list of what's next: add, remove, reorder, shuffle, repeat. Saved as M3U or M3U8 and loaded from them. A playlist that points at another computer asks once before opening those files (decision 14). |
 | ✅ Subtitles and tracks | M | Pick the audio track and subtitle track; load an `.srt`, `.vtt` or `.ass` file next to the video; change size and colour. |
 | ✅ Now playing | S | Title, artist, album and cover, read from the file's tags. Falls back to the file name. |
-| Remember where you were | S | Reopen the last queue, position and window size. |
+| ✅ Remember where you were | S | Reopen the last queue, position and window size. |
 | Keyboard for everything | S | Space, arrows, `F` for full screen, `M` for mute, and every command by name from `Ctrl+K`, like the other apps. |
 | Looks like the rest of the suite | M | The shared Recon themes and the Solid, Metallic and Glass looks, taken in from `recon-theme` (see the [design note](docs/design-note.md)). Auto follows the system. |
 | Open With | S | Registers as a choice for the common audio and video types. It never takes them over unasked. |

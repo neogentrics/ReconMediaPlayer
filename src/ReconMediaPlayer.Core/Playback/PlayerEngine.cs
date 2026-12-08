@@ -170,7 +170,8 @@ public sealed class PlayerEngine : IDisposable
     }
 
     /// <param name="subtitles">Subtitle files to load besides those found next to the file.</param>
-    public void Open(string path, IEnumerable<string>? subtitles = null)
+    /// <param name="from">Where to start.</param>
+    public void Open(string path, IEnumerable<string>? subtitles = null, TimeSpan from = default)
     {
         if (_disposed) return;
         var full = System.IO.Path.GetFullPath(path);
@@ -182,7 +183,8 @@ public sealed class PlayerEngine : IDisposable
         }
         if (subtitles is not null) _addedSubtitles.AddRange(subtitles.Select(System.IO.Path.GetFullPath));
         Path = full;
-        Start(TimeSpan.Zero);
+        Stop(); // so nothing of the file before is carried into this one
+        Start(from);
     }
 
     public IReadOnlyList<TrackInfo> SoundTracks => Tracks(p => p.AudioTrackDescription);

@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using ReconMediaPlayer.App.ViewModels;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
+using ReconMediaPlayer.Core.Session;
 
 namespace ReconMediaPlayer.App.Views;
 
@@ -18,6 +19,9 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _hideControls = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly PlayerEngine _engine;
     private WindowState _before = WindowState.Normal;
+    private readonly DispatcherTimer _keep = new() { Interval = TimeSpan.FromSeconds(5) };
+    private readonly SessionStore? _store;
+    private readonly Settings _settings;
 
     public MainViewModel Model { get; }
 
@@ -25,7 +29,9 @@ public partial class MainWindow : Window
     {
     }
 
-    public MainWindow(PlayerEngine engine)
+    /// <param name="store">Where the last run is kept. None: nothing is remembered.</param>
+    /// <param name="restoreQueue">False when the app was started to open something else.</param>
+    public MainWindow(PlayerEngine engine, SessionStore? store = null, bool restoreQueue = true)
     {
         InitializeComponent();
         _engine = engine;
@@ -73,14 +79,58 @@ public partial class MainWindow : Window
             Controls.IsVisible = false;
             _hideControls.Stop();
         };
+        _store = store;
+        _settings = store?.Load() ?? new Settings();
+        if (store is not null)
+        {
+            Restore(restoreQueue);
+            // Often, not only on closing, so a crash or a power cut loses little.
+            _keep.Tick += (_, _) => Keep();
+            _keep.Start();
+            Closing += (_, _) => Keep();
+        }
         Closed += (_, _) =>
         {
+            _keep.Stop();
             _hideControls.Stop();
             _engine.Dispose();
         };
     }
 
     public bool IsFullScreen => WindowState == WindowState.FullScreen;
+
+    private void Restore(bool queue)
+    {
+        if (_settings.Width >= MinWidth && _settings.Height >= MinHeight)
+        {
+            Width = Math.Min(_settings.Width, 10_000);
+            Height = Math.Min(_settings.Height, 10_000);
+        }
+        if (_settings.Maximized) WindowState = WindowState.Maximized;
+        // A size from a bigger screen is brought back inside this one.
+        Opened += (_, _) =>
+        {
+            if (WindowState != WindowState.Normal || Screens.ScreenFromWindow(this) is not { } screen) return;
+            var room = screen.WorkingArea.Size.ToSize(screen.Scaling);
+            if (Width > room.Width) Width = room.Width;
+            if (Height > room.Height) Height = room.Height;
+        };
+        Model.Restore(_settings, queue);
+    }
+
+    private void Keep()
+    {
+        var state = IsFullScreen ? _before : WindowState;
+        if (state != WindowState.Minimized) _settings.Maximized = state == WindowState.Maximized;
+        // The size to go back to is the one the window has when it is neither.
+        if (WindowState == WindowState.Normal)
+        {
+            _settings.Width = Width;
+            _settings.Height = Height;
+        }
+        Model.Keep(_settings);
+        _store!.Save(_settings);
+    }
 
     public void ToggleFullScreen()
     {

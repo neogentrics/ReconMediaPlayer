@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReconMediaPlayer.Core.Playback;
 using ReconMediaPlayer.Core.Queue;
+using ReconMediaPlayer.Core.Session;
 
 namespace ReconMediaPlayer.App.ViewModels;
 
@@ -12,6 +13,7 @@ public partial class MainViewModel : ObservableObject
     private const string Nothing = "Open a file or a folder, or drop one here";
 
     private QueueItem? _shown; // the entry the title and cover are about
+    private QueueItem? _resume; // where the last run stopped, until something is played
     private bool _fromEngine;
     private bool _fillingTracks;
     private List<string> _droppedSubtitles = [];
@@ -198,6 +200,57 @@ public partial class MainViewModel : ObservableObject
         Engine.SubtitleStyle = new SubtitleStyle(Scales[SubtitleSizeIndex], Colours[SubtitleColourIndex]);
     }
 
+    /// <summary>Notes what should come back next time.</summary>
+    public void Keep(Settings settings)
+    {
+        settings.Volume = Volume;
+        settings.Muted = Muted;
+        settings.Shuffle = Shuffle;
+        settings.Repeat = RepeatIndex;
+        settings.ShowQueue = ShowQueue;
+        settings.SubtitleSize = SubtitleSizeIndex;
+        settings.SubtitleColour = SubtitleColourIndex;
+
+        var resuming = _resume is not null && _resume == Queue.Current;
+        var active = Engine.State is PlayerState.Playing or PlayerState.Paused or PlayerState.Opening;
+        var position = resuming ? TimeSpan.FromSeconds(PositionSeconds) : active ? Engine.Position : TimeSpan.Zero;
+        var duration = resuming || !active ? TimeSpan.FromSeconds(DurationSeconds) : Engine.Duration;
+        settings.Queue = SavedQueue.From(Queue, position, duration);
+    }
+
+    /// <summary>
+    /// Brings the last run back, without playing: the queue is there and Play carries on from
+    /// the same second.
+    /// </summary>
+    /// <param name="queue">False when the app was started to open something else.</param>
+    public void Restore(Settings settings, bool queue)
+    {
+        Volume = Math.Clamp(settings.Volume, 0, 100);
+        Muted = settings.Muted;
+        RepeatIndex = Math.Clamp(settings.Repeat, 0, RepeatChoices.Count - 1);
+        ShowQueue = settings.ShowQueue;
+        SubtitleSizeIndex = Math.Clamp(settings.SubtitleSize, 0, SubtitleSizes.Count - 1);
+        SubtitleColourIndex = Math.Clamp(settings.SubtitleColour, 0, SubtitleColours.Count - 1);
+        Shuffle = settings.Shuffle;
+
+        if (!queue || settings.Queue is not { Items: not null } saved) return;
+        saved.RestoreTo(Queue);
+        if (Queue.Current is not { } current) return;
+
+        Show(current);
+        var duration = Seconds(saved.Duration);
+        var position = Seconds(saved.Position);
+        // Stopped right at the end: start that one again.
+        if (position > duration - TimeSpan.FromSeconds(2)) position = TimeSpan.Zero;
+        _resume = current;
+        SetTime(position, duration);
+        // A file on another computer isn't looked at until Play is pressed.
+        if (current.Problem == QueueProblem.None && !current.Path.StartsWith(@"\") && !current.Path.StartsWith("//"))
+            ReadTags(current);
+
+        static TimeSpan Seconds(double value) => TimeSpan.FromSeconds(value is > 0 and < 10_000_000 ? value : 0);
+    }
+
     public void PlayChosen(QueueItem item)
     {
         Queue.Select(item);
@@ -248,7 +301,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Stop() => Engine.Stop();
+    private void Stop()
+    {
+        Engine.Stop();
+        if (_resume is null) return;
+        _resume = null;
+        SetTime(TimeSpan.Zero, TimeSpan.FromSeconds(DurationSeconds));
+    }
 
     [RelayCommand]
     private void Next()
@@ -268,7 +327,10 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnPositionSecondsChanged(double value)
     {
-        if (!_fromEngine) Engine.Seek(TimeSpan.FromSeconds(value));
+        if (_fromEngine) return;
+        // Moved before Play was pressed: that is where Play will start.
+        if (_resume is not null) TimeText = $"{Clock(TimeSpan.FromSeconds(value))} / {Clock(TimeSpan.FromSeconds(DurationSeconds))}";
+        else Engine.Seek(TimeSpan.FromSeconds(value));
     }
 
     partial void OnVolumeChanged(double value) => Engine.Volume = (int)Math.Round(value);
@@ -284,16 +346,18 @@ public partial class MainViewModel : ObservableObject
     private void PlayItem(QueueItem? item)
     {
         if (item is null) return;
+        var from = item == _resume ? TimeSpan.FromSeconds(PositionSeconds) : TimeSpan.Zero;
+        _resume = null;
         _waiting = false;
         Show(item);
         Message = "";
         HasPicture = false;
         _over = false;
-        SetTime(TimeSpan.Zero, TimeSpan.Zero);
+        SetTime(from, TimeSpan.Zero);
 
         if (item.Problem == QueueProblem.None)
         {
-            Engine.Open(item.Path, _droppedSubtitles);
+            Engine.Open(item.Path, _droppedSubtitles, from);
             _droppedSubtitles = [];
             ReadTags(item);
             return;

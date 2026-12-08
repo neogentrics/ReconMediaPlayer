@@ -1,30 +1,30 @@
 {
   "now": {
-    "title": "The first alpha: four of ten features built",
-    "note": "Playing audio and video, the play queue, subtitles and now playing are built. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
+    "title": "The first alpha: five of ten features built",
+    "note": "Playing audio and video, the play queue, subtitles, now playing and remembering your place are built. Nothing is released, and nobody has yet tried it by eye and ear on Windows or a Mac.",
     "items": [
       {
         "title": "Done",
-        "text": "Step zero, and four of ten alpha features: playing audio and video, the play queue with M3U, subtitles and sound tracks, and now playing."
+        "text": "Step zero, and five of ten alpha features: playing audio and video, the play queue with M3U, subtitles and sound tracks, now playing, and remembering your place."
       },
       {
         "title": "Next",
-        "text": "Remember your place: the last queue, position and window size."
+        "text": "Keyboard for everything, with every command by name from Ctrl+K."
       },
       {
         "title": "Then",
-        "text": "Keyboard, themes, Open With, the Windows installer and updates."
+        "text": "Themes, Open With, the Windows installer and updates."
       }
     ]
   },
   "waiting": {
     "title": "Try the Windows build",
-    "text": "Play a video and a song, drag the position bar, drop a folder on the window, open a video that has subtitles beside it, and play a song that has a cover."
+    "text": "Play a video and a song, drag the position bar, drop a folder on the window, open a video that has subtitles beside it, play a song that has a cover, then close the app and open it again."
   },
   "questions": [
     {
       "q": "How far is 1.0?",
-      "a": "The alpha has 10 features and 1.0 adds 8 more. 4 of those 18 are built. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
+      "a": "The alpha has 10 features and 1.0 adds 8 more. 5 of those 18 are built. Before 1.0 it also needs legal advice on the bundled decoders, licence texts in the installer, tries on all three systems and your yes."
     },
     {
       "q": "Will DVD menus work?",

@@ -6,6 +6,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Session;
 using ReconMediaPlayer.TestMedia;
 
 [assembly: AvaloniaTestApplication(typeof(ReconMediaPlayer.App.Tests.TestApp))]
@@ -29,6 +30,73 @@ public sealed class MainWindowTests : IDisposable
         var window = new MainWindow(new PlayerEngine("--aout=dummy"));
         window.Show();
         return window;
+    }
+
+    private MainWindow OpenRemembering(bool restoreQueue = true)
+    {
+        var store = new SessionStore(Path.Combine(_folder, "data"));
+        var window = new MainWindow(new PlayerEngine("--aout=dummy"), store, restoreQueue);
+        window.Show();
+        return window;
+    }
+
+    [AvaloniaFact]
+    public async Task ReopeningLandsAtTheSameSecondAndWaitsForPlay()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 3);
+        MediaFactory.WriteWav(Path.Combine(_folder, "two.wav"), seconds: 60);
+        var first = OpenRemembering();
+        first.Width = 900;
+        first.Height = 600;
+        first.Model.Open([Path.Combine(_folder, "one.wav"), Path.Combine(_folder, "two.wav")]);
+        first.Model.NextCommand.Execute(null);
+        await Until(() => first.Model.IsPlaying && first.Model.DurationSeconds > 50);
+        first.Model.PositionSeconds = 30;
+        await Until(() => first.Model.Engine.Position.TotalSeconds >= 30);
+        first.Model.PlayPauseCommand.Execute(null);
+        await Until(() => !first.Model.IsPlaying);
+        first.Model.Volume = 35;
+        first.Model.SubtitleColourIndex = 1;
+        first.Close();
+
+        var second = OpenRemembering();
+
+        Assert.Equal(["one", "two"], second.Model.Queue.Items.Select(i => i.Title));
+        Assert.Equal("two", second.Model.Queue.Current!.Title);
+        Assert.InRange(second.Model.PositionSeconds, 29.5, 33);
+        Assert.Equal(35, second.Model.Volume);
+        Assert.Equal(1, second.Model.SubtitleColourIndex);
+        Assert.Equal((900, 600), (second.Width, second.Height));
+        Assert.Equal(PlayerState.Stopped, second.Model.Engine.State); // quiet until asked
+
+        // Closing again without playing keeps the place.
+        second.Close();
+        var third = OpenRemembering();
+        Assert.InRange(third.Model.PositionSeconds, 29.5, 33);
+
+        third.Model.PlayPauseCommand.Execute(null);
+
+        await Until(() => third.Model.IsPlaying);
+        await Task.Delay(500);
+        Assert.InRange(third.Model.Engine.Position.TotalSeconds, 29.5, 36);
+        third.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task StartingWithAFileKeepsTheSettingsButNotTheOldQueue()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 20);
+        var first = OpenRemembering();
+        first.Model.Open([Path.Combine(_folder, "one.wav")]);
+        await Until(() => first.Model.IsPlaying);
+        first.Model.Muted = true;
+        first.Close();
+
+        var second = OpenRemembering(restoreQueue: false);
+
+        Assert.Empty(second.Model.Queue.Items);
+        Assert.True(second.Model.Muted);
+        second.Close();
     }
 
     [AvaloniaFact]
