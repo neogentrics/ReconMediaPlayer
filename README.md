@@ -9,7 +9,7 @@
 [![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
-**[What it will do](#what-it-will-do)** &nbsp;·&nbsp; **[What's next](#whats-next)** &nbsp;·&nbsp; **[Roadmap](ROADMAP.md)** &nbsp;·&nbsp; **[What's new](CHANGELOG.md)** &nbsp;·&nbsp; **[Get help](SUPPORT.md)**
+**[What it looks like](#what-it-looks-like)** &nbsp;·&nbsp; **[What it will do](#what-it-will-do)** &nbsp;·&nbsp; **[What's next](#whats-next)** &nbsp;·&nbsp; **[Roadmap](ROADMAP.md)** &nbsp;·&nbsp; **[What's new](CHANGELOG.md)** &nbsp;·&nbsp; **[Get help](SUPPORT.md)**
 
 </div>
 
@@ -22,9 +22,19 @@ Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev De
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: the first alpha is built and being tested.** There is nothing to download yet. It plays sound and video with a
+> **Status: the first alpha is built and being tested.** Test builds, once there are any, are on the
+> [releases page](https://github.com/neogentrics/ReconMediaPlayer/releases). It plays sound and video with a
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
+
+### What it looks like
+
+| | |
+|:---:|:---:|
+| <a href="docs/screenshots/music.png"><img src="docs/screenshots/music.png" alt="A song playing, with its cover, title and artist, and the queue beside it"></a><br>Now playing, with the queue | <a href="docs/screenshots/video.png"><img src="docs/screenshots/video.png" alt="A video of a boat at night with subtitles across the bottom"></a><br>Video with subtitles |
+| <a href="docs/screenshots/theme.png"><img src="docs/screenshots/theme.png" alt="The player in the Sepia theme with the Metallic look"></a><br>Sepia theme, Metallic look | <a href="docs/screenshots/commands.png"><img src="docs/screenshots/commands.png" alt="The list of commands and their keys, opened over the player"></a><br>Ctrl+K: every command and its key |
+
+The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Linux; on Windows the window frame differs.
 
 ### What it will do
 
