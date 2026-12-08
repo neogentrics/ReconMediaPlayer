@@ -1,5 +1,5 @@
 # Proves the Windows installer and updates on a real Windows computer (CI runs it):
-# install a test build, update it to a newer test build and then to a plain 1.0.0, check a later
+# install a test build, play a file with it, update it to a newer test build and then to a plain 1.0.0, check a later
 # test build is left alone, and uninstall. Settings and the queue must survive all of it.
 # Nothing is published. It installs and uninstalls the app for the current person, so don't run
 # it on a computer where you use the app.
@@ -67,6 +67,36 @@ Start-Sleep -Seconds 5
 Get-Process ReconMediaPlayer -ErrorAction SilentlyContinue | Stop-Process -Force
 
 New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+
+# Opened the way "Open with" does it. The app notes its place every few seconds, and notes zero
+# unless the engine is playing, so a place past the start means it really plays.
+Write-Host '== The installed app plays a file'
+$clip = Join-Path $env:RUNNER_TEMP 'rmp-clip.mp4'
+ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc=size=320x240:rate=25 `
+  -f lavfi -i sine=frequency=440 -t 60 -c:v mpeg4 -c:a aac $clip
+if ($LASTEXITCODE -ne 0) { throw 'ffmpeg could not make the test clip' }
+# No looking for updates, or a real release newer than this test build would be installed.
+'{ "CheckUpdates": false }' | Set-Content $settings -Encoding utf8
+function Place {
+  try {
+    $queue = (Get-Content $settings -Raw | ConvertFrom-Json).Queue
+    if ($queue.Items[$queue.Current].Path -eq $clip) { return $queue.Position }
+  } catch { }
+  return 0
+}
+$app = Start-Process $exe -ArgumentList "`"$clip`"" -PassThru
+try {
+  WaitFor { (Place) -gt 3 } 'the position to move'
+} catch {
+  Get-Content $settings -Raw
+  throw
+}
+Write-Host "Playing: $(Place) seconds in"
+$app.Refresh()
+if (-not $app.CloseMainWindow()) { throw 'The window would not close' }
+if (-not $app.WaitForExit(30000)) { throw 'The app did not exit' }
+Remove-Item $clip
+
 @'
 { "Volume": 37, "CheckUpdates": false,
   "Queue": { "Items": [ { "Path": "C:\\nowhere\\song.mp3", "Title": "Kept through updates", "Problem": 0 } ],
