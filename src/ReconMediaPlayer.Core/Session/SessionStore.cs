@@ -1,0 +1,52 @@
+using System.Text.Json;
+
+namespace ReconMediaPlayer.Core.Session;
+
+/// <summary>Reads and writes <see cref="Settings"/> in the person's own data folder.</summary>
+public sealed class SessionStore(string folder)
+{
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+
+    private string? _written;
+
+    private string File => Path.Combine(folder, "settings.json");
+
+    /// <summary>
+    /// Apart from where the app is installed, so an update or a reinstall leaves it alone.
+    /// </summary>
+    public static SessionStore Default() => new(
+        Environment.GetEnvironmentVariable("RMP_DATA_DIR")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ReconMediaPlayer"));
+
+    /// <summary>A missing or damaged file gives a fresh start rather than an error.</summary>
+    public Settings Load()
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<Settings>(System.IO.File.ReadAllText(File), Options) ?? new Settings();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new Settings();
+        }
+    }
+
+    public void Save(Settings settings)
+    {
+        var json = JsonSerializer.Serialize(settings, Options);
+        if (json == _written) return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            // Written beside the old one first, so a crash never leaves half a file.
+            var temporary = File + ".saving";
+            System.IO.File.WriteAllText(temporary, json);
+            System.IO.File.Move(temporary, File, overwrite: true);
+            _written = json;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Losing the place is not worth stopping the player for.
+        }
+    }
+}

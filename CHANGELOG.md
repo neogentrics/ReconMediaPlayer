@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- It remembers where you were: reopen it and the queue, the file and the second are back, waiting for Play. The window size, volume, shuffle, repeat and subtitle look come back too.
 - Now playing: the title, artist, album and cover from the file's tags, or the file name when it has none.
 - Subtitles and tracks: choose the sound and subtitle track. Subtitle files next to a video (`.srt`, `.vtt`, `.ass`) load by themselves, others can be loaded or dropped on the window, and plain subtitles can be made larger or coloured.
 - A play queue: add files, folders and playlists, remove, move up and down, shuffle, repeat one or all, and save it as an M3U or M3U8 playlist. Saving a playlist you opened keeps it as it was. A file that can't play is skipped with a message. A playlist can't make the app reach out to the web, and one that names files on another computer asks before opening them.

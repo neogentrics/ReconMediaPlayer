@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ReconMediaPlayer.App.Views;
+using ReconMediaPlayer.Core.Playback;
+using ReconMediaPlayer.Core.Session;
 
 namespace ReconMediaPlayer.App;
 
@@ -16,9 +18,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new MainWindow();
             // Files and folders given on the command line, as "Open with" does.
-            if (desktop.Args is { Length: > 0 } args) window.Opened += (_, _) => window.Model.Open(args);
+            var args = desktop.Args ?? [];
+            var window = new MainWindow(new PlayerEngine(), SessionStore.Default(), restoreQueue: args.Length == 0);
+            if (args.Length > 0) window.Opened += (_, _) => window.Model.Open(args);
             desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();
