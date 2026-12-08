@@ -26,7 +26,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | Release | Theme | Status |
 |---|---|---|
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
-| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) 8 December 2026, a Windows test build |
+| [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ Released 8 December 2026, since replaced by the second alpha |
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
@@ -56,7 +56,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## First alpha — `0.1.0-alpha.1`
 
-**[Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.1) on 8 December 2026.** 🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
+**Released on 8 December 2026, and since replaced by 0.1.0-alpha.2.** 🙋 A test build for the owner and a friend, on Windows first (decision 8). It does one job: play what you have, well. No skins, no library, no discs. Useful the day it's installed.
 
 | Feature | Size | Details |
 |---|:-:|---|
