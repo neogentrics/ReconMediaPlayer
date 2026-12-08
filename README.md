@@ -29,14 +29,13 @@ it is a good place to *listen* to what they make, such as an audiobook from RT A
 
 ### What it looks like
 
-These pictures are of the first alpha; the second has a new look.
-
 | | |
 |:---:|:---:|
-| <a href="docs/screenshots/music.png"><img src="docs/screenshots/music.png" alt="A song playing, with its cover, title and artist, and the queue beside it"></a><br>Now playing, with the queue | <a href="docs/screenshots/video.png"><img src="docs/screenshots/video.png" alt="A video of a boat at night with subtitles across the bottom"></a><br>Video with subtitles |
-| <a href="docs/screenshots/theme.png"><img src="docs/screenshots/theme.png" alt="The player in the Sepia theme with the Metallic look"></a><br>Sepia theme, Metallic look | <a href="docs/screenshots/commands.png"><img src="docs/screenshots/commands.png" alt="The list of commands and their keys, opened over the player"></a><br>Ctrl+K: every command and its key |
+| <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" alt="The Library layout: a menu bar, the cover and name of the song playing, and a table of songs"></a><br>Library, the layout it starts with | <a href="docs/screenshots/classic.png"><img src="docs/screenshots/classic.png" alt="The Classic layout: a large cover in the middle and the playlist on the right"></a><br>Classic, in the Ocean theme |
+| <a href="docs/screenshots/video.png"><img src="docs/screenshots/video.png" alt="A video of a boat at night with subtitles across the bottom"></a><br>Video with subtitles | <a href="docs/screenshots/theme.png"><img src="docs/screenshots/theme.png" alt="The Library layout in the Sepia theme with the Metallic look"></a><br>Sepia theme, Metallic look |
+| <a href="docs/screenshots/compact.png"><img src="docs/screenshots/compact.png" width="60%" alt="The Compact layout: a small tall window with the cover, the time, the controls and the playlist"></a><br>Compact, in the Crimson theme with the Glass look | |
 
-The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Linux; on Windows the window frame differs.
+The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Windows.
 
 ### What it will do
 
