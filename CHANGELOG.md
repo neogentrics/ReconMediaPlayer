@@ -3,6 +3,13 @@
 All notable changes to Recon Media Player are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.0-alpha.2] - not yet released
+
+### Changed
+- **A new look, with depth.** A menu bar (File, Play, View, Tools, Help) instead of a row of buttons, chrome bars, a recessed glass screen, raised round buttons and a glossy round play button, in every theme. High Contrast stays flat.
+- The playlist shows each file's number, title and length, and how long the whole list is.
+- Theme, look, subtitle look and update checking are together in a new Settings window.
+
 ## [0.1.0-alpha.1] - not yet released
 
 The first alpha. Its release notes are in [`docs/release-notes/`](docs/release-notes/v0.1.0-alpha.1.md).

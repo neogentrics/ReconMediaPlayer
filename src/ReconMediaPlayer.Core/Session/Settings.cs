@@ -16,7 +16,7 @@ public sealed class Settings
     public bool Muted { get; set; }
     public bool Shuffle { get; set; }
     public int Repeat { get; set; }
-    public bool ShowQueue { get; set; }
+    public bool ShowQueue { get; set; } = true;
     public int SubtitleSize { get; set; } = 1;
     public int SubtitleColour { get; set; }
     public bool CheckUpdates { get; set; } = true;
