@@ -70,6 +70,7 @@ public sealed class PlayQueue
         foreach (var item in items)
         {
             _items.Add(item);
+            item.Number = _items.Count;
             if (!Shuffle)
             {
                 _order.Add(item);
@@ -100,6 +101,7 @@ public sealed class PlayQueue
             _order.Remove(item);
         }
         Current = next;
+        Renumber();
         // An emptied queue is a new one: nothing of the old playlist file stays with it.
         if (_items.Count == 0) Style = null;
         return currentGoes;
@@ -121,6 +123,7 @@ public sealed class PlayQueue
         var to = Math.Clamp(from + by, 0, _items.Count - 1);
         if (to == from) return;
         _items.Move(from, to);
+        Renumber();
         if (Shuffle) return;
         _order.RemoveAt(from);
         _order.Insert(to, item);
@@ -173,6 +176,11 @@ public sealed class PlayQueue
             index = _order.Count - 1;
         }
         return Current = _order[index];
+    }
+
+    private void Renumber()
+    {
+        for (var i = 0; i < _items.Count; i++) _items[i].Number = i + 1;
     }
 
     private void Mix(List<QueueItem> list, int from)

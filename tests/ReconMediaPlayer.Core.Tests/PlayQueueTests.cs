@@ -21,6 +21,18 @@ public class PlayQueueTests
     }
 
     [Fact]
+    public void EntriesStayNumberedInTheOrderShown()
+    {
+        var queue = Queue("a", "b", "c", "d");
+
+        queue.Remove([queue.Items[0]]);
+        queue.Move(queue.Items[2], -1);
+
+        Assert.Equal("bdc", Names(queue));
+        Assert.Equal([1, 2, 3], queue.Items.Select(i => i.Number));
+    }
+
+    [Fact]
     public void PlaysInOrderAndStops()
     {
         Assert.Equal("abc", PlayThrough(Queue("a", "b", "c")));

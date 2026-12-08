@@ -14,6 +14,8 @@ public enum QueueProblem
 public sealed class QueueItem : INotifyPropertyChanged
 {
     private bool _isCurrent;
+    private int _number;
+    private TrackDetails _details = TrackDetails.None;
 
     public QueueItem(string path, string? title = null)
     {
@@ -53,5 +55,47 @@ public sealed class QueueItem : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Its place in the list, counted from 1.</summary>
+    public int Number
+    {
+        get => _number;
+        internal set
+        {
+            if (_number == value) return;
+            _number = value;
+            Changed(nameof(Number));
+        }
+    }
+
+    /// <summary>
+    /// What the file says about itself, once read. Only for showing: saving a playlist uses
+    /// what the playlist said.
+    /// </summary>
+    public TrackDetails Details
+    {
+        get => _details;
+        set
+        {
+            if (_details == value) return;
+            _details = value;
+            Changed(nameof(Details));
+            Changed(nameof(ShownTitle));
+        }
+    }
+
+    public string ShownTitle => Details.Title ?? Title;
+
+    private void Changed(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
     public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+/// <summary>A file's own title, artist, album and length. Any part may be missing.</summary>
+public sealed record TrackDetails(string? Title, string? Artist, string? Album, TimeSpan Length)
+{
+    public static TrackDetails None { get; } = new(null, null, null, TimeSpan.Zero);
+
+    /// <summary>"3:32", or nothing while the length isn't known.</summary>
+    public string Time => Length <= TimeSpan.Zero ? ""
+        : Length.TotalHours >= 1 ? Length.ToString(@"h\:mm\:ss") : Length.ToString(@"m\:ss");
 }

@@ -10,13 +10,6 @@ public partial class MainWindow
     private void SetUpUpdates()
     {
         RestartButton.Click += (_, _) => RestartToUpdate();
-        var help = (Avalonia.Controls.Flyout)HelpButton.Flyout!;
-        var items = ((Avalonia.Controls.Panel)help.Content!).Children;
-        foreach (var button in items.OfType<Avalonia.Controls.Button>())
-        {
-            if (button.Name == "CheckNowButton") button.Click += async (_, _) => { help.Hide(); await Model.LookForUpdate(asked: true); };
-            if (button.Name == "HelpRestartButton") button.Click += (_, _) => RestartToUpdate();
-        }
         _updates.Tick += async (_, _) =>
         {
             _updates.Interval = TimeSpan.FromHours(12);

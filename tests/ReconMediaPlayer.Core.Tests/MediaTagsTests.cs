@@ -37,7 +37,10 @@ public sealed class MediaTagsTests : IDisposable
         var path = Path.Combine(_folder, "plain.wav");
         MediaFactory.WriteWav(path, seconds: 1);
 
-        Assert.Equal(MediaTags.None, MediaTags.Read(path));
+        var tags = MediaTags.Read(path);
+
+        Assert.Equal((null, null, null, null), (tags.Title, tags.Artist, tags.Album, tags.Cover));
+        Assert.Equal(1, tags.Length.TotalSeconds, tolerance: 0.1);
     }
 
     [Theory]

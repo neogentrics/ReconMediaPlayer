@@ -1,0 +1,143 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- The marks on the buttons, each drawn in a square of 24. -->
+    <StreamGeometry x:Key="PlayIcon">M8,5 L19,12 L8,19 Z</StreamGeometry>
+    <StreamGeometry x:Key="PauseIcon">M7,5 H10.5 V19 H7 Z M13.5,5 H17 V19 H13.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="StopIcon">M6.5,6.5 H17.5 V17.5 H6.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="PreviousIcon">M5,5.5 H8 V18.5 H5 Z M19,5.5 V18.5 L9,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="NextIcon">M16,5.5 H19 V18.5 H16 Z M5,5.5 L15,12 L5,18.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="ShuffleIcon">M2,6 H7 L15.5,16 H17 V13.5 L22,17 L17,20.5 V18 H14.5 L6,8 H2 Z M2,16 H6 L8.6,13 L10,14.6 L7,18 H2 Z M12,9.4 L14.5,6 H17 V3.5 L22,7 L17,10.5 V8 H15.5 L13.4,11 Z</StreamGeometry>
+    <StreamGeometry x:Key="RepeatIcon">M4,12 V8 Q4,6 6,6 H15 V3 L20,7 L15,11 V8 H6 V12 Z M20,12 V16 Q20,18 18,18 H9 V21 L4,17 L9,13 V16 H18 V12 Z</StreamGeometry>
+    <StreamGeometry x:Key="RepeatOneIcon">M4,12 V8 Q4,6 6,6 H15 V3 L20,7 L15,11 V8 H6 V12 Z M20,12 V16 Q20,18 18,18 H9 V21 L4,17 L9,13 V16 H18 V12 Z M10.5,10.5 L12.8,9.5 H13 V14.5 H11.6 V11.2 L10.5,11.7 Z</StreamGeometry>
+    <StreamGeometry x:Key="ListIcon">M3,5 H6 V7.5 H3 Z M8,5 H21 V7.5 H8 Z M3,10.75 H6 V13.25 H3 Z M8,10.75 H21 V13.25 H8 Z M3,16.5 H6 V19 H3 Z M8,16.5 H21 V19 H8 Z</StreamGeometry>
+    <StreamGeometry x:Key="TracksIcon">M2,4.5 H22 V19.5 H2 Z M4,6.5 V17.5 H20 V6.5 Z M6,13.5 H11 V15.5 H6 Z M13,13.5 H18 V15.5 H13 Z M6,9.5 H8.5 V11.5 H6 Z M10.5,9.5 H18 V11.5 H10.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="SoundIcon">M3,9 H7 L13,4 V20 L7,15 H3 Z M15.5,8 Q20,12 15.5,16 L14.5,14.6 Q17.5,12 14.5,9.4 Z M17.5,5 Q25,12 17.5,19 L16.5,17.6 Q22.5,12 16.5,6.4 Z</StreamGeometry>
+    <StreamGeometry x:Key="MutedIcon">M3,9 H7 L13,4 V20 L7,15 H3 Z M15,9.4 L16.4,8 L18.5,10.1 L20.6,8 L22,9.4 L19.9,11.5 L22,13.6 L20.6,15 L18.5,12.9 L16.4,15 L15,13.6 L17.1,11.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="FullScreenIcon">M4,4 H10 V6.5 H6.5 V10 H4 Z M14,4 H20 V10 H17.5 V6.5 H14 Z M17.5,14 H20 V20 H14 V17.5 H17.5 Z M4,14 H6.5 V17.5 H10 V20 H4 Z</StreamGeometry>
+
+    <!-- A raised round button: a face lit from above, a bright upper edge and a shadow under it.
+         The colours come from the theme, set by the window. -->
+    <ControlTheme x:Key="Round" TargetType="Button">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource RoundPlate}"/>
+        <Setter Property="Foreground" Value="{DynamicResource RoundMark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource RoundRim}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- Shadows and rings reach past the button's own square. -->
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Name="Whole" Background="Transparent" ClipToBounds="False">
+                    <Border Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{DynamicResource RoundShadow}"/>
+                    <Border Name="Light" CornerRadius="{TemplateBinding CornerRadius}"/>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Light">
+            <Setter Property="Background" Value="#26FFFFFF"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Panel#Whole">
+            <Setter Property="RenderTransform" Value="translateY(1px)"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#Plate">
+            <Setter Property="BorderBrush" Value="{DynamicResource RoundMark}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <!-- Something switched on is filled with the accent. -->
+        <Style Selector="^.on">
+            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PickedText}"/>
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="RoundToggle" TargetType="ToggleButton">
+        <Setter Property="Width" Value="36"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Background" Value="{DynamicResource RoundPlate}"/>
+        <Setter Property="Foreground" Value="{DynamicResource RoundMark}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource RoundRim}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- Shadows and rings reach past the button's own square. -->
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Name="Whole" Background="Transparent" ClipToBounds="False">
+                    <Border Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{DynamicResource RoundShadow}"/>
+                    <Border Name="Light" CornerRadius="{TemplateBinding CornerRadius}"/>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Light">
+            <Setter Property="Background" Value="#26FFFFFF"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Panel#Whole">
+            <Setter Property="RenderTransform" Value="translateY(1px)"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#Plate">
+            <Setter Property="BorderBrush" Value="{DynamicResource RoundMark}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="^:checked">
+            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PickedText}"/>
+        </Style>
+    </ControlTheme>
+
+    <!-- The orb: glass over a lit ball, set in metal rings, with a glow. -->
+    <ControlTheme x:Key="Orb" TargetType="Button">
+        <Setter Property="Width" Value="56"/>
+        <Setter Property="Height" Value="56"/>
+        <Setter Property="Margin" Value="8,0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Background" Value="{DynamicResource OrbFill}"/>
+        <Setter Property="Foreground" Value="{DynamicResource OrbMark}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- Shadows and rings reach past the button's own square. -->
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Name="Whole" Background="Transparent" ClipToBounds="False">
+                    <Border Name="Plate" Background="{TemplateBinding Background}" CornerRadius="28"
+                            BoxShadow="{DynamicResource OrbShadow}"/>
+                    <Ellipse Name="Glint" Width="36" Height="21" Margin="0,3,0,0" VerticalAlignment="Top"
+                             Fill="{DynamicResource OrbGlint}" IsHitTestVisible="False"/>
+                    <Border Name="Light" CornerRadius="28"/>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Light">
+            <Setter Property="Background" Value="#1FFFFFFF"/>
+        </Style>
+        <Style Selector="^:pressed /template/ Panel#Whole">
+            <Setter Property="RenderTransform" Value="translateY(1px)"/>
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#Light">
+            <Setter Property="BorderBrush" Value="{DynamicResource OrbMark}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

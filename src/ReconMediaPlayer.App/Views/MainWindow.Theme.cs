@@ -8,13 +8,17 @@ using ReconMediaPlayer.Core.Theming;
 
 namespace ReconMediaPlayer.App.Views;
 
-// Dresses the window in a shared Recon theme and look. The bars and the queue take the theme's
-// panel colours; the stage, the command list and the window itself take its page colours.
+// Dresses the window in a shared Recon theme and look, with the player's depth on top: chrome bars,
+// a glass screen, raised buttons and the orb. The bars and the playlist take the theme's panel
+// colours; the command list, the Settings window and the window itself take its page colours.
 public partial class MainWindow
 {
     private Skin? _skin;
+    private Depth? _depth;
 
     public Skin Skin => _skin!;
+
+    public Depth Depth => _depth!;
 
     /// <summary>The theme in force: the chosen one, or what Auto stands for just now.</summary>
     public Theme CurrentTheme { get; private set; } = ReconThemes.All[0];
@@ -33,17 +37,26 @@ public partial class MainWindow
         CurrentTheme = chosen ?? ReconThemes.Find(
             strong ? "contrast" : system?.ThemeVariant == PlatformThemeVariant.Light ? "light" : "dark")!;
         // Someone who asked their computer for more contrast gets no finish.
-        var skin = _skin = Skin.For(CurrentTheme, strong ? Look.Solid : (Look)Model.LookIndex);
+        var look = strong ? Look.Solid : (Look)Model.LookIndex;
+        var skin = _skin = Skin.For(CurrentTheme, look);
+        var depth = _depth = Depth.For(CurrentTheme, skin, look);
 
-        RequestedThemeVariant = Variant(skin.PageDark);
-        Background = skin.Desk is { } desk ? Brush(desk) : Brush(skin.Page);
-        Foreground = Brush(skin.Text);
-        Dress(Resources, skin.Text, skin.Accent, skin.OnAccent, skin.Selection, skin.Border,
-            Brush(skin.Page), Brush(skin.Selection), Brush(skin.Selection));
+        DressWindow(this, skin);
+        var flat = depth.Flat;
+        var dark = skin.PanelDark;
 
-        Paint(TopBar, TopSheen, skin.Bar);
-        Paint(Controls, ControlsSheen, skin.Bar);
-        Paint(QueuePanel, QueueSheen, skin.Side);
+        TopBar.Background = Brush(depth.Menu);
+        Controls.Background = Brush(depth.Bar);
+        QueuePanel.Background = Brush(depth.Side);
+        TopSheen.Background = ControlsSheen.Background = QueueSheen.Background = Grain(depth.Grain);
+        TopBar.BoxShadow = Shadows(flat, dark ? "inset 0 1 0 0 #47FFFFFF, 0 3 8 0 #73000000" : "inset 0 1 0 0 #CCFFFFFF, 0 2 6 0 #33000000");
+        Controls.BoxShadow = Shadows(flat, dark
+            ? "inset 0 1 0 0 #80FFFFFF, inset 0 -2 3 0 #80000000, 0 -4 14 0 #8C000000"
+            : "inset 0 1 0 0 #FFFFFFFF, inset 0 -2 3 0 #26000000, 0 -3 10 0 #33000000");
+        QueuePanel.BoxShadow = Shadows(flat, dark
+            ? "inset 2 0 0 0 #24FFFFFF, inset -10 0 18 0 #73000000, -3 0 8 0 #59000000"
+            : "inset 2 0 0 0 #B3FFFFFF, inset -8 0 14 0 #1A000000, -2 0 6 0 #26000000");
+
         // Pop-ups opened from a bar need a solid background of the bar's kind.
         var solid = Brush(skin.Bar.Base.At(0).Over(skin.Page).Over(skin.Page));
         foreach (var panel in new[] { TopBar, Controls, QueuePanel })
@@ -51,8 +64,34 @@ public partial class MainWindow
             Dress(panel.Resources, skin.BarText, skin.BarAccent, skin.BarOnAccent, skin.BarSelection, skin.ButtonBorder,
                 solid, Brush(skin.Button), Brush(skin.ButtonHover));
             TextElement.SetForeground(panel, Brush(skin.BarText));
+            panel.Resources["SliderTrackFill"] = panel.Resources["SliderTrackFillPointerOver"] =
+                panel.Resources["SliderTrackFillPressed"] = Brush(depth.Groove);
+            var filled = Brush(Down(depth.OrbLight, depth.OrbMiddle));
+            panel.Resources["SliderTrackValueFill"] = panel.Resources["SliderTrackValueFillPointerOver"] =
+                panel.Resources["SliderTrackValueFillPressed"] = filled;
+            var knob = flat ? Brush(depth.Mark) : Radial(new Rgba(255, 255, 255), new Rgba(222, 216, 232), new Rgba(168, 159, 184), 0.35, 0.3);
+            panel.Resources["SliderThumbBackground"] = panel.Resources["SliderThumbBackgroundPointerOver"] =
+                panel.Resources["SliderThumbBackgroundPressed"] = knob;
         }
-        Controls.BorderBrush = TopBar.BorderBrush = QueuePanel.BorderBrush = Brush(skin.BarBorder);
+
+        // The shapes' own colours, looked up by the styles in Controls.axaml.
+        Resources["RoundPlate"] = Brush(depth.Plate);
+        Resources["RoundRim"] = Brush(depth.Rim);
+        Resources["RoundMark"] = Brush(depth.Mark);
+        Resources["RoundShadow"] = Shadows(flat, "inset 0 1 1 0 #A6FFFFFF, inset 0 -2 3 0 #73000000, 0 3 6 0 #A6000000");
+        Resources["PickedFill"] = Brush(depth.Picked);
+        Resources["PickedText"] = Brush(depth.PickedText);
+        Resources["PickedShadow"] = Shadows(flat, "inset 0 1 0 0 #66FFFFFF, 0 2 5 0 #80000000");
+        Resources["OrbMark"] = Brush(depth.OrbMark);
+        Resources["OrbFill"] = flat ? Brush(depth.OrbMiddle) : Radial(depth.OrbLight, depth.OrbMiddle, depth.OrbDark, 0.5, 0.78);
+        Resources["OrbGlint"] = flat ? Brushes.Transparent : Brush(Down(Rgba.White.WithAlpha(0.85), Rgba.White.WithAlpha(0.06)));
+        // The last listed is painted on top: glow, then the rings from the outside in.
+        Resources["OrbShadow"] = flat
+            ? Shadows(false, $"0 0 0 2 {Hex(depth.Ring)}")
+            : Shadows(false, $"0 6 22 0 {Hex(depth.OrbMiddle.WithAlpha(0.75))}, 0 0 0 7 #FF241F2E, 0 0 0 6 {Hex(depth.Ring)}, 0 0 0 3 #FF15111C, inset 0 -3 6 0 #73000000");
+
+        ButtonDock.Background = Brush(depth.Dock);
+        ButtonDock.BoxShadow = Shadows(flat, dark ? "inset 0 3 8 0 #CC000000, 0 1 0 0 #4DFFFFFF" : "inset 0 3 7 0 #4D000000, 0 1 0 0 #FFFFFFFF");
 
         // The update card is always solid, in the page's colours, with edges that show.
         UpdateCard.Background = Brush(skin.Page);
@@ -66,21 +105,83 @@ public partial class MainWindow
         Palette.Background = Brush(skin.Page);
         Palette.BorderBrush = Brush(skin.Border);
         PaintStage();
+        if (_settingsWindow is not null) DressWindow(_settingsWindow, skin);
     }
 
-    // Black behind a picture; the theme's page behind the cover and title.
+    // The page's colours, for a window itself and what opens straight from it.
+    private static void DressWindow(Window window, Skin skin)
+    {
+        window.RequestedThemeVariant = Variant(skin.PageDark);
+        window.Background = skin.Desk is { } desk ? Brush(desk) : Brush(skin.Page);
+        window.Foreground = Brush(skin.Text);
+        Dress(window.Resources, skin.Text, skin.Accent, skin.OnAccent, skin.Selection, skin.Border,
+            Brush(skin.Page), Brush(skin.Selection), Brush(skin.Selection));
+    }
+
+    // The glass screen: black behind a picture, otherwise lit from within, with a slant of glare.
     private void PaintStage()
     {
-        if (_skin is null) return;
-        Stage.Background = Model.HasPicture ? Brushes.Black : Brush(_skin.Page);
-        TitleText.Foreground = Brush(_skin.Text);
-        DetailsText.Foreground = Brush(_skin.SoftText);
+        if (_depth is null) return;
+        var d = _depth;
+        ScreenFrame.Background = Model.HasPicture || d.Flat
+            ? Brushes.Black
+            : Radial(d.ScreenCentre, d.ScreenMiddle, d.ScreenEdge, 0.5, 0.42, 0.75);
+        ScreenFrame.BoxShadow = Shadows(d.Flat, "0 1 0 0 #38FFFFFF");
+        Glare.Background = d.Flat ? null : new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.45, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(0x30, 255, 255, 255), 0),
+                new GradientStop(Color.FromArgb(0x10, 255, 255, 255), 0.36),
+                new GradientStop(Color.FromArgb(0x00, 255, 255, 255), 0.365)
+            }
+        };
+        Recess.BoxShadow = Shadows(d.Flat, "inset 0 6 22 0 #D9000000, inset 0 0 0 1 #FF000000");
+        Recess.BorderThickness = new Thickness(d.Flat ? 1 : 0);
+        Recess.BorderBrush = Brushes.White;
+        TitleText.Foreground = Brush(d.ScreenText);
+        DetailsText.Foreground = Brush(d.ScreenSoft);
     }
 
-    private static void Paint(Border panel, Border sheen, Surface surface)
+    private static BoxShadows Shadows(bool none, string shadows) => none ? default : BoxShadows.Parse(shadows);
+
+    private static string Hex(Rgba c) => $"#{(byte)Math.Round(c.A * 255):X2}{c.R:X2}{c.G:X2}{c.B:X2}";
+
+    private static Fill Down(Rgba top, Rgba bottom) => new(180, [new Stop(top, 0), new Stop(bottom, 1)]);
+
+    // Fine upright lines, like brushed metal.
+    private static IBrush? Grain(double strength)
     {
-        panel.Background = Brush(surface.Base);
-        sheen.Background = surface.Sheen is { } finish ? Brush(finish) : null;
+        if (strength <= 0) return null;
+        var line = Color.FromArgb((byte)Math.Round(strength * 255), 255, 255, 255);
+        var none = Color.FromArgb(0, 255, 255, 255);
+        return new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute),
+            EndPoint = new RelativePoint(3, 0, RelativeUnit.Absolute),
+            SpreadMethod = GradientSpreadMethod.Repeat,
+            GradientStops = { new(line, 0), new(line, 0.33), new(none, 0.34), new(none, 1) }
+        };
+    }
+
+    private static IBrush Radial(Rgba centre, Rgba middle, Rgba edge, double x, double y, double radius = 0.72)
+    {
+        var at = new RelativePoint(x, y, RelativeUnit.Relative);
+        return new RadialGradientBrush
+        {
+            Center = at,
+            GradientOrigin = at,
+            RadiusX = new RelativeScalar(radius, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(radius, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Colour(centre), 0),
+                new GradientStop(Colour(middle), Depth.OrbMiddleAt),
+                new GradientStop(Colour(edge), 1)
+            }
+        };
     }
 
     private static ThemeVariant Variant(bool dark) => dark ? ThemeVariant.Dark : ThemeVariant.Light;
@@ -121,7 +222,7 @@ public partial class MainWindow
         Set(line, "ButtonBorderBrush", "ButtonBorderBrushPointerOver", "ButtonBorderBrushPressed", "ToggleButtonBorderBrush",
             "ToggleButtonBorderBrushPointerOver", "ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver",
             "ComboBoxDropDownBorderBrush", "TextControlBorderBrush", "TextControlBorderBrushPointerOver",
-            "FlyoutBorderThemeBrush", "ToolTipBorderBrush");
+            "FlyoutBorderThemeBrush", "ToolTipBorderBrush", "MenuFlyoutPresenterBorderBrush");
         Set(filled, "ToggleButtonBackgroundChecked", "ToggleButtonBackgroundCheckedPointerOver",
             "ToggleButtonBackgroundCheckedPressed", "ToggleButtonBorderBrushChecked", "SliderTrackValueFill",
             "SliderTrackValueFillPointerOver", "SliderTrackValueFillPressed", "SliderThumbBackground",
@@ -132,7 +233,10 @@ public partial class MainWindow
             "SystemControlHighlightListAccentHighBrush", "ComboBoxItemBackgroundSelected",
             "ComboBoxItemBackgroundSelectedPointerOver", "ComboBoxItemBackgroundSelectedPressed");
         Set(track, "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTrackFillPressed");
-        Set(popup, "FlyoutPresenterBackground", "ComboBoxDropDownBackground", "ToolTipBackground");
+        Set(popup, "FlyoutPresenterBackground", "ComboBoxDropDownBackground", "ToolTipBackground", "MenuFlyoutPresenterBackground");
+        Set(words, "MenuFlyoutItemForeground", "MenuFlyoutItemForegroundPointerOver", "MenuFlyoutItemForegroundPressed",
+            "MenuFlyoutSubItemChevron", "MenuFlyoutItemKeyboardAcceleratorTextForeground");
+        Set(chosen, "MenuFlyoutItemBackgroundPointerOver", "MenuFlyoutItemBackgroundPressed");
         resources["SystemAccentColor"] = Colour(accent);
     }
 

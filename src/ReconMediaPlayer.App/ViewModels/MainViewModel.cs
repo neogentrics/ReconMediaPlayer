@@ -40,6 +40,7 @@ public partial class MainViewModel : ObservableObject
         ];
         _selectedTheme = ThemeChoices[0];
         _volume = engine.Volume;
+        WatchPlaylist();
         engine.StateChanged += () => Dispatcher.UIThread.Post(OnStateChanged);
         engine.TimeChanged += () => Dispatcher.UIThread.Post(OnTimeChanged);
     }
@@ -72,12 +73,14 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(BarLength))]
     private double _durationSeconds;
     [ObservableProperty] private string _timeText = "0:00 / 0:00";
+    [ObservableProperty] private string _positionText = "0:00";
+    [ObservableProperty] private string _durationText = "0:00";
     [ObservableProperty] private double _volume;
     [ObservableProperty] private bool _muted;
     [ObservableProperty] private double _speed = 1.0;
     [ObservableProperty] private bool _isPlaying;
     [ObservableProperty] private bool _hasPicture;
-    [ObservableProperty] private bool _showQueue;
+    [ObservableProperty] private bool _showQueue = true;
     [ObservableProperty] private bool _shuffle;
     [ObservableProperty] private int _repeatIndex;
     [ObservableProperty] private IReadOnlyList<TrackInfo> _soundTracks = [];
@@ -357,7 +360,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (_fromEngine) return;
         // Moved before Play was pressed: that is where Play will start.
-        if (_resume is not null) TimeText = $"{Clock(TimeSpan.FromSeconds(value))} / {Clock(TimeSpan.FromSeconds(DurationSeconds))}";
+        if (_resume is not null) ShowTime(TimeSpan.FromSeconds(value), TimeSpan.FromSeconds(DurationSeconds));
         else Engine.Seek(TimeSpan.FromSeconds(value));
     }
 
@@ -369,7 +372,21 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnShuffleChanged(bool value) => Queue.Shuffle = value;
 
-    partial void OnRepeatIndexChanged(int value) => Queue.Repeat = (RepeatMode)Math.Max(0, value);
+    partial void OnRepeatIndexChanged(int value)
+    {
+        Queue.Repeat = (RepeatMode)Math.Max(0, value);
+        OnPropertyChanged(nameof(IsRepeating));
+        OnPropertyChanged(nameof(IsRepeatingOne));
+        OnPropertyChanged(nameof(RepeatName));
+    }
+
+    public bool IsRepeating => RepeatIndex > 0;
+
+    public bool IsRepeatingOne => RepeatIndex == (int)RepeatMode.One;
+
+    public string RepeatName => RepeatChoices[Math.Max(0, RepeatIndex)];
+
+    public void ChangeRepeat() => RepeatIndex = (RepeatIndex + 1) % RepeatChoices.Count;
 
     private void PlayItem(QueueItem? item)
     {
@@ -416,6 +433,7 @@ public partial class MainViewModel : ObservableObject
             var read = MediaTags.Read(item.Path);
             return (read, CoverArt.Decode(read.Cover));
         });
+        Note(item, tags);
         if (_shown != item) return; // something else is playing by now
         Title = tags.Title ?? item.Title;
         Details = string.Join(" — ", new[] { tags.Artist, tags.Album }.OfType<string>());
@@ -475,7 +493,15 @@ public partial class MainViewModel : ObservableObject
         DurationSeconds = duration.TotalSeconds;
         PositionSeconds = position.TotalSeconds;
         _fromEngine = false;
-        TimeText = $"{Clock(position)} / {Clock(duration)}";
+        ShowTime(position, duration);
+        if (duration > TimeSpan.Zero) NoteLength(duration);
+    }
+
+    private void ShowTime(TimeSpan position, TimeSpan duration)
+    {
+        PositionText = Clock(position);
+        DurationText = Clock(duration);
+        TimeText = $"{PositionText} / {DurationText}";
     }
 
     private static string WhyNothing(QueueSource source) => source.Unreadable.Count > 0

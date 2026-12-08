@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using ReconMediaPlayer.App.Views;
 using ReconMediaPlayer.Core.Playback;
@@ -108,16 +109,73 @@ public sealed class MainWindowTests : IDisposable
     public void EveryControlHasAName()
     {
         var window = Open();
+        Press(window, PhysicalKey.Comma, RawInputModifiers.Control);
 
-        var flyouts = new[] { "TracksButton", "ThemeButton", "HelpButton" }
-            .SelectMany(n => ((Panel)((Flyout)window.FindControl<Button>(n)!.Flyout!).Content!).GetLogicalDescendants());
-        var controls = window.GetLogicalDescendants().Concat(flyouts)
+        var tracks = ((Panel)((Flyout)window.FindControl<Button>("TracksButton")!.Flyout!).Content!).GetLogicalDescendants();
+        var controls = window.GetLogicalDescendants().Concat(tracks).Concat(window.OpenSettings!.GetLogicalDescendants())
             .Where(c => c is Button or Slider or ComboBox or ListBox or TextBox)
             .Cast<Control>()
             .ToList();
 
         Assert.NotEmpty(controls);
         Assert.All(controls, c => Assert.False(string.IsNullOrWhiteSpace(AutomationProperties.GetName(c))));
+        window.Close();
+    }
+
+    private static List<MenuItem> Items(MainWindow window, string menu) =>
+        window.FindControl<MenuItem>(menu)!.ItemsSource!.OfType<MenuItem>().ToList();
+
+    private static void Click(MenuItem item) => item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+    [AvaloniaFact]
+    public void TheMenuBarDoesWhatItSays()
+    {
+        var window = Open();
+
+        Assert.Equal(["FileMenu", "PlayMenu", "ViewMenu", "ToolsMenu", "HelpMenu"],
+            window.FindControl<Menu>("MainMenu")!.Items.Cast<MenuItem>().Select(m => m.Name));
+        Assert.All(["FileMenu", "PlayMenu", "ViewMenu", "ToolsMenu", "HelpMenu"], m => Assert.NotEmpty(Items(window, m)));
+
+        var playlist = Items(window, "ViewMenu")[0];
+        Assert.True(playlist.IsChecked);
+        Click(playlist);
+        Assert.False(window.Model.ShowQueue);
+
+        var themes = Items(window, "ViewMenu").Single(i => (string)i.Header! == "_Theme").ItemsSource!.Cast<MenuItem>().ToList();
+        Click(themes.Single(t => (string)t.Header! == "Paper"));
+        Assert.Equal("light", window.CurrentTheme.Id);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void SettingsOpensOnceAndFollowsTheTheme()
+    {
+        var window = Open();
+
+        Click(Items(window, "ToolsMenu").Single(i => (string)i.Header! == "_Settings…"));
+        var settings = window.OpenSettings!;
+        Press(window, PhysicalKey.Comma, RawInputModifiers.Control);
+        Assert.Same(settings, window.OpenSettings);
+
+        window.Model.SelectedTheme = window.Model.ThemeChoices.Single(t => t.Id == "light");
+        Assert.Equal(window.Background?.ToString(), settings.Background?.ToString());
+
+        settings.Close();
+        Assert.Null(window.OpenSettings);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task ThePlaylistShowsNumbersAndLengths()
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "one.wav"), seconds: 20);
+        MediaFactory.WriteWav(Path.Combine(_folder, "two.wav"), seconds: 45);
+        var window = Open();
+
+        window.Model.Open([Path.Combine(_folder, "one.wav"), Path.Combine(_folder, "two.wav")]);
+        await Until(() => window.Model.PlaylistSummary == "2 files · 1:05");
+
+        Assert.Equal([(1, "0:20"), (2, "0:45")], window.Model.Queue.Items.Select(i => (i.Number, i.Details.Time)));
         window.Close();
     }
 
@@ -455,7 +513,7 @@ public sealed class MainWindowTests : IDisposable
         Press(window, PhysicalKey.BracketRight);
         Assert.Equal(1.25, window.Model.Speed);
         Press(window, PhysicalKey.Q);
-        Assert.True(window.Model.ShowQueue);
+        Assert.False(window.Model.ShowQueue);
         Press(window, PhysicalKey.F);
         Assert.True(window.IsFullScreen);
         Press(window, PhysicalKey.Escape);

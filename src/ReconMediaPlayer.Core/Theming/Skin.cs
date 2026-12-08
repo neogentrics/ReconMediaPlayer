@@ -1,5 +1,10 @@
 namespace ReconMediaPlayer.Core.Theming;
 
+/// <summary>
+/// The finishes a person can pick. The picker, the command list and the tests are all made from
+/// this list, and the choice is saved by name: a new shared look (Crystal is coming from
+/// recon-theme) needs a name added here and its rule in <see cref="Skin.For"/>.
+/// </summary>
 public enum Look
 {
     Solid,

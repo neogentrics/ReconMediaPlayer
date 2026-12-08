@@ -43,14 +43,14 @@ public partial class MainWindow
             new("Normal speed", "Backspace", () => Model.Speed = 1.0, Key.Back),
             new("Open file", "Ctrl+O", () => OpenFiles(this, new RoutedEventArgs()), Key.O, ctrl),
             new("Open folder", "Ctrl+Shift+O", () => OpenFolder(this, new RoutedEventArgs()), Key.O, ctrl | shift),
-            new("Show or hide the queue", "Q", () => Model.ShowQueue = !Model.ShowQueue, Key.Q),
-            new("Add files to the queue", "", () => AddFiles(this, new RoutedEventArgs())),
-            new("Add a folder to the queue", "", () => AddFolder(this, new RoutedEventArgs())),
-            new("Save the queue as a playlist", "Ctrl+S", () => SaveQueue(this, new RoutedEventArgs()), Key.S, ctrl),
-            new("Remove the selected entries from the queue", "Delete in the queue", RemoveSelected),
-            new("Move the selected entries up", "Alt+Up in the queue", () => MoveSelected(-1)),
-            new("Move the selected entries down", "Alt+Down in the queue", () => MoveSelected(1)),
-            new("Clear the queue", "", () => Model.ClearQueueCommand.Execute(null)),
+            new("Show or hide the playlist", "Q", () => Model.ShowQueue = !Model.ShowQueue, Key.Q),
+            new("Add files to the playlist", "", () => AddFiles(this, new RoutedEventArgs())),
+            new("Add a folder to the playlist", "", () => AddFolder(this, new RoutedEventArgs())),
+            new("Save the playlist", "Ctrl+S", () => SaveQueue(this, new RoutedEventArgs()), Key.S, ctrl),
+            new("Remove the selected entries from the playlist", "Delete in the playlist", RemoveSelected),
+            new("Move the selected entries up", "Alt+Up in the playlist", () => MoveSelected(-1)),
+            new("Move the selected entries down", "Alt+Down in the playlist", () => MoveSelected(1)),
+            new("Clear the playlist", "", () => Model.ClearQueueCommand.Execute(null)),
             new("Shuffle on or off", "H", () => Flash((Model.Shuffle = !Model.Shuffle) ? "Shuffle on" : "Shuffle off"), Key.H),
             new("Change repeat", "R", () => Flash(Model.RepeatChoices[Model.RepeatIndex = (Model.RepeatIndex + 1) % 3]), Key.R),
             new("Subtitles on or off", "V", ToggleSubtitles, Key.V),
@@ -65,6 +65,7 @@ public partial class MainWindow
             new("Check for updates", "", () => _ = Model.LookForUpdate(asked: true)),
             new("Restart to update", "", RestartToUpdate),
             new("Show all commands", "Ctrl+K", ShowPalette, Key.K, ctrl),
+            new("Settings", "Ctrl+,", ShowSettings, Key.OemComma, ctrl),
             .. Model.ThemeChoices.Select(t => new PlayerCommand($"Theme: {t.Label}", "", () => Model.SelectedTheme = t)),
             .. Model.LookChoices.Select((name, i) => new PlayerCommand($"Look: {name}", "", () => Model.LookIndex = i)),
         ];
@@ -74,7 +75,6 @@ public partial class MainWindow
             _flash.Stop();
             if (Model.Message == _flashed) Model.Message = "";
         };
-        CommandsButton.Click += (_, _) => ShowPalette();
         PaletteSearch.TextChanged += (_, _) => FilterPalette();
         PaletteList.Tapped += (_, e) =>
         {
@@ -95,8 +95,9 @@ public partial class MainWindow
             OnPaletteKey(e);
             return;
         }
-        // Keys inside an open panel or drop-down belong to it.
-        if (e.Source is Visual source && source.GetVisualRoot() != this) return;
+        // Keys inside an open panel or drop-down belong to it, and so do the menu bar's.
+        if (e.Source is Visual source && (source.GetVisualRoot() != this || source == MainMenu || MainMenu.IsVisualAncestorOf(source))) return;
+        if (MainMenu.IsOpen) return;
 
         var with = e.KeyModifiers;
         // On a Mac the Command key does what Ctrl does elsewhere.
