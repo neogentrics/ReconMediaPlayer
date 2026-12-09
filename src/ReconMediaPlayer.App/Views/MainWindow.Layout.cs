@@ -149,19 +149,21 @@ public partial class MainWindow
         ControlsGrid.ColumnDefinitions = new ColumnDefinitions(library ? "280,*,280" : compact ? "*,Auto,Auto,*" : "*,Auto,*");
         ControlsGrid.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto,Auto" : "Auto,Auto");
         ControlsSheen.Padding = compact ? new Thickness(14, 6, 14, 12)
-            : library ? new Thickness(18, 8, 18, 4)
+            : library ? new Thickness(18, 8, 18, 9)
             : new Thickness(18, 8, 18, 10);
-        ControlsGrid.RowSpacing = library ? 1 : 4;
+        ControlsGrid.RowSpacing = 4;
         MiniInfo.IsVisible = library;
         LeftGroup.IsVisible = !library;
         LeftGroup.Margin = new Thickness(0, 0, compact ? 10 : 0, 0);
 
         if (library)
         {
-            Place(MiniInfo, 0, 0, 2, 1);
+            // The cover, the play controls and the speed and volume controls share one line, and the
+            // seek bar runs under the play controls.
+            Place(MiniInfo, 0, 0, 1, 1);
             Place(ButtonDock, 0, 1, 1, 1);
             Place(SeekRow, 1, 1, 1, 1);
-            Place(Extras, 0, 2, 2, 1);
+            Place(Extras, 0, 2, 1, 1);
         }
         else if (compact)
         {
