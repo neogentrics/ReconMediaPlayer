@@ -2,14 +2,15 @@ namespace ReconMediaPlayer.Core.Theming;
 
 /// <summary>
 /// The finishes a person can pick. The picker, the command list and the tests are all made from
-/// this list, and the choice is saved by name: a new shared look (Crystal is coming from
-/// recon-theme) needs a name added here and its rule in <see cref="Skin.For"/>.
+/// this list, and the choice is saved by name: a new shared look needs a name added here, its
+/// rule in <see cref="Skin.For"/> and its finish in <see cref="Depth.For"/>.
 /// </summary>
 public enum Look
 {
     Solid,
     Metallic,
-    Glass
+    Glass,
+    Crystal
 }
 
 /// <summary>A surface: its own colour or gradient, and the finish painted over it.</summary>
@@ -23,6 +24,7 @@ public sealed record Skin(
     Surface Bar,
     Surface Side,
     Fill Button,
+    Rgba ButtonText,
     Rgba ButtonBorder,
     Rgba ButtonHover,
     Rgba BarText,
@@ -36,11 +38,14 @@ public sealed record Skin(
     Rgba Accent,
     Rgba OnAccent,
     Rgba Selection,
-    Rgba Border)
+    Rgba Border,
+    CrystalSet? Colours)
 {
     /// <summary>
     /// Solid is the theme as it is. Metallic and Glass follow recon-theme's finishes, with the
     /// same strengths: how strong each layer is comes from the lightness of the text on it.
+    /// Crystal takes its colours ready worked out. In every look but a flat theme's, buttons take
+    /// recon-theme v0.5.0's colour, from across the colour wheel, so they stand apart from their bar.
     /// </summary>
     public static Skin For(Theme theme, Look look)
     {
@@ -56,6 +61,8 @@ public sealed record Skin(
         Fill? desk = null;
         var button = Fill.Solid(panel.Colour("btn-hover"));
         var border = panel.Colour("rule-strong", "chrome-border");
+        var buttonText = text;
+        var colours = theme.Flat ? null : Crystal.For(theme, panel.Dark);
 
         Rgba Light(double a, double min, double max) => Rgba.White.WithAlpha(Math.Clamp(a, min, max));
         Rgba Dark(double a, double min, double max) => Rgba.Shade.WithAlpha(Math.Clamp(a, min, max));
@@ -83,15 +90,45 @@ public sealed record Skin(
             border = panel.Colour("chrome-border").WithAlpha(.6);
         }
 
+        else if (look == Look.Crystal && colours is not null)
+        {
+            // Cut and bright: its layers over the theme's own fill. Nothing is see-through.
+            bar = new Surface(Tinted(bar.Base, colours.Bars.Tint), Crystal.Cut(colours.Bars));
+            side = new Surface(Tinted(side.Base, colours.Side.Tint),
+                Down((colours.Side.CutHigh, 0), (Rgba.Clear, .25), (Rgba.Clear, 1)));
+        }
+
+        var buttonHover = panel.Colour("btn-hover");
+        var finished = false;
+        if (colours is not null)
+        {
+            // The button's own colour, with the finish's shine over the top (on a dark bar) or shade
+            // under the bottom (on a light one), as recon-theme's buttons.css puts it.
+            var fill = colours.Button.Fill;
+            var shine = panel.Dark ? Rgba.White.WithAlpha(.45) : Rgba.Clear;
+            var shade = panel.Dark ? Rgba.Clear : Rgba.Black.WithAlpha(.22);
+            button = look switch
+            {
+                Look.Solid => Fill.Solid(fill),
+                Look.Crystal => Down((shine.Over(fill), 0), (shine.Over(fill), .49), (shade.Over(fill), .5), (shade.Over(fill), 1)),
+                _ => Down((shine.Over(fill), 0), (fill, .45), (shade.Over(fill), 1))
+            };
+            buttonText = colours.Button.Ink;
+            border = fill.Mix(.7, Rgba.White);
+            buttonHover = Brighter(fill);
+            finished = true;
+        }
+
         return new Skin(
             page.Dark,
             panel.Dark,
             desk,
             bar,
             side,
-            Readable(button, text, desk ?? Fill.Solid(page.Colour("page")), bar, side),
+            finished ? button : Readable(button, text, desk ?? Fill.Solid(page.Colour("page")), bar, side),
+            buttonText,
             border,
-            panel.Colour("btn-hover"),
+            buttonHover,
             text,
             panel.Colour("accent"),
             panel.Colour("on-accent"),
@@ -103,8 +140,17 @@ public sealed record Skin(
             page.Colour("accent"),
             page.Colour("on-accent"),
             page.Colour("accent-soft"),
-            page.Colour("rule-strong", "chrome-border"));
+            page.Colour("rule-strong", "chrome-border"),
+            colours);
     }
+
+    // A theme's own fill with a layer's tint over it.
+    private static Fill Tinted(Fill fill, Rgba tint) =>
+        fill with { Stops = fill.Stops.Select(s => s with { Colour = tint.Over(s.Colour) }).ToList() };
+
+    // Hover makes a button a tenth brighter.
+    private static Rgba Brighter(Rgba c) =>
+        new((byte)Math.Min(255, Math.Round(c.R * 1.1)), (byte)Math.Min(255, Math.Round(c.G * 1.1)), (byte)Math.Min(255, Math.Round(c.B * 1.1)));
 
     // A button's plate that would make the words on it hard to read is thinned until it doesn't.
     private static Fill Readable(Fill plate, Rgba text, Fill desk, params Surface[] surfaces)

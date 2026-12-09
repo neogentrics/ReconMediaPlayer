@@ -1,7 +1,7 @@
 {
   "now": {
     "title": "The second alpha is out",
-    "note": "A Windows test build with the new look. The next update takes the shared themes v0.5.0.",
+    "note": "A Windows test build with the new look. The next update takes the shared themes v0.5.0, and is being built.",
     "items": [
       {
         "title": "Done",
@@ -13,7 +13,7 @@
       },
       {
         "title": "Then",
-        "text": "The next update: clearer buttons, the Crystal look and fixes for what you find."
+        "text": "The next update: clearer buttons and the Crystal look are being built, then the Library bottom bar lined up."
       }
     ]
   },

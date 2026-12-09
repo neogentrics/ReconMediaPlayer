@@ -26,6 +26,7 @@ public partial class MainWindow
     private void SetUpTheme()
     {
         if (PlatformSettings is { } platform) platform.ColorValuesChanged += (_, _) => ApplyTheme();
+        foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) sheen.SizeChanged += (_, _) => Facet(sheen);
         ApplyTheme();
     }
 
@@ -48,7 +49,11 @@ public partial class MainWindow
         TopBar.Background = Brush(depth.Menu);
         Controls.Background = Brush(depth.Bar);
         QueuePanel.Background = SideBar.Background = Brush(depth.Side);
+        var crystal = depth.Finish;
         TopSheen.Background = ControlsSheen.Background = QueueSheen.Background = SideSheen.Background = Grain(depth.Grain);
+        TopSheen.Tag = ControlsSheen.Tag = crystal?.BarFacets;
+        QueueSheen.Tag = SideSheen.Tag = crystal?.SideFacets;
+        foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) Facet(sheen);
         TopBar.BoxShadow = Shadows(flat, dark ? "inset 0 1 0 0 #47FFFFFF, 0 3 8 0 #73000000" : "inset 0 1 0 0 #CCFFFFFF, 0 2 6 0 #33000000");
         Controls.BoxShadow = Shadows(flat, dark
             ? "inset 0 1 0 0 #80FFFFFF, inset 0 -2 3 0 #80000000, 0 -4 14 0 #8C000000"
@@ -57,13 +62,22 @@ public partial class MainWindow
             ? "inset 2 0 0 0 #24FFFFFF, inset -10 0 18 0 #73000000, -3 0 8 0 #59000000"
             : "inset 2 0 0 0 #B3FFFFFF, inset -8 0 14 0 #1A000000, -2 0 6 0 #26000000");
 
+        SideBar.BoxShadow = QueuePanel.BoxShadow;
+        if (crystal is { Colours: var k })
+        {
+            // A bright line along the edge, a line of shade inside the other, and a cool glow beyond.
+            TopBar.BoxShadow = BoxShadows.Parse($"inset 0 1 0 0 {Hex(k.Bars.Edge)}, inset 0 -1 0 0 {Hex(k.Bars.UnderEdge)}, 0 3 12 0 {Hex(k.Bars.Glow)}");
+            Controls.BoxShadow = BoxShadows.Parse($"inset 0 1 0 0 {Hex(k.Bars.Edge)}, inset 0 -1 0 0 {Hex(k.Bars.UnderEdge)}, 0 -3 12 0 {Hex(k.Bars.Glow)}");
+            QueuePanel.BoxShadow = BoxShadows.Parse($"inset 1 0 0 0 {Hex(k.Side.UnderEdge)}, -3 0 12 0 {Hex(k.Side.Glow)}");
+            SideBar.BoxShadow = BoxShadows.Parse($"inset -1 0 0 0 {Hex(k.Side.UnderEdge)}, 3 0 12 0 {Hex(k.Side.Glow)}");
+        }
+
         // Pop-ups opened from a bar need a solid background of the bar's kind.
         var solid = Brush(skin.Bar.Base.At(0).Over(skin.Page).Over(skin.Page));
-        SideBar.BoxShadow = QueuePanel.BoxShadow;
         foreach (var panel in new[] { TopBar, Controls, QueuePanel, SideBar })
         {
             Dress(panel.Resources, skin.BarText, skin.BarAccent, skin.BarOnAccent, skin.BarSelection, skin.ButtonBorder,
-                solid, Brush(skin.Button), Brush(skin.ButtonHover));
+                solid, Brush(skin.Button), Brush(skin.ButtonHover), skin.ButtonText);
             TextElement.SetForeground(panel, Brush(skin.BarText));
             panel.Resources["SliderTrackFill"] = panel.Resources["SliderTrackFillPointerOver"] =
                 panel.Resources["SliderTrackFillPressed"] = Brush(depth.Groove);
@@ -76,20 +90,33 @@ public partial class MainWindow
         }
 
         // The shapes' own colours, looked up by the styles in Controls.axaml.
-        Resources["RoundPlate"] = Brush(depth.Plate);
-        Resources["RoundRim"] = Brush(depth.Rim);
+        // A round button is its plate (in Crystal, the faceted rim) around a centre (clear, outside Crystal).
+        Resources["RoundPlate"] = crystal is null ? Brush(depth.Plate) : Conic(crystal.Colours.Button.Rim, Crystal.RoundFrom);
+        Resources["RoundOnPlate"] = crystal is null ? Brush(depth.Picked) : Resources["RoundPlate"];
+        Resources["RoundCentre"] = crystal is null ? Brushes.Transparent : Brush(depth.Plate);
+        Resources["RoundInset"] = new Thickness(crystal is null ? 0 : Crystal.RimWidth);
+        Resources["RoundCentreRadius"] = new CornerRadius(crystal is null ? 18 : 18 - Crystal.RimWidth);
+        Resources["RoundRim"] = crystal is null ? Brush(depth.Rim) : Brush(crystal.Colours.Bars.Edge);
         Resources["RoundMark"] = Brush(depth.Mark);
-        Resources["RoundShadow"] = Shadows(flat, "inset 0 1 1 0 #A6FFFFFF, inset 0 -2 3 0 #73000000, 0 3 6 0 #A6000000");
+        Resources["RoundShadow"] = crystal is null
+            ? Shadows(flat, "inset 0 1 1 0 #A6FFFFFF, inset 0 -2 3 0 #73000000, 0 3 6 0 #A6000000")
+            : BoxShadows.Parse($"0 0 10 0 {Hex(crystal.Colours.Bars.Glow)}, 0 3 6 0 #73000000");
         Resources["PickedFill"] = Brush(depth.Picked);
         Resources["PickedText"] = Brush(depth.PickedText);
         Resources["PickedShadow"] = Shadows(flat, "inset 0 1 0 0 #66FFFFFF, 0 2 5 0 #80000000");
         Resources["OrbMark"] = Brush(depth.OrbMark);
-        Resources["OrbFill"] = flat ? Brush(depth.OrbMiddle) : Radial(depth.OrbLight, depth.OrbMiddle, depth.OrbDark, 0.5, 0.78);
-        Resources["OrbGlint"] = flat ? Brushes.Transparent : Brush(Down(Rgba.White.WithAlpha(0.85), Rgba.White.WithAlpha(0.06)));
+        Resources["OrbFill"] = crystal is not null ? Conic(crystal.PlayRim, Crystal.PlayFrom)
+            : flat ? Brush(depth.OrbMiddle) : Radial(depth.OrbLight, depth.OrbMiddle, depth.OrbDark, 0.5, 0.78);
+        Resources["OrbCentre"] = crystal is null ? Brushes.Transparent : Brush(crystal.PlayCentre);
+        Resources["OrbInset"] = new Thickness(crystal is null ? 0 : Crystal.RimWidth);
+        Resources["OrbCentreRadius"] = new CornerRadius(crystal is null ? 28 : 28 - Crystal.RimWidth);
+        Resources["OrbGlint"] = flat || crystal is not null ? Brushes.Transparent : Brush(Down(Rgba.White.WithAlpha(0.85), Rgba.White.WithAlpha(0.06)));
         // The last listed is painted on top: glow, then the rings from the outside in.
-        Resources["OrbShadow"] = flat
-            ? Shadows(false, $"0 0 0 2 {Hex(depth.Ring)}")
-            : Shadows(false, $"0 6 22 0 {Hex(depth.OrbMiddle.WithAlpha(0.75))}, 0 0 0 7 #FF241F2E, 0 0 0 6 {Hex(depth.Ring)}, 0 0 0 3 #FF15111C, inset 0 -3 6 0 #73000000");
+        Resources["OrbShadow"] = crystal is not null
+            ? Shadows(false, $"0 0 0 1 {Hex(Crystal.PlayEdge)}, 0 0 22 0 #CC96D7FF, 0 0 12 0 {Hex(depth.OrbMiddle.WithAlpha(0.7))}")
+            : flat
+                ? Shadows(false, $"0 0 0 2 {Hex(depth.Ring)}")
+                : Shadows(false, $"0 6 22 0 {Hex(depth.OrbMiddle.WithAlpha(0.75))}, 0 0 0 7 #FF241F2E, 0 0 0 6 {Hex(depth.Ring)}, 0 0 0 3 #FF15111C, inset 0 -3 6 0 #73000000");
 
         ButtonDock.Background = Brush(depth.Dock);
         ButtonDock.BoxShadow = Shadows(flat, dark ? "inset 0 3 8 0 #CC000000, 0 1 0 0 #4DFFFFFF" : "inset 0 3 7 0 #4D000000, 0 1 0 0 #FFFFFFFF");
@@ -105,6 +132,14 @@ public partial class MainWindow
 
         Palette.Background = Brush(skin.Page);
         Palette.BorderBrush = Brush(skin.Border);
+        Palette.BoxShadow = default;
+        if (crystal is { Colours: var panels })
+        {
+            // Dialogs and pop-ups: the panel layer's tint, at 55% over the page, a rim and a glow.
+            Palette.Background = Brush(panels.Panels.Tint.WithAlpha(panels.Panels.Tint.A * Crystal.PanelStrength).Over(skin.Page));
+            Palette.BorderBrush = Brush(panels.Panels.Rim);
+            Palette.BoxShadow = BoxShadows.Parse($"inset 0 1 0 0 {Hex(panels.Panels.Edge)}, 0 0 18 0 {Hex(panels.Panels.Glow)}");
+        }
         // Buttons lying on the dark glass of the screen.
         var glassButton = Brush(Rgba.White.WithAlpha(0.14));
         Dress(ScreenFrame.Resources, depth.ScreenText, skin.Accent, skin.OnAccent, skin.Selection, Rgba.White.WithAlpha(0.3),
@@ -152,6 +187,32 @@ public partial class MainWindow
         DetailsText.Foreground = BigLength.Foreground = Brush(d.ScreenSoft);
     }
 
+    // Slanted facets are drawn across the bar's real size, so they are worked out again when it changes.
+    private static void Facet(Border sheen)
+    {
+        if (sheen.Tag is not Fill facets) return;
+        var (width, height) = (sheen.Bounds.Width, sheen.Bounds.Height);
+        if (width <= 0 || height <= 0) return;
+        var radians = facets.Angle * Math.PI / 180;
+        var (x, y) = (Math.Sin(radians), -Math.Cos(radians));
+        var half = (width * Math.Abs(x) + height * Math.Abs(y)) / 2;
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(width / 2 - x * half, height / 2 - y * half, RelativeUnit.Absolute),
+            EndPoint = new RelativePoint(width / 2 + x * half, height / 2 + y * half, RelativeUnit.Absolute)
+        };
+        foreach (var stop in facets.Stops) brush.GradientStops.Add(new GradientStop(Colour(stop.Colour), stop.Offset));
+        sheen.Background = brush;
+    }
+
+    // The rim of a Crystal round button: its colours spread evenly round the circle, from an angle.
+    private static IBrush Conic(IReadOnlyList<Rgba> colours, double from)
+    {
+        var brush = new ConicGradientBrush { Angle = from, Center = new RelativePoint(.5, .5, RelativeUnit.Relative) };
+        for (var i = 0; i < colours.Count; i++) brush.GradientStops.Add(new GradientStop(Colour(colours[i]), (double)i / (colours.Count - 1)));
+        return brush;
+    }
+
     private static BoxShadows Shadows(bool none, string shadows) => none ? default : BoxShadows.Parse(shadows);
 
     private static string Hex(Rgba c) => $"#{(byte)Math.Round(c.A * 255):X2}{c.R:X2}{c.G:X2}{c.B:X2}";
@@ -196,7 +257,7 @@ public partial class MainWindow
     // The names are the ones Avalonia's own control styles look up.
     private static void Dress(
         IResourceDictionary resources, Rgba text, Rgba accent, Rgba onAccent, Rgba selection, Rgba border,
-        IBrush popup, IBrush button, IBrush hover)
+        IBrush popup, IBrush button, IBrush hover, Rgba? buttonText = null)
     {
         var words = Brush(text);
         var filled = Brush(accent);
@@ -241,6 +302,11 @@ public partial class MainWindow
             "ComboBoxItemBackgroundSelectedPointerOver", "ComboBoxItemBackgroundSelectedPressed");
         Set(track, "SliderTrackFill", "SliderTrackFillPointerOver", "SliderTrackFillPressed");
         Set(popup, "FlyoutPresenterBackground", "ComboBoxDropDownBackground", "ToolTipBackground", "MenuFlyoutPresenterBackground");
+        if (buttonText is { } ink)
+            Set(Brush(ink), "ButtonForeground", "ButtonForegroundPointerOver", "ButtonForegroundPressed", "ToggleButtonForeground",
+                "ToggleButtonForegroundPointerOver", "ToggleButtonForegroundPressed", "ComboBoxForeground",
+                "ComboBoxForegroundFocused", "ComboBoxForegroundFocusedPressed", "ComboBoxDropDownGlyphForeground",
+                "ComboBoxPlaceHolderForeground");
         Set(words, "MenuFlyoutItemForeground", "MenuFlyoutItemForegroundPointerOver", "MenuFlyoutItemForegroundPressed",
             "MenuFlyoutSubItemChevron", "MenuFlyoutItemKeyboardAcceleratorTextForeground");
         Set(chosen, "MenuFlyoutItemBackgroundPointerOver", "MenuFlyoutItemBackgroundPressed");

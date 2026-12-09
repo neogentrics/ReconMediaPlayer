@@ -28,7 +28,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
 | [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ Released 8 December 2026, since replaced by the second alpha |
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
-| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | Planned |
+| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | 🚧 Being built |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -91,12 +91,12 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## Next update — `0.1.0-alpha.3`
 
-🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. Not started.
+🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. **Being built:** the shared themes are pinned at `v0.5.0`, with the clearer buttons and Crystal; the Library bottom bar and the song-time check follow.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 Buttons that stand apart | S | Every button is easy to tell from what is behind it, in every theme and look, to the shared contrast figures. |
-| 🙋 The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared colours (`theme/crystal-colors.json`). Not yet tried in this app's toolkit. High Contrast stays flat. |
+| ✅ Buttons that stand apart | S | Every button takes the shared colour from across the colour wheel and is easy to tell from what is behind it, in every theme and look, to the shared contrast figures (a test checks 3:1 against the bar). The play button keeps the accent. High Contrast keeps its own. |
+| ✅ The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared numbers (`crystal-colors.json`, `crystal.json`): slanted facets over a cut bar, a bright edge and glow, round buttons with a faceted rim and a play button in the accent. High Contrast stays flat. Not carried over yet: the blue Sapphire version, the tab layer, the Settings window's own facets, and the wells round text boxes. |
 | ✅ Library bottom bar lined up | S | The cover, the play controls and the speed and volume controls now sit on one line, with the seek bar under the play controls. |
 
 **Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.

@@ -1,6 +1,12 @@
 namespace ReconMediaPlayer.Core.Theming;
 
 /// <summary>
+/// What only Crystal has: the facets of light over the bars and the side panel, the colours of
+/// each layer's edges and glow, and the faceted rims of the round buttons and the play button.
+/// </summary>
+public sealed record CrystalFinish(CrystalSet Colours, Fill BarFacets, Fill SideFacets, IReadOnlyList<Rgba> PlayRim, Rgba PlayCentre);
+
+/// <summary>
 /// The finish that gives the player depth: chrome bars with a hard line of light across them, a
 /// recessed glass screen, a sunken dock for the transport buttons, raised round buttons and a
 /// glossy orb to play with. All of it is worked out from the theme, and each layer is weakened
@@ -30,7 +36,8 @@ public sealed record Depth(
     Rgba ScreenText,
     Rgba ScreenSoft,
     Rgba ScreenAccent,
-    Rgba Groove)
+    Rgba Groove,
+    CrystalFinish? Finish = null)
 {
     /// <summary>How far out from the orb's light its own colour is reached, from 0 to 1.</summary>
     public const double OrbMiddleAt = 0.5;
@@ -106,10 +113,12 @@ public sealed record Depth(
             ? Down((Shaded(chrome, .60), 0), (Shaded(chrome, .18), 1))
             : Down((Shaded(chrome, .22), 0), (Shaded(chrome, .05), 1));
 
-        // The button face: lit from above, with the same hard line as the bars.
-        var mark = words;
+        // The button face: lit from above, with the same hard line as the bars. Where the theme
+        // gives buttons their own colour (v0.5.0), that is the face and its words the mark.
+        var mark = skin.Colours is null ? words : skin.ButtonText;
         var plate = Fill.Solid(chrome);
-        foreach (var strength in new[] { 1, 0.75, 0.5, 0.25 })
+        if (skin.Colours is not null) plate = skin.Button;
+        else foreach (var strength in new[] { 1, 0.75, 0.5, 0.25 })
         {
             var candidate = dark
                 ? Down((Light(chrome, .46 * strength), 0), (Light(chrome, .20 * strength), .45),
@@ -119,6 +128,36 @@ public sealed record Depth(
             if (new[] { .25, .45, .52, .75 }.Any(at => Rgba.Contrast(mark, candidate.At(at)) < 3)) continue;
             plate = candidate;
             break;
+        }
+
+        CrystalFinish? crystal = null;
+        var orbCentre = accent;
+        if (look == Look.Crystal && skin.Colours is { } k)
+        {
+            // Cut and bright. Each layer is made as strong as its words allow, facets included.
+            (Fill Made, Fill Facets) Strongest(CrystalLayer layer, Func<Fill> cut, Rgba under, double[] places)
+            {
+                foreach (var strength in new[] { 1, 0.75, 0.5, 0.25, 0 })
+                {
+                    var made = Cast(cut(), under, strength);
+                    var facets = Weaker(Crystal.Facets(layer), strength);
+                    var facetted = facets.Stops.Select(f => f.Colour).Where(c => c.A > 0).Distinct().ToList();
+                    if (places.All(at => new[] { made.At(at) }.Concat(facetted.Select(f => f.Over(made.At(at))))
+                            .All(on => behind.All(b => Rgba.Contrast(words, on.Over(b)) >= 4.5))))
+                        return (made, facets);
+                }
+                return (Cast(cut(), under, 0), Weaker(Crystal.Facets(layer), 0));
+            }
+
+            var (barFill, barFacets) = Strongest(k.Bars, () => Crystal.Cut(k.Bars), chrome, WhereWordsSit);
+            var (sideFill, sideFacets) = Strongest(k.Side,
+                () => Down((k.Side.CutHigh, 0), (Rgba.Clear, .25), (Rgba.Clear, 1)), side, [0, .2, .4, .6, .8, 1]);
+            bar = menu = barFill;
+            panel = sideFill;
+            var (playCentre, playInk, playRim) = Crystal.Play(accent, dark);
+            orbMark = playInk;
+            orbCentre = playCentre;
+            crystal = new CrystalFinish(k, barFacets, sideFacets, playRim, playCentre);
         }
 
         var pickedFill = Down((Light(picked, .14), 0), (picked, .49), (Shaded(picked, .24), .5), (Shaded(picked, .06), 1));
@@ -135,7 +174,7 @@ public sealed record Depth(
             Black.WithAlpha(dark ? 0.75 : 0.35),
             mark,
             Light(accent, orbMark == Rgba.White ? 0.28 : 0.45),
-            accent,
+            orbCentre,
             Shaded(accent, orbMark == Rgba.White ? 0.62 : 0.35),
             orbMark,
             dark ? Light(chrome, .55) : Shaded(chrome, .30),
@@ -147,8 +186,16 @@ public sealed record Depth(
             screenText,
             screenSoft,
             gold,
-            dark ? Shaded(chrome, .70) : Shaded(chrome, .28));
+            dark ? Shaded(chrome, .70) : Shaded(chrome, .28),
+            crystal);
     }
+
+    // A fill with each of its colours put over a solid colour, made weaker by a share.
+    private static Fill Cast(Fill fill, Rgba under, double strength) =>
+        fill with { Stops = fill.Stops.Select(s => s with { Colour = s.Colour.WithAlpha(s.Colour.A * strength).Over(under) }).ToList() };
+
+    private static Fill Weaker(Fill fill, double strength) =>
+        fill with { Stops = fill.Stops.Select(s => s with { Colour = s.Colour.WithAlpha(s.Colour.A * strength) }).ToList() };
 
     private static Rgba Light(Rgba colour, double amount) => Rgba.White.WithAlpha(Math.Clamp(amount, 0, 1)).Over(colour);
 
