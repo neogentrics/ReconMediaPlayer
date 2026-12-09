@@ -29,6 +29,8 @@ Playing a store-bought DVD or Blu-ray means opening its copy protection. The too
 
 Note: step zero also checks whether even *unprotected* DVD menus can ship in the licence-safe player. If not, v1.8 shrinks to playing the main movie, or goes.
 
+**9 December 2026, the owner's decision on GPL:** stay proprietary for as long as possible. Where a GPL tool blocks a feature, the plan is to write our own version, clean-room from public specifications, never from GPL code. Here that means our own DVD menus, our own CD reading (v1.9) and our own `.sid` player (v1.10 and later), all plans only. The x264 encoder stays out (the player only plays; FFmpeg stays an LGPL file for codecs). Opening copy-protected discs stays out, for legal reasons as well as licence ones. GPL only on the owner's say, from that version forward, kept to a separate library or program. Source: rt-markdown-reader `docs/app-suite.md`, "The owner's decision on GPL".
+
 ## 4. Can a skin contain code?
 
 **Answered 1 December 2026: A.** Skins are data, not code.

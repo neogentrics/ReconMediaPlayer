@@ -218,13 +218,15 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
 
+🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.8 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.
+
 Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3). Being able to read a Blu-ray in the drive doesn't change that.
 
 **Test:** a home-made DVD folder made by the tests; its video files play and the subtitle switch works on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
 ## v1.9 — Copying CDs
 
-🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL.
+🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -242,7 +244,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 | 🙋 Game music | M | NES, SNES and similar sound files. |
 | 🙋 MIDI with a soundfont | M | `.mid` played through a SoundFont the person chooses. |
 
-C64 `.sid` files wait on a licence-safe player (see Later).
+C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
 
@@ -256,7 +258,7 @@ Ideas with no date. The reason each one waits is stated.
 | Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
 | Commercial DVDs and Blu-ray | L | Needs copy-protection keys (AACS for Blu-ray, and BD+ on some) and legal advice in each country (decision 3). Not planned, even with a drive that reads them. |
 | Copying Blu-rays | L | Not planned. The disc-reading code in v1.9 is for Audio CDs. |
-| C64 `.sid` | M | The common player is GPL, so it can't be built in. Needs a licence-safe one. |
+| C64 `.sid` | M | The common player is GPL, so it can't be built in. 🙋 **Plan, 9 December:** write our own, clean-room, from the public `.sid` file and 6502/SID chip descriptions, never from GPL code. A plan only; nothing is built. |
 | Interactive Flash `.swf` | L | Flash is gone and an old file is a risky thing to run. Probably never. |
 | Rare video | M | DivX menus, Bink, RealMedia and the rest: whatever the player engine plays is a bonus, and a list says which. Nothing is promised. |
 | Podcast feeds | L | Subscribing and downloading shows. A new kind of feature with its own network and privacy questions. |
