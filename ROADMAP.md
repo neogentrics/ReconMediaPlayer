@@ -10,7 +10,7 @@ tags: [roadmap, planning]
 
 Recon Media Player plays your music, videos, audiobooks and discs, in a window that can look like anything. It is a Recon-branded extra app: it has no job in the RT apps' writing and publishing workflow, but it is the place to *listen* to what they make (an audiobook from RT Audio Studio, for one). Building started on 7 December 2026.
 
-This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the [second alpha is out](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2), with a new look. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
+This plan was written on 1 December 2026. The reasons for the main choices are in the [design note](docs/design-note.md), and the owner's answers are in [decisions](docs/decisions.md). Step zero is done and the [third alpha is out](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3), with clearer buttons and the Crystal look. What step zero found is in the [design note](docs/design-note.md) and [the player engine](docs/player-engine.md).
 
 > [!TIP]
 > This file is written in Markdown, so it looks best opened in RT Markdown Reader.
@@ -28,7 +28,7 @@ This plan was written on 1 December 2026. The reasons for the main choices are i
 | [Step zero](#step-zero--prove-the-hard-parts) | Prove the hard parts | ✅ Done |
 | [First alpha](#first-alpha--0101-alpha1) | A plain player you can use every day | ✅ Released 8 December 2026, since replaced by the second alpha |
 | [Second alpha](#second-alpha--0101-alpha2) | The new look: three layouts and a menu bar | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2) 8 December 2026, a Windows test build |
-| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | 🚧 Being built |
+| [Next update](#next-update--010-alpha3) | Clearer buttons and the Crystal look | ✅ [Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3) 9 December 2026, a Windows test build |
 | [v1.0](#v10--play-it) | Play it: the alpha, finished on all three systems | Planned |
 | [v1.1](#v11--your-library) | Your library and playlists | Planned |
 | [v1.2](#v12--audiobooks) | Audiobooks: pick up where you stopped | Planned |
@@ -91,7 +91,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 ## Next update — `0.1.0-alpha.3`
 
-🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. **Being built:** the shared themes are pinned at `v0.5.0`, with the clearer buttons and Crystal; the Library bottom bar and the song-time check follow.
+🙋 The owner's rule of 8 December 2026: every app takes the shared themes `v0.5.0` in its very next update, and no release goes out without it. **[Released](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3) on 9 December 2026**, as a Windows test build: the shared themes at `v0.5.0` with the clearer buttons and Crystal, the Library bottom bar lined up, and the song-length fix for silent variable-rate MP3s.
 
 | Feature | Size | Details |
 |---|:-:|---|

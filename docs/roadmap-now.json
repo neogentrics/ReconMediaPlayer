@@ -1,25 +1,25 @@
 {
   "now": {
-    "title": "The second alpha is out",
-    "note": "A Windows test build with the new look. The next update takes the shared themes v0.5.0, and is being built.",
+    "title": "The third alpha is out",
+    "note": "A Windows test build with the new look, clearer buttons and the Crystal look.",
     "items": [
       {
         "title": "Done",
-        "text": "Two test builds. The second has the menu bar, three layouts, controls with depth and a Settings window."
+        "text": "Three test builds. The third adds clearer buttons, the Crystal look, a tidier Library bar and the song-length fix."
       },
       {
         "title": "Next",
-        "text": "Your try of the new look on Windows."
+        "text": "Your try of the third alpha on Windows."
       },
       {
         "title": "Then",
-        "text": "The next update: clearer buttons and the Crystal look are being built, then the Library bottom bar lined up."
+        "text": "Fixes for what you find, then the road to 1.0: Mac and Linux, help and languages."
       }
     ]
   },
   "waiting": {
-    "title": "Try the second alpha",
-    "text": "Switch between Library, Classic and Compact under View, and say what looks wrong."
+    "title": "Try the third alpha",
+    "text": "Try the Crystal look in Settings, switch layouts under View, and say what looks wrong."
   },
   "questions": [
     {
@@ -32,7 +32,7 @@
     },
     {
       "q": "Will DVD menus work?",
-      "a": "No. The part that draws them is GPL, which can't go in a proprietary app."
+      "a": "Not yet. The part that draws them is GPL, and the owner chose to stay proprietary. The plan is to write our own, later; nothing is built."
     },
     {
       "q": "Why won't a lone .ac3 file play on Windows?",
