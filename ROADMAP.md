@@ -200,7 +200,8 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 |---|:-:|---|
 | App Link, off until turned on | M | The same rules as the other apps, written for this app in its own language. Nothing listens until the person turns it on. |
 | Apps panel and status icon | M | The same small icon and panel as every other app, with the same words. |
-| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Play in Recon Media Player* for a finished audiobook. |
+| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Open in Recon Media Player* on its clips and finished audiobooks, so the owner can hear how they sound. The button shows only when Media Player is installed; if it isn't, the file opens in whatever the system normally uses. No app needs another. 🙋 Idea from 9 December, a plan only: nothing is built until the owner says, and not before 1.0. Known limit to fix first: opening several files at once starts one window per file. |
+| Link all on first launch | S | When an app finds other installed Recon Towers apps it isn't linked to, it asks once: "Link all of them?" Yes opens each one in turn, and the person clicks Link in that app: one yes never links everything silently. Linked apps stay linked through updates (to be checked). 🙋 Idea from 9 December, a plan only, shared across the apps and built once in `recon-core` (it needs apps to find each other when closed). |
 | Subtitles from Audio Studio | S | If a transcript from RT Audio Studio is next to the audio, offer it as subtitles. Only if the file kind is one the player reads. |
 
 **Test:** a linked app asks for a file and it plays; an unlinked app is refused; with the app off, no pipe or socket exists.
