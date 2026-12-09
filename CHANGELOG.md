@@ -3,7 +3,7 @@
 All notable changes to Recon Media Player are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.1.0-alpha.3] - not yet released
+## [0.1.0-alpha.3] - 2026-12-09
 
 ### Added
 - **Crystal, a fourth look** beside Solid, Metallic and Glass, from the shared themes v0.5.0: slanted facets of light over a bar cut across its middle, a bright edge and a cool glow, round buttons with a faceted rim and a play button in the accent. It works over every theme; High Contrast stays flat.
@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - **Buttons that stand apart.** In every theme and look, buttons now take the shared colour from across the colour wheel, so they are easy to tell from the bar behind them. The play button keeps the accent.
 - The shared themes are now pinned at v0.5.0.
+- **The Library layout's bottom bar** has the cover, the play controls and the speed and volume controls on one line, with the seek bar under the play controls.
+
+### Fixed
+- **Song lengths.** A silent variable-rate MP3 with an "Info" header showed about half its real length in the song table. The app now reads the frame count.
 
 ## [0.1.0-alpha.2] - 2026-12-08
 

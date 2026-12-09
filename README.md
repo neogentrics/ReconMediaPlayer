@@ -5,7 +5,7 @@
 <br>
 
 [![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/ReconMediaPlayer/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/ReconMediaPlayer/actions/workflows/build.yml)
-[![Status](https://img.shields.io/badge/status-second%20alpha%20out-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-third%20alpha%20out-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
@@ -22,8 +22,8 @@ Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev De
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: the second alpha is out, as a test build for Windows.**
-> [Download 0.1.0-alpha.2](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.2). It plays sound and video with a
+> **Status: the third alpha is out, as a test build for Windows.**
+> [Download 0.1.0-alpha.3](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3). It plays sound and video with a
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
 
@@ -35,7 +35,7 @@ it is a good place to *listen* to what they make, such as an audiobook from RT A
 | <a href="docs/screenshots/video.png"><img src="docs/screenshots/video.png" alt="A video of a boat at night with subtitles across the bottom"></a><br>Video with subtitles | <a href="docs/screenshots/theme.png"><img src="docs/screenshots/theme.png" alt="The Library layout in the Sepia theme with the Metallic look"></a><br>Sepia theme, Metallic look |
 | <a href="docs/screenshots/compact.png"><img src="docs/screenshots/compact.png" width="60%" alt="The Compact layout: a small tall window with the cover, the time, the controls and the playlist"></a><br>Compact, in the Crimson theme with the Glass look | |
 
-The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Windows.
+The album and the film are invented, and made by [a script](scripts/make-screenshot-media.sh). The pictures were taken on Windows, with the second alpha. The third adds the Crystal look and clearer buttons.
 
 ### What it will do
 
