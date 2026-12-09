@@ -31,6 +31,24 @@ public sealed class MediaTagsTests : IDisposable
         Assert.Equal(File.ReadAllBytes(cover), tags.Cover);
     }
 
+    /// <summary>
+    /// A silent variable-rate MP3 has an "Info" header, which the tag reader does not know: it
+    /// divided the file's size by the first frame's bitrate and showed about half the length.
+    /// </summary>
+    [Theory]
+    [InlineData("-f lavfi -i anullsrc=r=44100:cl=stereo -t 212 -c:a libmp3lame -q:a 7", 212)]
+    [InlineData("-f lavfi -i anullsrc=r=22050:cl=mono -t 212 -c:a libmp3lame -q:a 7", 212)]
+    [InlineData("-f lavfi -i anullsrc=r=44100:cl=stereo -t 212 -c:a libmp3lame -b:a 128k", 212)]
+    public void ASilentVariableRateMp3ShowsItsRealLength(string make, int seconds)
+    {
+        var path = Path.Combine(_folder, "silent.mp3");
+        if (!Ffmpeg.TryMake(path, make)) return;
+
+        var length = MediaTags.Read(path).Length;
+
+        Assert.InRange(length.TotalSeconds, seconds - 0.5, seconds + 0.5);
+    }
+
     [Fact]
     public void AFileWithoutTagsGivesNothing()
     {

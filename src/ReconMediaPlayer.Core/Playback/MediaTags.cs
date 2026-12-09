@@ -21,13 +21,54 @@ public sealed record MediaTags(string? Title, string? Artist, string? Album, byt
                 Text(string.Join(", ", tag.Performers)) ?? Text(tag.FirstAlbumArtist),
                 Text(tag.Album),
                 Picture(tag.Pictures),
-                file.Properties?.Duration ?? TimeSpan.Zero);
+                InfoHeaderLength(file) ?? file.Properties?.Duration ?? TimeSpan.Zero);
         }
         // The reader meets files from anywhere, and a bad one can fail in many ways.
         catch (Exception)
         {
             return None;
         }
+    }
+
+    /// <summary>
+    /// The length an MP3's first frame gives in its Xing or "Info" header: the number of frames.
+    /// The tag reader only knows "Xing", so for a file with an "Info" header it guesses from the
+    /// first frame's bitrate, which for a variable-rate file (silence is the worst case) is far
+    /// from the truth. Null when the file has no such header, and the reader's own figure stands.
+    /// </summary>
+    private static TimeSpan? InfoHeaderLength(TagLib.File file)
+    {
+        if (file is not TagLib.Mpeg.AudioFile mpeg) return null;
+        try
+        {
+            using var stream = System.IO.File.OpenRead(file.Name);
+            stream.Seek(mpeg.InvariantStartPosition, SeekOrigin.Begin);
+            var bytes = new byte[4096];
+            var read = stream.Read(bytes, 0, bytes.Length);
+            for (var i = 0; i + 4 < read && i < 2048; i++)
+            {
+                if (bytes[i] != 0xFF || (bytes[i + 1] & 0xE0) != 0xE0) continue;
+                var version = (bytes[i + 1] >> 3) & 3;       // 3 is MPEG 1, 2 is MPEG 2, 0 is MPEG 2.5
+                var layer = (bytes[i + 1] >> 1) & 3;         // 1 is layer III
+                var rate = (bytes[i + 2] >> 2) & 3;
+                if (version == 1 || layer != 1 || rate == 3) continue;
+                var mono = ((bytes[i + 3] >> 6) & 3) == 3;
+                var checksum = (bytes[i + 1] & 1) == 0 ? 2 : 0;
+                var sampleRate = new[] { 44100, 48000, 32000 }[rate] / (version == 3 ? 1 : version == 2 ? 2 : 4);
+                var sideInfo = version == 3 ? (mono ? 17 : 32) : (mono ? 9 : 17);
+                var at = i + 4 + checksum + sideInfo;
+                if (at + 12 > read) return null;
+                var label = System.Text.Encoding.ASCII.GetString(bytes, at, 4);
+                if (label is not ("Xing" or "Info") || (bytes[at + 7] & 1) == 0) return null;
+                var frames = (long)bytes[at + 8] << 24 | (long)bytes[at + 9] << 16 | (long)bytes[at + 10] << 8 | bytes[at + 11];
+                var length = TimeSpan.FromSeconds((double)frames * (version == 3 ? 1152 : 576) / sampleRate);
+                return frames > 0 && length < TimeSpan.FromDays(1) ? length : null;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        return null;
     }
 
     private static string? Text(string? value)
