@@ -97,7 +97,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 |---|:-:|---|
 | ✅ Buttons that stand apart | S | Every button takes the shared colour from across the colour wheel and is easy to tell from what is behind it, in every theme and look, to the shared contrast figures (a test checks 3:1 against the bar). The play button keeps the accent. High Contrast keeps its own. |
 | ✅ The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared numbers (`crystal-colors.json`, `crystal.json`): slanted facets over a cut bar, a bright edge and glow, round buttons with a faceted rim and a play button in the accent. High Contrast stays flat. Not carried over yet: the blue Sapphire version, the tab layer, the Settings window's own facets, and the wells round text boxes. |
-| Library bottom bar lined up | S | Only if the owner asks: the play controls sit higher than the volume and speed controls there. |
+| ✅ Library bottom bar lined up | S | The cover, the play controls and the speed and volume controls now sit on one line, with the seek bar under the play controls. |
 
 **Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.
 
@@ -200,7 +200,8 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 |---|:-:|---|
 | App Link, off until turned on | M | The same rules as the other apps, written for this app in its own language. Nothing listens until the person turns it on. |
 | Apps panel and status icon | M | The same small icon and panel as every other app, with the same words. |
-| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Play in Recon Media Player* for a finished audiobook. |
+| Open in Media Player | S | Other apps can hand it a file with no link, the way *Open With* works. RT Audio Studio can offer *Open in Recon Media Player* on its clips and finished audiobooks, so the owner can hear how they sound. The button shows only when Media Player is installed; if it isn't, the file opens in whatever the system normally uses. No app needs another. 🙋 Idea from 9 December, a plan only: nothing is built until the owner says, and not before 1.0. Known limit to fix first: opening several files at once starts one window per file. |
+| Link all on first launch | S | When an app finds other installed Recon Towers apps it isn't linked to, it asks once: "Link all of them?" Yes opens each one in turn, and the person clicks Link in that app: one yes never links everything silently. Linked apps stay linked through updates (to be checked). 🙋 Idea from 9 December, a plan only, shared across the apps and built once in `recon-core` (it needs apps to find each other when closed). |
 | Subtitles from Audio Studio | S | If a transcript from RT Audio Studio is next to the audio, offer it as subtitles. Only if the file kind is one the player reads. |
 
 **Test:** a linked app asks for a file and it plays; an unlinked app is refused; with the app off, no pipe or socket exists.
@@ -217,13 +218,15 @@ The listening side of what RT Audio Studio makes, and it works with any audioboo
 | Shop-bought discs say why | S | Opening a copy-protected DVD or Blu-ray shows a plain message that says it is protected and isn't supported, never a blank screen. |
 | Video CD | S | VCD and SVCD. |
 
+🙋 **Plan, 9 December (owner's decision on GPL): DVD menus written by us.** The DVD menu libraries are GPL, and the owner chose to stay proprietary, so the plan is our own menu code, written clean-room from the public DVD-Video format description and never from GPL code. A plan only: nothing is built, and the first try of v1.8 stays the video files without menus. Opening copy-protected discs stays out, for legal reasons as well as licence ones.
+
 Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and aren't planned (decision 3). Being able to read a Blu-ray in the drive doesn't change that.
 
 **Test:** a home-made DVD folder made by the tests; its video files play and the subtitle switch works on all three systems. On the owner's Windows PC: an unprotected Blu-ray he made plays with chapters and subtitle choice, and a shop-bought disc is refused with the plain message. Blu-ray on Mac and Linux is untested.
 
 ## v1.9 — Copying CDs
 
-🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL.
+🛡️ Copying your own Audio CDs to files. The code that reads raw sectors is different on each system and can't use the common free CD libraries, which are GPL. 🙋 **Plan, 9 December:** our own raw-sector reading, as planned. The owner chose to stay proprietary, so no GPL ripping code is read, ported or pasted.
 
 | Feature | Size | Details |
 |---|:-:|---|
@@ -241,7 +244,7 @@ Commercial DVDs and Blu-rays need a copy-protection key and legal advice, and ar
 | 🙋 Game music | M | NES, SNES and similar sound files. |
 | 🙋 MIDI with a soundfont | M | `.mid` played through a SoundFont the person chooses. |
 
-C64 `.sid` files wait on a licence-safe player (see Later).
+C64 `.sid` files wait on a player of our own (see Later).
 
 **Test:** a short made-up module of each kind plays to the end and the length matches.
 
@@ -255,7 +258,7 @@ Ideas with no date. The reason each one waits is stated.
 | Scratched-disc recovery | L | Research first: reading slower and backwards helps on some drives and does nothing on others. |
 | Commercial DVDs and Blu-ray | L | Needs copy-protection keys (AACS for Blu-ray, and BD+ on some) and legal advice in each country (decision 3). Not planned, even with a drive that reads them. |
 | Copying Blu-rays | L | Not planned. The disc-reading code in v1.9 is for Audio CDs. |
-| C64 `.sid` | M | The common player is GPL, so it can't be built in. Needs a licence-safe one. |
+| C64 `.sid` | M | The common player is GPL, so it can't be built in. 🙋 **Plan, 9 December:** write our own, clean-room, from the public `.sid` file and 6502/SID chip descriptions, never from GPL code. A plan only; nothing is built. |
 | Interactive Flash `.swf` | L | Flash is gone and an old file is a risky thing to run. Probably never. |
 | Rare video | M | DivX menus, Bink, RealMedia and the rest: whatever the player engine plays is a bonus, and a list says which. Nothing is promised. |
 | Podcast feeds | L | Subscribing and downloading shows. A new kind of feature with its own network and privacy questions. |
