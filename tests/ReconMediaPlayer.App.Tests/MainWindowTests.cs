@@ -242,6 +242,21 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void TheLibraryBottomBarKeepsTheCoverTheControlsAndTheExtrasOnOneLine()
+    {
+        var window = Open();
+        Choose(window, PlayerLayout.Library);
+        var line = new[] { "MiniInfo", "ButtonDock", "Extras" }
+            .Select(name => window.FindControl<Control>(name)!).ToList();
+
+        // One row, and none of them stretched over the seek bar's row.
+        Assert.Single(line.Select(Grid.GetRow).Distinct());
+        Assert.All(line, c => Assert.Equal(1, Grid.GetRowSpan(c)));
+        Assert.True(Grid.GetRow(window.FindControl<Control>("SeekRow")!) > Grid.GetRow(line[1]));
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void FullScreenLeavesEveryLayoutAsItWas()
     {
         var window = Open();

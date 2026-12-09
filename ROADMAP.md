@@ -97,7 +97,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 |---|:-:|---|
 | 🙋 Buttons that stand apart | S | Every button is easy to tell from what is behind it, in every theme and look, to the shared contrast figures. |
 | 🙋 The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared colours (`theme/crystal-colors.json`). Not yet tried in this app's toolkit. High Contrast stays flat. |
-| Library bottom bar lined up | S | Only if the owner asks: the play controls sit higher than the volume and speed controls there. |
+| ✅ Library bottom bar lined up | S | The cover, the play controls and the speed and volume controls now sit on one line, with the seek bar under the play controls. |
 
 **Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.
 
