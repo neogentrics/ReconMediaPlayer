@@ -36,6 +36,9 @@
                     <Border Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
                             BoxShadow="{DynamicResource RoundShadow}"/>
+                    <!-- Crystal's round buttons are a faceted rim around this centre; in the other looks it is clear. -->
+                    <Border Name="Centre" Background="{DynamicResource RoundCentre}" Margin="{DynamicResource RoundInset}"
+                            CornerRadius="{DynamicResource RoundCentreRadius}" IsHitTestVisible="False"/>
                     <Border Name="Light" CornerRadius="{TemplateBinding CornerRadius}"/>
                     <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                       Foreground="{TemplateBinding Foreground}"
@@ -58,8 +61,11 @@
         </Style>
         <!-- Something switched on is filled with the accent. -->
         <Style Selector="^.on">
-            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
+            <Setter Property="Background" Value="{DynamicResource RoundOnPlate}"/>
             <Setter Property="Foreground" Value="{DynamicResource PickedText}"/>
+        </Style>
+        <Style Selector="^.on /template/ Border#Centre">
+            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
         </Style>
     </ControlTheme>
 
@@ -81,6 +87,9 @@
                     <Border Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
                             BoxShadow="{DynamicResource RoundShadow}"/>
+                    <!-- Crystal's round buttons are a faceted rim around this centre; in the other looks it is clear. -->
+                    <Border Name="Centre" Background="{DynamicResource RoundCentre}" Margin="{DynamicResource RoundInset}"
+                            CornerRadius="{DynamicResource RoundCentreRadius}" IsHitTestVisible="False"/>
                     <Border Name="Light" CornerRadius="{TemplateBinding CornerRadius}"/>
                     <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
                                       Foreground="{TemplateBinding Foreground}"
@@ -99,8 +108,11 @@
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
         <Style Selector="^:checked">
-            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
+            <Setter Property="Background" Value="{DynamicResource RoundOnPlate}"/>
             <Setter Property="Foreground" Value="{DynamicResource PickedText}"/>
+        </Style>
+        <Style Selector="^:checked /template/ Border#Centre">
+            <Setter Property="Background" Value="{DynamicResource PickedFill}"/>
         </Style>
     </ControlTheme>
 
@@ -120,6 +132,8 @@
                 <Panel Name="Whole" Background="Transparent" ClipToBounds="False">
                     <Border Name="Plate" Background="{TemplateBinding Background}" CornerRadius="28"
                             BoxShadow="{DynamicResource OrbShadow}"/>
+                    <Border Name="Centre" Background="{DynamicResource OrbCentre}" Margin="{DynamicResource OrbInset}"
+                            CornerRadius="{DynamicResource OrbCentreRadius}" IsHitTestVisible="False"/>
                     <Ellipse Name="Glint" Width="36" Height="21" Margin="0,3,0,0" VerticalAlignment="Top"
                              Fill="{DynamicResource OrbGlint}" IsHitTestVisible="False"/>
                     <Border Name="Light" CornerRadius="28"/>

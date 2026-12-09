@@ -1,7 +1,7 @@
 // Copies the shared Recon themes into the app at a pinned tag, and writes the lock file the
 // drift test checks. Run on a computer that has the recon-theme repository:
 //
-//   node scripts/theme-sync.mjs ../recon-theme v0.4.0
+//   node scripts/theme-sync.mjs ../recon-theme v0.5.0
 //
 // The app reads the CSS itself, so there is nothing else to generate. Never edit the copy.
 import { execFileSync } from 'node:child_process';
@@ -22,7 +22,8 @@ const commit = git('rev-parse', `${tag}^{commit}`).trim();
 
 mkdirSync(target, { recursive: true });
 const files = {};
-for (const name of ['theme.css', 'themes.json']) {
+// crystal-colors.json and crystal.json are Crystal and the clearer buttons as numbers; the app cannot read the CSS for them.
+for (const name of ['theme.css', 'themes.json', 'crystal.json', 'crystal-colors.json']) {
   const text = git('show', `${commit}:theme/${name}`).replace(/\r\n/g, '\n');
   writeFileSync(join(target, name), text);
   files[name] = createHash('sha256').update(text).digest('hex');

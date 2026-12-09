@@ -7,6 +7,8 @@ public readonly record struct Rgba(byte R, byte G, byte B, double A = 1)
 {
     public static Rgba White { get; } = new(255, 255, 255);
 
+    public static Rgba Black { get; } = new(0, 0, 0);
+
     /// <summary>The near-black the finishes shade with.</summary>
     public static Rgba Shade { get; } = new(11, 11, 11);
 
@@ -46,6 +48,60 @@ public readonly record struct Rgba(byte R, byte G, byte B, double A = 1)
         var s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
         return 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
     }
+
+    // The a and b of OKLab.
+    private (double A, double B) Opponent()
+    {
+        var (r, g, b) = (Linear(R), Linear(G), Linear(B));
+        var l = Math.Cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        var m = Math.Cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        var s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        return (1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s);
+    }
+
+    /// <summary>How strong the colour is in OKLCH.</summary>
+    public double Chroma() => Opponent() is var (a, b) ? Math.Sqrt(a * a + b * b) : 0;
+
+    /// <summary>The hue of the colour in OKLCH, in degrees; 0 for a grey.</summary>
+    public double Hue() =>
+        Opponent() is var (a, b) && Math.Sqrt(a * a + b * b) >= 0.0005 ? (Math.Atan2(b, a) * 180 / Math.PI + 360) % 360 : 0;
+
+    /// <summary>
+    /// A colour from OKLCH, as recon-theme's scripts/crystal-values.mjs works it: the chroma is
+    /// brought down until a screen can show it.
+    /// </summary>
+    public static Rgba FromOklch(double lightness, double chroma, double hue)
+    {
+        for (var c = chroma; ; c -= 0.002)
+        {
+            var radians = hue * Math.PI / 180;
+            var a = Math.Max(0, c) * Math.Cos(radians);
+            var b = Math.Max(0, c) * Math.Sin(radians);
+            var l = Math.Pow(lightness + 0.3963377774 * a + 0.2158037573 * b, 3);
+            var m = Math.Pow(lightness - 0.1055613458 * a - 0.0638541728 * b, 3);
+            var s = Math.Pow(lightness - 0.0894841775 * a - 1.291485548 * b, 3);
+            double[] rgb =
+            [
+                4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+                -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+            ];
+            if (c <= 0 || rgb.All(v => v is >= -0.0005 and <= 1.0005))
+                return new Rgba(Channel(rgb[0]), Channel(rgb[1]), Channel(rgb[2]));
+        }
+
+        static byte Channel(double v)
+        {
+            v = Math.Clamp(v, 0, 1);
+            return (byte)Math.Round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.Pow(v, 1 / 2.4) - 0.055));
+        }
+    }
+
+    /// <summary>This colour mixed with another, in sRGB, as CSS color-mix does: <paramref name="share"/> of this one.</summary>
+    public Rgba Mix(double share, Rgba other) => new(
+        (byte)Math.Round(R * share + other.R * (1 - share)),
+        (byte)Math.Round(G * share + other.G * (1 - share)),
+        (byte)Math.Round(B * share + other.B * (1 - share)));
 
     /// <summary>#rgb, #rrggbb, #rrggbbaa, rgb(), rgba(), white, black or transparent.</summary>
     public static bool TryParse(string text, out Rgba colour)

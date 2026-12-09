@@ -13,7 +13,7 @@ public class ThemeTests
         using var theLock = JsonDocument.Parse(ReconThemes.Text("theme.lock"));
         var files = theLock.RootElement.GetProperty("files").EnumerateObject().ToList();
 
-        Assert.Equal(["theme.css", "themes.json"], files.Select(f => f.Name));
+        Assert.Equal(["theme.css", "themes.json", "crystal.json", "crystal-colors.json"], files.Select(f => f.Name));
         foreach (var file in files)
         {
             var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(ReconThemes.Text(file.Name))));
@@ -62,7 +62,7 @@ public class ThemeTests
                     let painted = own.Over(desk)
                     select surface.Sheen?.At(at).Over(painted) ?? painted).ToList();
                 Check(name, skin.BarText, behind);
-                Check(name + " button", skin.BarText,
+                Check(name + " button", skin.ButtonText,
                     behind.SelectMany(b => new[] { .3, .5, .7 }.Select(at => skin.Button.At(at).Over(b))).ToList());
                 Check(name + " chosen row", skin.BarText, behind.Select(b => skin.BarSelection.Over(b)).ToList());
             }
@@ -74,6 +74,63 @@ public class ThemeTests
             }
         }
         Assert.True(failures.Count == 0, $"{failures.Count} too faint:\n" + string.Join("\n", failures));
+    }
+
+    /// <summary>
+    /// recon-theme v0.5.0: a button differs from the bar behind it by at least 3:1, in every
+    /// theme and look, Solid included. A flat theme (High Contrast) keeps its own buttons.
+    /// </summary>
+    [Fact]
+    public void ButtonsStandApartFromTheirBar()
+    {
+        var failures = new List<string>();
+        foreach (var theme in ReconThemes.All.Where(t => !t.Flat))
+        foreach (var look in Enum.GetValues<Look>())
+        {
+            var skin = Skin.For(theme, look);
+            var depth = Depth.For(theme, skin, look);
+            var desks = Colours(skin.Desk ?? Fill.Solid(skin.Page)).Select(c => c.Over(skin.Page)).ToList();
+            foreach (var (name, bar) in new[] { ("top bar", depth.Menu), ("bottom bar", depth.Bar), ("playlist", depth.Side) })
+            {
+                var behind = (from desk in desks from at in new[] { .2, .35, .5, .65, .8 } select bar.At(at).Over(desk)).ToList();
+                var apart = new[] { .3, .5, .7 }.Min(at => behind.Min(b => Rgba.Contrast(skin.Button.At(at).Over(b), b)));
+                if (apart < 3) failures.Add($"{theme.Id} {look} {name}: {apart:F2}");
+            }
+        }
+        Assert.True(failures.Count == 0, $"{failures.Count} too close:\n" + string.Join("\n", failures));
+    }
+
+    [Fact]
+    public void CrystalIsTakenFromTheNumbersInTheTheme()
+    {
+        var theme = ReconThemes.Find("dark")!;
+        var set = Crystal.For(theme, dark: true)!;
+        var skin = Skin.For(theme, Look.Crystal);
+        var depth = Depth.For(theme, skin, Look.Crystal);
+
+        Assert.Equal(new Rgba(3, 17, 63, 0xc2 / 255.0), set.Bars.Tint);
+        Assert.Equal(7, set.Button.Rim.Count);
+        Assert.NotNull(depth.Finish);
+        Assert.Null(Depth.For(theme, Skin.For(theme, Look.Solid), Look.Solid).Finish);
+        // Facets lie across at 112 degrees, and the cut splits a bar across its middle.
+        Assert.Equal(112, Crystal.Facets(set.Bars).Angle);
+        Assert.Equal(set.Bars.CutShade, Crystal.Cut(set.Bars).Stops[2].Colour);
+        // High Contrast gets none of it.
+        Assert.Null(Crystal.For(ReconThemes.Find("contrast")!, dark: true));
+    }
+
+    [Fact]
+    public void ThePlayButtonKeepsItsIconReadable()
+    {
+        var failures = new List<string>();
+        foreach (var theme in ReconThemes.All.Where(t => !t.Flat))
+        foreach (var dark in new[] { true, false })
+        {
+            var (centre, ink, rim) = Crystal.Play(theme.Panel.Colour("accent"), dark);
+            if (Rgba.Contrast(ink, centre) < 4.5) failures.Add($"{theme.Id} dark={dark}: {Rgba.Contrast(ink, centre):F2}");
+            Assert.Equal(9, rim.Count);
+        }
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
     }
 
     /// <summary>The finish on top of the theme must not make anything harder to see.</summary>
