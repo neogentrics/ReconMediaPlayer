@@ -3,6 +3,11 @@
 All notable changes to Recon Media Player are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Sapphire, a fifth look**: Crystal in blue over any theme, with orange buttons and a blue chosen row, from the shared themes v0.5.0.
+
 ## [0.1.0-alpha.3] - 2026-12-09
 
 ### Added
