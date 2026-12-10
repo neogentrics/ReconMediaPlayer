@@ -1,7 +1,9 @@
 using Avalonia;
 using ReconMediaPlayer.App.Updates;
+using ReconMediaPlayer.Core.Suite;
 using ReconMediaPlayer.Core.Windows;
 using System;
+using System.Reflection;
 using Velopack;
 
 namespace ReconMediaPlayer.App;
@@ -18,9 +20,9 @@ internal class Program
         if (OperatingSystem.IsWindows())
         {
             installer
-                .OnAfterInstallFastCallback(_ => Offer(true))
-                .OnAfterUpdateFastCallback(_ => Offer(true))
-                .OnBeforeUninstallFastCallback(_ => Offer(false));
+                .OnAfterInstallFastCallback(_ => { Offer(true); Announce(); })
+                .OnAfterUpdateFastCallback(_ => { Offer(true); Announce(); })
+                .OnBeforeUninstallFastCallback(_ => { Offer(false); InstalledFile.Remove(InstalledFile.AppLinkFolder()); });
         }
         installer.Run();
 
@@ -37,7 +39,19 @@ internal class Program
             Offer(args[0] == "--register-open-with");
             return;
         }
+        Announce();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    // Tells the other Recon apps where this one is. Written at each start, so it follows a move.
+    private static void Announce()
+    {
+        var launch = InstalledFile.Launch(Environment.ProcessPath,
+            Environment.GetEnvironmentVariable("APPIMAGE"), Environment.GetEnvironmentVariable("APPDIR"));
+        if (launch is null) return;
+        var version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        // Without the commit that follows a "+".
+        InstalledFile.Write(InstalledFile.AppLinkFolder(), launch, version?.Split('+')[0] ?? "");
     }
 
     // In or out of Windows' "Open with" list.
