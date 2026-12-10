@@ -369,6 +369,32 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaTheory]
+    [InlineData("broken.mp3", "noise")]
+    [InlineData("broken.mp4", "noise")]
+    [InlineData("broken.mp4", "empty")]
+    [InlineData("broken.avi", "words")]
+    [InlineData("broken.mp4", "cut short")]
+    public async Task ABrokenFileInTheMiddleOfAQueueIsSkippedWithAMessage(string name, string kind)
+    {
+        MediaFactory.WriteWav(Path.Combine(_folder, "a first.wav"), seconds: 1);
+        MediaFactory.WriteWav(Path.Combine(_folder, "c last.wav"), seconds: 30);
+        var junk = new byte[4096];
+        new Random(1).NextBytes(junk);
+        if (kind == "words") junk = "This is not a film."u8.ToArray();
+        if (kind == "empty") junk = [];
+        // The start of an MP4 and nothing else.
+        if (kind == "cut short") junk = [0, 0, 0, 24, .. "ftypisom"u8, 0, 0, 2, 0, .. "isomiso2"u8];
+        File.WriteAllBytes(Path.Combine(_folder, "b " + name), junk);
+        var window = Open();
+
+        window.Model.Open([_folder]);
+
+        await Until(() => window.Model.Title == "c last" && window.Model.PositionSeconds > 0.5);
+        Assert.Equal($"Can't play b {name}.", window.Model.Message);
+        window.Close();
+    }
+
+    [AvaloniaTheory]
     [InlineData(1)]
     [InlineData(2)]
     public async Task BrokenFilesOnRepeatDoNotGoRoundForEver(int repeat)

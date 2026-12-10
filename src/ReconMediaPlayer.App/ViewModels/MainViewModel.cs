@@ -467,15 +467,13 @@ public partial class MainViewModel : ObservableObject
         IsPlaying = Engine.State == PlayerState.Playing;
         switch (Engine.State)
         {
-            case PlayerState.Ended when !_over:
+            // A broken file can "end" like a good one, without ever having had a length.
+            case PlayerState.Ended when !_over && Engine.HasLength:
                 _over = true;
-                // Stop if the whole queue "ended" without one readable file, or repeat
-                // would go round broken files for ever.
-                if (Engine.HasLength) _failures = 0;
-                else if (++_failures >= Queue.Items.Count) break;
+                _failures = 0;
                 PlayItem(Queue.Next(finished: true));
                 break;
-            case PlayerState.Failed when !_over:
+            case PlayerState.Ended or PlayerState.Failed when !_over:
                 _over = true;
                 MoveOn($"Can't play {Path.GetFileName(Engine.Path)}.");
                 break;
