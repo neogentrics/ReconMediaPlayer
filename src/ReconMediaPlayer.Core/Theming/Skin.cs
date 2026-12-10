@@ -10,7 +10,8 @@ public enum Look
     Solid,
     Metallic,
     Glass,
-    Crystal
+    Crystal,
+    Sapphire
 }
 
 /// <summary>A surface: its own colour or gradient, and the finish painted over it.</summary>
@@ -62,7 +63,7 @@ public sealed record Skin(
         var button = Fill.Solid(panel.Colour("btn-hover"));
         var border = panel.Colour("rule-strong", "chrome-border");
         var buttonText = text;
-        var colours = theme.Flat ? null : Crystal.For(theme, panel.Dark);
+        var colours = theme.Flat ? null : Crystal.For(theme, panel.Dark, look == Look.Sapphire);
 
         Rgba Light(double a, double min, double max) => Rgba.White.WithAlpha(Math.Clamp(a, min, max));
         Rgba Dark(double a, double min, double max) => Rgba.Shade.WithAlpha(Math.Clamp(a, min, max));
@@ -90,7 +91,7 @@ public sealed record Skin(
             border = panel.Colour("chrome-border").WithAlpha(.6);
         }
 
-        else if (look == Look.Crystal && colours is not null)
+        else if (look is Look.Crystal or Look.Sapphire && colours is not null)
         {
             // Cut and bright: its layers over the theme's own fill. Nothing is see-through.
             bar = new Surface(Tinted(bar.Base, colours.Bars.Tint), Crystal.Cut(colours.Bars));
@@ -110,7 +111,7 @@ public sealed record Skin(
             button = look switch
             {
                 Look.Solid => Fill.Solid(fill),
-                Look.Crystal => Down((shine.Over(fill), 0), (shine.Over(fill), .49), (shade.Over(fill), .5), (shade.Over(fill), 1)),
+                Look.Crystal or Look.Sapphire => Down((shine.Over(fill), 0), (shine.Over(fill), .49), (shade.Over(fill), .5), (shade.Over(fill), 1)),
                 _ => Down((shine.Over(fill), 0), (fill, .45), (shade.Over(fill), 1))
             };
             buttonText = colours.Button.Ink;

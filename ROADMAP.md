@@ -96,7 +96,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | Feature | Size | Details |
 |---|:-:|---|
 | ✅ Buttons that stand apart | S | Every button takes the shared colour from across the colour wheel and is easy to tell from what is behind it, in every theme and look, to the shared contrast figures (a test checks 3:1 against the bar). The play button keeps the accent. High Contrast keeps its own. |
-| ✅ The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared numbers (`crystal-colors.json`, `crystal.json`): slanted facets over a cut bar, a bright edge and glow, round buttons with a faceted rim and a play button in the accent. High Contrast stays flat. Not carried over yet: the blue Sapphire version, the tab layer, the Settings window's own facets, and the wells round text boxes. |
+| ✅ The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared numbers (`crystal-colors.json`, `crystal.json`): slanted facets over a cut bar, a bright edge and glow, round buttons with a faceted rim and a play button in the accent. High Contrast stays flat. Sapphire, the blue version with orange buttons, is a fifth look. Not carried over yet: the tab layer, the Settings window's own facets, and the wells round text boxes. |
 | ✅ Library bottom bar lined up | S | The cover, the play controls and the speed and volume controls now sit on one line, with the seek bar under the play controls. |
 
 **Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.
