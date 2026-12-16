@@ -187,6 +187,36 @@ public class ThemeTests
     }
 
     [Fact]
+    public void TheLooksAreNamedAsInEveryReconApp()
+    {
+        Assert.Equal(
+            ["Solid", "Metallic", "Glass", "Crystal", "Sapphire", "Neon Glow", "Matte", "Retro CRT", "Holographic", "Carbon"],
+            Enum.GetValues<Look>().Select(look => look.Label()));
+    }
+
+    /// <summary>A pattern or a wash lies on top of the bar's fill, so words are checked on each of its colours too.</summary>
+    [Fact]
+    public void WordsCanBeReadOnEveryColourOfTheNewLooks()
+    {
+        var failures = new List<string>();
+        foreach (var theme in ReconThemes.All.Where(t => !t.Flat))
+        foreach (var look in Enum.GetValues<Look>().Where(Finishes.Has))
+        {
+            var skin = Skin.For(theme, look);
+            var depth = Depth.For(theme, skin, look);
+            Assert.NotNull(depth.Layer);
+            foreach (var (name, fill, layer) in new[] { ("bar", depth.Bar, depth.Layer!), ("playlist", depth.Side, depth.SideLayer!) })
+            foreach (var over in layer.Over())
+            {
+                var on = over.Over(fill.At(.5).Over(skin.Page));
+                var contrast = Rgba.Contrast(skin.BarText.Over(on), on);
+                if (contrast < 4.5) failures.Add($"{theme.Id} {look} {name}: {contrast:F2}");
+            }
+        }
+        Assert.True(failures.Count == 0, $"{failures.Count} too faint:\n" + string.Join("\n", failures));
+    }
+
+    [Fact]
     public void HighContrastStaysFlat()
     {
         var theme = ReconThemes.Find("contrast")!;

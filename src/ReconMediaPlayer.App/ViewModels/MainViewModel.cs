@@ -50,7 +50,7 @@ public partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<ThemeChoice> ThemeChoices { get; }
 
-    public IReadOnlyList<string> LookChoices { get; } = Enum.GetNames<Look>();
+    public IReadOnlyList<string> LookChoices { get; } = Enum.GetValues<Look>().Select(look => look.Label()).ToList();
 
     public IReadOnlyList<string> LayoutChoices { get; } = Enum.GetNames<PlayerLayout>();
 

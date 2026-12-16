@@ -37,7 +37,9 @@ public sealed record Depth(
     Rgba ScreenSoft,
     Rgba ScreenAccent,
     Rgba Groove,
-    CrystalFinish? Finish = null)
+    CrystalFinish? Finish = null,
+    LookLayer? Layer = null,
+    LookLayer? SideLayer = null)
 {
     /// <summary>How far out from the orb's light its own colour is reached, from 0 to 1.</summary>
     public const double OrbMiddleAt = 0.5;
@@ -162,12 +164,32 @@ public sealed record Depth(
             crystal = new CrystalFinish(k, barFacets, sideFacets, playRim, playCentre);
         }
 
+        LookLayer? barLayer = null, sideLayer = null;
+        if (Finishes.Has(look))
+        {
+            var layer = Finishes.For(theme, look, dark);
+            (Fill, LookLayer) Laid(Rgba under, double[] places)
+            {
+                foreach (var strength in new[] { 1, 0.75, 0.5, 0.25, 0 })
+                {
+                    var weak = layer.At(strength);
+                    var tinted = weak.Tint.Over(under);
+                    var shown = weak.Over().Select(over => over.Over(tinted)).ToList();
+                    if (shown.All(on => Rgba.Contrast(words, on) >= 4.5)) return (Fill.Solid(tinted), weak);
+                }
+                return (Fill.Solid(under), layer.At(0));
+            }
+            (bar, barLayer) = Laid(chrome, WhereWordsSit);
+            (panel, sideLayer) = Laid(side, [0, .2, .4, .6, .8, 1]);
+            menu = bar;
+        }
+
         var pickedFill = Down((Light(picked, .14), 0), (picked, .49), (Shaded(picked, .24), .5), (Shaded(picked, .06), 1));
         if (new[] { .2, .35, .49, .5, .65, .8 }.Any(at => Rgba.Contrast(pickedText, pickedFill.At(at)) < 4.5)) pickedFill = Fill.Solid(picked);
 
         return new Depth(
             false,
-            look == Look.Glass ? 0 : look == Look.Metallic ? 0.09 : 0.05,
+            look == Look.Glass || Finishes.Has(look) ? 0 : look == Look.Metallic ? 0.09 : 0.05,
             bar,
             menu,
             panel,
@@ -189,7 +211,9 @@ public sealed record Depth(
             screenSoft,
             gold,
             dark ? Shaded(chrome, .70) : Shaded(chrome, .28),
-            crystal);
+            crystal,
+            barLayer,
+            sideLayer);
     }
 
     // A fill with each of its colours put over a solid colour, made weaker by a share.
