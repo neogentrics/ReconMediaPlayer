@@ -114,7 +114,7 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 | Hardware video decoding | M | On by default where the system supports it, with a switch to turn it off if a computer misbehaves. |
 | Open a web address | S | Paste a link to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background. |
 | Installed file | S | Writes `installed/recon-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
-| Crash-safe | S | If a file breaks the player, the app says which file and carries on with the next one. |
+| ✅ Crash-safe | S | If a file can't be played, damaged ones included, the app says which file and carries on with the next one. |
 
 **Test:** the alpha's tests on all three systems; install on a clean machine, update from the installed alpha to this one, with no reinstall and without losing the queue; a broken file in the middle of a queue is skipped with a message.
 
