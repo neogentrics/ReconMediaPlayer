@@ -16,6 +16,7 @@ $install = Join-Path $env:LOCALAPPDATA $id
 $exe = Join-Path $install 'current\ReconMediaPlayer.exe'
 $settings = Join-Path $env:APPDATA 'ReconMediaPlayer\settings.json'
 $offer = 'HKCU:\Software\Classes\.mp3\OpenWithProgids'
+$found = Join-Path $env:APPDATA 'Recon Towers\app-link\installed\recon-media-player.json'
 
 function Pack([string] $version) {
   & "$PSScriptRoot/pack.ps1" -Publish $Publish -Version $version -Output $feed
@@ -45,6 +46,13 @@ function Update([string] $expected) {
 
 function Offered { (Test-Path $offer) -and ((Get-Item $offer).Property -contains 'ReconMediaPlayer.Audio') }
 
+# The file the other Recon apps look for, saying where this one is.
+function Announced {
+  if (-not (Test-Path $found)) { return $false }
+  try { $said = Get-Content $found -Raw | ConvertFrom-Json } catch { return $false }
+  return $said.id -eq 'recon-media-player' -and $said.protocol -eq 1 -and $said.version -and $said.launch -eq $exe
+}
+
 function QueueKept {
   $saved = Get-Content $settings -Raw | ConvertFrom-Json
   if ($saved.Queue.Items[0].Title -ne 'Kept through updates' -or $saved.Volume -ne 37) {
@@ -60,6 +68,7 @@ Write-Host "== Install $First"
 Start-Process (Join-Path $feed "$id-win-Setup.exe") -ArgumentList '--silent' -Wait
 WaitFor { (Installed) -eq $First -and (Test-Path $exe) } 'the install'
 WaitFor { Offered } 'the Open With entry'
+WaitFor { Announced } 'the installed file'
 # The installer may start the app itself.
 Start-Sleep -Seconds 5
 Get-Process ReconMediaPlayer -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -133,10 +142,12 @@ Start-Process $exe -ArgumentList '--update' -Wait
 Start-Sleep -Seconds 15
 if ((Installed) -ne '1.0.0') { throw "A test build was installed over a normal release: $(Installed)" }
 if (-not (Offered)) { throw 'The Open With entry was lost in updating' }
+if (-not (Announced)) { throw 'The installed file is missing or wrong after updating' }
 
 Write-Host '== Uninstall'
 Start-Process (Join-Path $install 'Update.exe') -ArgumentList 'uninstall', '--silent' -Wait
 WaitFor { -not (Test-Path $exe) } 'the uninstall'
 if (Offered) { throw 'The Open With entry was left behind' }
+if (Test-Path $found) { throw 'The installed file was left behind' }
 QueueKept
 Write-Host 'Installer and updates: all good.'
