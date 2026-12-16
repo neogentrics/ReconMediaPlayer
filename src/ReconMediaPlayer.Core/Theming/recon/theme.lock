@@ -1,6 +1,6 @@
 {
-  "tag": "v0.5.0",
-  "commit": "ad57c8345bba7be4ec5cbf0946d15f3332a29aec",
+  "tag": "v0.6.0",
+  "commit": "d343715ae4045fe76255c58120c0003af083761e",
   "files": {
     "theme.css": "d7fa0046e75833279f17d71687d9cea620ad99527d1a6e41ecf5c2121498f661",
     "themes.json": "46b80aa14e10a27752c83af77f8ccd51db18e1519f4e57719366977f732be9e0",
