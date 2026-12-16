@@ -16,7 +16,7 @@ public sealed record ButtonColour(Rgba Fill, Rgba Ink, IReadOnlyList<Rgba> Rim);
 /// read from its crystal-colors.json: the Crystal layers, and the colour buttons now take in
 /// every look. A theme that asks to be flat has none.
 /// </summary>
-public sealed record CrystalSet(CrystalLayer Bars, CrystalLayer Tabs, CrystalLayer Side, CrystalLayer Panels, ButtonColour Button);
+public sealed record CrystalSet(CrystalLayer Bars, CrystalLayer Tabs, CrystalLayer Side, CrystalLayer Panels, ButtonColour Button, ButtonColour? Selected = null);
 
 /// <summary>Crystal's shapes, from recon-theme's crystal.json.</summary>
 public static class Crystal
@@ -38,12 +38,19 @@ public static class Crystal
     private static readonly Lazy<JsonElement> Shapes = new(() => JsonDocument.Parse(ReconThemes.Text("crystal.json")).RootElement);
 
     /// <summary>The theme's colours for a surface with light text (dark) or dark text; null for a flat theme.</summary>
-    public static CrystalSet? For(Theme theme, bool dark)
+    public static CrystalSet? For(Theme theme, bool dark, bool sapphire = false)
     {
+        // Sapphire is blue over every theme, with orange buttons; a flat theme has neither.
         if (!Colours.Value.GetProperty("themes").TryGetProperty(theme.Id, out var themed)) return null;
+        if (sapphire) themed = Colours.Value.GetProperty("sapphire");
         var kind = themed.GetProperty(dark ? "dark" : "light");
-        return new CrystalSet(Layer(kind, "bars"), Layer(kind, "tabs"), Layer(kind, "side"), Layer(kind, "panels"), Button(kind.GetProperty("button")));
+        var selected = sapphire && themed.TryGetProperty("selected", out var chosen)
+            ? new ButtonColour(Hex(chosen.GetProperty("fill").GetString()!), Hex(chosen.GetProperty("ink").GetString()!), [])
+            : null;
+        return new CrystalSet(Layer(kind, "bars"), Layer(kind, "tabs"), Layer(kind, "side"), Layer(kind, "panels"), Button(kind.GetProperty("button")), selected);
     }
+
+    private static Rgba Hex(string text) => Rgba.TryParse(text, out var c) ? c : Rgba.Clear;
 
     /// <summary>The slanted facets of light, over the cut, the cut, and so on, as one fill.</summary>
     public static Fill Facets(CrystalLayer layer) => Stops("facets", layer);

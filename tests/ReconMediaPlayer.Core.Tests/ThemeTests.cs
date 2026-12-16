@@ -120,6 +120,24 @@ public class ThemeTests
     }
 
     [Fact]
+    public void SapphireIsBlueOverEveryThemeWithOrangeButtons()
+    {
+        foreach (var name in new[] { "dark", "light", "evergreen", "scarlet" })
+        {
+            var theme = ReconThemes.Find(name)!;
+            var sapphire = Skin.For(theme, Look.Sapphire);
+            var crystal = Skin.For(theme, Look.Crystal);
+
+            Assert.NotNull(sapphire.Colours!.Selected);
+            Assert.Equal(sapphire.Colours.Button.Fill, Crystal.For(ReconThemes.Find("blue")!, theme.Panel.Dark, sapphire: true)!.Button.Fill);
+            Assert.True(sapphire.Colours.Button.Fill.R > sapphire.Colours.Button.Fill.B); // orange, not blue
+            Assert.NotEqual(crystal.Bar, sapphire.Bar);
+            Assert.Equal(Rgba.White, Depth.For(theme, sapphire, Look.Sapphire).PickedText); // white words on its blue
+        }
+        Assert.Null(Crystal.For(ReconThemes.Find("contrast")!, dark: true, sapphire: true));
+    }
+
+    [Fact]
     public void ThePlayButtonKeepsItsIconReadable()
     {
         var failures = new List<string>();
