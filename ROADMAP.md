@@ -96,7 +96,7 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 | Feature | Size | Details |
 |---|:-:|---|
 | ✅ Buttons that stand apart | S | Every button takes the shared colour from across the colour wheel and is easy to tell from what is behind it, in every theme and look, to the shared contrast figures (a test checks 3:1 against the bar). The play button keeps the accent. High Contrast keeps its own. |
-| ✅ The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared numbers (`crystal-colors.json`, `crystal.json`): slanted facets over a cut bar, a bright edge and glow, round buttons with a faceted rim and a play button in the accent. High Contrast stays flat. Not carried over yet: the blue Sapphire version, the tab layer, the Settings window's own facets, and the wells round text boxes. |
+| ✅ The Crystal look | M | A fourth look beside Solid, Metallic and Glass, from the shared numbers (`crystal-colors.json`, `crystal.json`): slanted facets over a cut bar, a bright edge and glow, round buttons with a faceted rim and a play button in the accent. High Contrast stays flat. Sapphire, the blue version with orange buttons, is a fifth look. Not carried over yet: the tab layer, the Settings window's own facets, and the wells round text boxes. |
 | ✅ Library bottom bar lined up | S | The cover, the play controls and the speed and volume controls now sit on one line, with the seek bar under the play controls. |
 
 **Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.
@@ -114,7 +114,7 @@ The alpha, finished. Everything the suite promises of every app, on all three sy
 | Hardware video decoding | M | On by default where the system supports it, with a switch to turn it off if a computer misbehaves. |
 | Open a web address | S | Paste a link to a video, audio file or radio stream and play it. Only when the person does it: nothing is fetched in the background. |
 | ✅ Installed file | S | Writes `installed/recon-media-player.json` in the App Link folder so the other apps can find it. App Link itself stays off until v1.7. |
-| Crash-safe | S | If a file breaks the player, the app says which file and carries on with the next one. |
+| ✅ Crash-safe | S | If a file can't be played, damaged ones included, the app says which file and carries on with the next one. |
 
 **Test:** the alpha's tests on all three systems; install on a clean machine, update from the installed alpha to this one, with no reinstall and without losing the queue; a broken file in the middle of a queue is skipped with a message.
 

@@ -132,8 +132,10 @@ public sealed record Depth(
 
         CrystalFinish? crystal = null;
         var orbCentre = accent;
-        if (look == Look.Crystal && skin.Colours is { } k)
+        if (look is Look.Crystal or Look.Sapphire && skin.Colours is { } k)
         {
+            // Sapphire's chosen row is its own blue, with white words.
+            if (k.Selected is { } chosen) (picked, pickedText) = (chosen.Fill, chosen.Ink);
             // Cut and bright. Each layer is made as strong as its words allow, facets included.
             (Fill Made, Fill Facets) Strongest(CrystalLayer layer, Func<Fill> cut, Rgba under, double[] places)
             {
