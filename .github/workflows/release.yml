@@ -13,7 +13,54 @@ concurrency:
   group: release
 
 jobs:
+  # The Mac and Linux files first: if either can't be made, nothing is released.
+  unix:
+    strategy:
+      matrix:
+        os: [ macos-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Check this can be released
+      id: check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: bash scripts/check-release.sh
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    - name: VLC (Linux)
+      if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y libvlc5 vlc-plugin-base xvfb
+
+    - name: VLC (Mac)
+      if: runner.os == 'macOS'
+      run: brew install --cask vlc
+
+    - name: Pack it and open it
+      shell: bash
+      env:
+        VERSION: ${{ steps.check.outputs.version }}
+      run: |
+        run=()
+        if [ "$RUNNER_OS" = "Linux" ]; then run=(xvfb-run -a); fi
+        ${run[@]+"${run[@]}"} bash scripts/pack-unix.sh "$VERSION" download
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: download-${{ matrix.os }}
+        path: download/
+
   release:
+    needs: unix
     runs-on: windows-latest
 
     steps:
@@ -60,6 +107,21 @@ jobs:
       env:
         VERSION: ${{ steps.check.outputs.version }}
       run: ./scripts/pack.ps1 -Publish publish -Version $env:VERSION -Output release -ReleaseNotes "docs/release-notes/v$env:VERSION.md"
+
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: download-*
+        path: release
+        merge-multiple: true
+
+    - name: Checksum of the portable file
+      shell: bash
+      run: |
+        cd release
+        zip=ReconTowers.ReconMediaPlayer-win-Portable.zip
+        test -f "$zip"
+        sha256sum "$zip" | sed 's/ \*/  /' > "$zip.sha256"
+        cat "$zip.sha256"
 
     - name: Publish the release
       shell: bash

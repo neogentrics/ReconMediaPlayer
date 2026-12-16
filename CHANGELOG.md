@@ -5,8 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0-alpha.4] - 2026-12-15
+
 ### Added
-- **Sapphire, a fifth look**: Crystal in blue over any theme, with orange buttons and a blue chosen row, from the shared themes v0.5.0.
+- **Sapphire, a fifth look**: Crystal in blue over any theme, with orange buttons and a blue chosen row.
+- **Five more looks**, from the shared themes v0.6.0: Neon Glow, Matte, Retro CRT, Holographic and Carbon.
+- **Mac and Linux downloads** (Apple silicon zip, 64-bit tar.gz), using the VLC already on the computer. When a newer version is out they offer the download page.
+- **The portable Windows zip** has a `.sha256` beside it, and a portable copy says so in Settings.
+- **The other Recon apps can find the player**, through the installed file in the App Link folder.
+
+### Fixed
+- **A file that can't be played** is named, and the queue carries on with the next one.
 
 ## [0.1.0-alpha.3] - 2026-12-09
 

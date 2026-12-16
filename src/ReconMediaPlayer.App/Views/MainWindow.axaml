@@ -358,7 +358,7 @@
                 BoxShadow="0 6 20 0 #60000000" AutomationProperties.LiveSetting="Polite">
             <WrapPanel ItemSpacing="10" LineSpacing="8">
                 <TextBlock Name="UpdateText" Text="{Binding ReadyText}" VerticalAlignment="Center"/>
-                <Button Name="RestartButton" Content="Restart to update" AutomationProperties.Name="Restart to update"/>
+                <Button Name="RestartButton" Content="{Binding UpdateAction}" AutomationProperties.Name="{Binding UpdateAction}"/>
                 <Button Name="LaterButton" Content="Later" AutomationProperties.Name="Update later" Command="{Binding LaterCommand}"/>
             </WrapPanel>
         </Border>

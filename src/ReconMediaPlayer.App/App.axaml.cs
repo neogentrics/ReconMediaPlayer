@@ -22,7 +22,7 @@ public partial class App : Application
             // Files and folders given on the command line, as "Open with" does.
             var args = desktop.Args ?? [];
             var window = new MainWindow(new PlayerEngine(), SessionStore.Default(), restoreQueue: args.Length == 0,
-                updater: new Updater(Program.TestFeed));
+                updater: LooseUpdater.ForThisCopy() ?? (IUpdater)new Updater(Program.TestFeed));
             if (args.Length > 0) window.Opened += (_, _) => window.Model.Open(args);
             desktop.MainWindow = window;
         }

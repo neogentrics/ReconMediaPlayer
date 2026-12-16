@@ -39,7 +39,7 @@ public static class InstalledFile
         if (!string.IsNullOrEmpty(appImage) && !string.IsNullOrEmpty(appDir)
             && program.StartsWith(appDir.TrimEnd('/') + "/", StringComparison.Ordinal))
             return appImage;
-        var bundle = program.IndexOf(".app/Contents/MacOS/", StringComparison.Ordinal);
+        var bundle = program.IndexOf(".app/Contents/", StringComparison.Ordinal);
         return bundle < 0 ? program : program[..(bundle + ".app".Length)];
     }
 

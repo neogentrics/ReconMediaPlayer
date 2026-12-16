@@ -11,6 +11,12 @@ public interface IUpdater
     /// <summary>The installed version, or null for a copy that doesn't update itself.</summary>
     string? Version { get; }
 
+    /// <summary>A copy unpacked from the portable zip, with no installer behind it.</summary>
+    bool Portable => false;
+
+    /// <summary>A copy that can't replace itself: the notice opens the download page instead.</summary>
+    bool ByHand => false;
+
     /// <summary>Looks for a newer version and downloads it. Its number once ready, else null.</summary>
     Task<string?> FetchAsync();
 
@@ -40,6 +46,7 @@ public sealed class Updater : IUpdater
             var installed = new UpdateManager(new SimpleFileSource(new DirectoryInfo(AppContext.BaseDirectory)));
             if (!installed.IsInstalled || installed.CurrentVersion is not { } version) return;
             Version = version.ToString();
+            Portable = installed.IsPortable;
             _manager = new UpdateManager(new ForThisBuild(SourceFor(testFeed, version.IsPrerelease), version.IsPrerelease));
         }
         catch (Exception)
@@ -49,6 +56,8 @@ public sealed class Updater : IUpdater
     }
 
     public string? Version { get; }
+
+    public bool Portable { get; }
 
     private static IUpdateSource SourceFor(string? testFeed, bool testBuild)
     {

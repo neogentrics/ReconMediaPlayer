@@ -5,7 +5,7 @@
 <br>
 
 [![Build](https://img.shields.io/github/actions/workflow/status/neogentrics/ReconMediaPlayer/build.yml?branch=main&style=for-the-badge&label=build&labelColor=150e22)](https://github.com/neogentrics/ReconMediaPlayer/actions/workflows/build.yml)
-[![Status](https://img.shields.io/badge/status-third%20alpha%20out-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-fourth%20alpha%20out-9b1c31?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Platforms](https://img.shields.io/badge/windows%20%7C%20macOS%20%7C%20linux-b79cff?style=for-the-badge&labelColor=150e22)](ROADMAP.md)
 [![Price](https://img.shields.io/badge/price-free-f2b417?style=for-the-badge&labelColor=150e22)](LICENSE)
 
@@ -22,8 +22,8 @@ Recon Media Player is a **Recon**-branded extra app from the Recon Towers Dev De
 of the writing and publishing apps (RT Markdown Reader, RT Story Tracker, RT Author Desk, RT Press and RT Audio Studio), but
 it is a good place to *listen* to what they make, such as an audiobook from RT Audio Studio.
 
-> **Status: the third alpha is out, as a test build for Windows.**
-> [Download 0.1.0-alpha.3](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.3). It plays sound and video with a
+> **Status: the fourth alpha is out, as a test build for Windows, Mac (Apple silicon) and Linux.**
+> [Download 0.1.0-alpha.4](https://github.com/neogentrics/ReconMediaPlayer/releases/tag/v0.1.0-alpha.4). It plays sound and video with a
 > queue, subtitles, covers and names, the shared themes, and a Windows installer that updates itself. The rest of the
 > [plan](ROADMAP.md) is still to come, and nothing here is a promise of a date.
 
@@ -71,7 +71,7 @@ For people working on the code. You need the .NET 10 SDK. From the repository fo
 dotnet run --project src/ReconMediaPlayer.App/ReconMediaPlayer.App.csproj
 ```
 
-It plays sound and video files. On Linux you need VLC's libraries installed (`libvlc-dev` and `vlc-plugin-base` on Ubuntu); on Windows the engine comes with the build.
+It plays sound and video files. On Linux you need VLC's libraries installed (`libvlc5` and `vlc-plugin-base` on Ubuntu; the tests also want `libvlc-dev`); on Windows the engine comes with the build.
 
 ## Help, security and licence
 

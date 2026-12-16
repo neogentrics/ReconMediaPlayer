@@ -373,7 +373,26 @@ public sealed class PlayerEngine : IDisposable
         // Windows finds the engine shipped beside the app and Linux the system's own.
         // RMP_LIBVLC_DIR points elsewhere, which the Mac build needs for now.
         var folder = Environment.GetEnvironmentVariable("RMP_LIBVLC_DIR");
+        if (OperatingSystem.IsLinux()) FindSystemVlc();
         LibVLCSharp.Shared.Core.Initialize(string.IsNullOrEmpty(folder) ? null : folder);
+    }
+
+    private static int _lookingForVlc;
+
+    // A distribution's VLC brings libvlc.so.5. The unnumbered name only comes with the
+    // developer package, which nobody who just wants to play a song has.
+    private static void FindSystemVlc()
+    {
+        if (Interlocked.Exchange(ref _lookingForVlc, 1) != 0) return;
+        try
+        {
+            NativeLibrary.SetDllImportResolver(typeof(LibVLC).Assembly, (name, _, _) =>
+                name is "libvlc" or "libvlc.so" && NativeLibrary.TryLoad("libvlc.so.5", out var found) ? found : IntPtr.Zero);
+        }
+        catch (InvalidOperationException)
+        {
+            // The assembly already has a way of finding it.
+        }
     }
 
     private uint SetFormat(ref IntPtr opaque, IntPtr chroma, ref uint width, ref uint height, ref uint pitches, ref uint lines)

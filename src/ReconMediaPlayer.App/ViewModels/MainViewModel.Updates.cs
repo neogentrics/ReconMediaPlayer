@@ -14,19 +14,25 @@ public partial class MainViewModel
     public IUpdater? Updater { get; set; }
 
     public string VersionText => Updater?.Version is { } version
-        ? $"Version {version}"
+        ? Updater.Portable ? $"Version {version}, portable copy"
+          : Updater.ByHand ? $"Version {version}. New versions are downloaded by hand."
+          : $"Version {version}"
         : "This copy doesn't update itself.";
 
     [ObservableProperty] private bool _checkUpdates = true;
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ReadyText), nameof(RestartText))]
+    [NotifyPropertyChangedFor(nameof(ReadyText), nameof(RestartText), nameof(UpdateAction))]
     private string? _readyVersion;
     [ObservableProperty] private bool _showUpdateCard;
     [ObservableProperty] private bool _updatePutOff;
 
-    public string ReadyText => $"Version {ReadyVersion} is ready to install.";
+    private bool ByHand => Updater?.ByHand == true;
 
-    public string RestartText => $"Restart to update ({ReadyVersion})";
+    public string ReadyText => ByHand ? $"Version {ReadyVersion} is out." : $"Version {ReadyVersion} is ready to install.";
+
+    public string RestartText => ByHand ? $"Get version {ReadyVersion}" : $"Restart to update ({ReadyVersion})";
+
+    public string UpdateAction => ByHand ? "Open the download page" : "Restart to update";
 
     /// <param name="asked">The person chose "Check for updates", so say what came of it.</param>
     public async Task LookForUpdate(bool asked)
