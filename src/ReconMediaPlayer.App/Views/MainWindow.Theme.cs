@@ -72,6 +72,17 @@ public partial class MainWindow
             SideBar.BoxShadow = BoxShadows.Parse($"inset -1 0 0 0 {Hex(k.Side.UnderEdge)}, 3 0 12 0 {Hex(k.Side.Glow)}");
         }
 
+        if (depth is { Layer: { } barLook, SideLayer: { } sideLook })
+        {
+            TopSheen.Tag = ControlsSheen.Tag = barLook.Wash;
+            QueueSheen.Tag = SideSheen.Tag = sideLook.Wash;
+            TopSheen.Background = ControlsSheen.Background = Pattern(barLook);
+            QueueSheen.Background = SideSheen.Background = Pattern(sideLook);
+            foreach (var sheen in new[] { TopSheen, ControlsSheen, QueueSheen, SideSheen }) Facet(sheen);
+            TopBar.BoxShadow = Controls.BoxShadow = BoxShadows.Parse(barLook.BarShadow);
+            QueuePanel.BoxShadow = SideBar.BoxShadow = BoxShadows.Parse(sideLook.SideShadow);
+        }
+
         // Pop-ups opened from a bar need a solid background of the bar's kind.
         var solid = Brush(skin.Bar.Base.At(0).Over(skin.Page).Over(skin.Page));
         foreach (var panel in new[] { TopBar, Controls, QueuePanel, SideBar })
@@ -101,6 +112,7 @@ public partial class MainWindow
         Resources["RoundShadow"] = crystal is null
             ? Shadows(flat, "inset 0 1 1 0 #A6FFFFFF, inset 0 -2 3 0 #73000000, 0 3 6 0 #A6000000")
             : BoxShadows.Parse($"0 0 10 0 {Hex(crystal.Colours.Bars.Glow)}, 0 3 6 0 #73000000");
+        if (depth.Layer is { } shaped) Resources["RoundShadow"] = BoxShadows.Parse(shaped.ButtonShadow);
         Resources["PickedFill"] = Brush(depth.Picked);
         Resources["PickedText"] = Brush(depth.PickedText);
         Resources["PickedShadow"] = Shadows(flat, "inset 0 1 0 0 #66FFFFFF, 0 2 5 0 #80000000");
@@ -139,6 +151,13 @@ public partial class MainWindow
             Palette.Background = Brush(panels.Panels.Tint.WithAlpha(panels.Panels.Tint.A * Crystal.PanelStrength).Over(skin.Page));
             Palette.BorderBrush = Brush(panels.Panels.Rim);
             Palette.BoxShadow = BoxShadows.Parse($"inset 0 1 0 0 {Hex(panels.Panels.Edge)}, 0 0 18 0 {Hex(panels.Panels.Glow)}");
+        }
+        if (depth.Layer is not null)
+        {
+            // Dialogs and pop-ups take the look's edge, in the page's own light or dark.
+            var page = Finishes.For(CurrentTheme, look, skin.PageDark);
+            Palette.BorderBrush = Brush(page.Edge);
+            Palette.Background = Brush(page.Tint.WithAlpha(page.Tint.A * 0.4).Over(skin.Page));
         }
         // Buttons lying on the dark glass of the screen.
         var glassButton = Brush(Rgba.White.WithAlpha(0.14));
@@ -218,6 +237,40 @@ public partial class MainWindow
     private static string Hex(Rgba c) => $"#{(byte)Math.Round(c.A * 255):X2}{c.R:X2}{c.G:X2}{c.B:X2}";
 
     private static Fill Down(Rgba top, Rgba bottom) => new(180, [new Stop(top, 0), new Stop(bottom, 1)]);
+
+    // Retro CRT's scanlines and Carbon's weave, at the sizes recon-theme draws them.
+    private static IBrush? Pattern(LookLayer layer)
+    {
+        LinearGradientBrush Lines(Rgba colour, double x, double y, double from, double to) => new()
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Absolute),
+            EndPoint = new RelativePoint(x, y, RelativeUnit.Absolute),
+            SpreadMethod = GradientSpreadMethod.Repeat,
+            GradientStops =
+            {
+                new(Colour(colour.WithAlpha(from <= 0 ? colour.A : 0)), 0), new(Colour(colour.WithAlpha(from <= 0 ? colour.A : 0)), from <= 0 ? to : from),
+                new(Colour(colour.WithAlpha(from <= 0 ? 0 : colour.A)), from <= 0 ? to : from), new(Colour(colour.WithAlpha(from <= 0 ? 0 : colour.A)), 1)
+            }
+        };
+        if (layer.Texture == Texture.Scanlines) return Lines(layer.TextureA, 0, -3, 2.0 / 3, 1);
+        if (layer.Texture != Texture.Weave) return null;
+        var tile = 4 * Math.Sqrt(2);
+        var along = 4 / Math.Sqrt(2);
+        RectangleGeometry Square() => new(new Rect(0, 0, tile, tile));
+        return new DrawingBrush
+        {
+            TileMode = TileMode.Tile,
+            DestinationRect = new RelativeRect(0, 0, tile, tile, RelativeUnit.Absolute),
+            Drawing = new DrawingGroup
+            {
+                Children =
+                {
+                    new GeometryDrawing { Geometry = Square(), Brush = Lines(layer.TextureB, -along, -along, 0, .5) },
+                    new GeometryDrawing { Geometry = Square(), Brush = Lines(layer.TextureA, along, -along, 0, .5) }
+                }
+            }
+        };
+    }
 
     // Fine upright lines, like brushed metal.
     private static IBrush? Grain(double strength)

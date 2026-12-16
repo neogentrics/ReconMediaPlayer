@@ -11,7 +11,23 @@ public enum Look
     Metallic,
     Glass,
     Crystal,
-    Sapphire
+    Sapphire,
+    Neon,
+    Matte,
+    Retro,
+    Holographic,
+    Carbon
+}
+
+public static class LookNames
+{
+    /// <summary>The name a person sees, the same in every Recon app. The saved name is the enum's own.</summary>
+    public static string Label(this Look look) => look switch
+    {
+        Look.Neon => "Neon Glow",
+        Look.Retro => "Retro CRT",
+        _ => look.ToString()
+    };
 }
 
 /// <summary>A surface: its own colour or gradient, and the finish painted over it.</summary>
@@ -99,6 +115,27 @@ public sealed record Skin(
                 Down((colours.Side.CutHigh, 0), (Rgba.Clear, .25), (Rgba.Clear, 1)));
         }
 
+        else if (Finishes.Has(look) && !theme.Flat)
+        {
+            // Laid over the theme's own fill, as strong as the words on it allow. Nothing is see-through.
+            var layer = Finishes.For(theme, look, panel.Dark);
+            Surface Laid(Surface surface)
+            {
+                foreach (var strength in new[] { 1, .75, .5, .25, 0 })
+                {
+                    var weak = layer.At(strength);
+                    var made = new Surface(Tinted(surface.Base, weak.Tint), weak.Wash);
+                    var readable = (
+                        from own in new[] { 0.0, .25, .5, .75, 1 }
+                        from over in weak.Over()
+                        select over.Over(made.Base.At(own))).All(on => Rgba.Contrast(text.Over(on), on) >= 4.6);
+                    if (readable) return made;
+                }
+                return surface;
+            }
+            (bar, side) = (Laid(bar), Laid(side));
+        }
+
         var buttonHover = panel.Colour("btn-hover");
         var finished = false;
         if (colours is not null)
@@ -111,6 +148,7 @@ public sealed record Skin(
             button = look switch
             {
                 Look.Solid => Fill.Solid(fill),
+                _ when Finishes.Has(look) => Fill.Solid(fill),
                 Look.Crystal or Look.Sapphire => Down((shine.Over(fill), 0), (shine.Over(fill), .49), (shade.Over(fill), .5), (shade.Over(fill), 1)),
                 _ => Down((shine.Over(fill), 0), (fill, .45), (shade.Over(fill), 1))
             };

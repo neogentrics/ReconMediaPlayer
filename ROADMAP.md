@@ -101,6 +101,12 @@ Not a release. Five things decide whether the plan works, and each is cheap to t
 
 **Test:** every theme in all four looks keeps words and button marks readable, checked in screenshots of all three layouts.
 
+## Fourth alpha — `0.1.0-alpha.4`
+
+15 December 2026: the shared themes at `v0.6.0` with five more looks, a portable Windows zip with a checksum, and the first Mac (Apple silicon) and Linux downloads.
+
+What v1.0 still needs after it: a person trying the Mac and Linux builds, real installers for both (and VLC shipped inside them), Help Center and tutorial, Spanish, French and German, hardware video decoding with its switch, and Open a web address.
+
 ## v1.0 — Play it
 
 The alpha, finished. Everything the suite promises of every app, on all three systems.
