@@ -10,13 +10,13 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$id = 'ReconTowers.ReconMediaPlayer'
+$id = 'ReconTowers.RTMediaPlayer'
 $feed = Join-Path $env:RUNNER_TEMP 'rmp-feed'
 $install = Join-Path $env:LOCALAPPDATA $id
-$exe = Join-Path $install 'current\ReconMediaPlayer.exe'
+$exe = Join-Path $install 'current\RTMediaPlayer.exe'
 $settings = Join-Path $env:APPDATA 'ReconMediaPlayer\settings.json'
 $offer = 'HKCU:\Software\Classes\.mp3\OpenWithProgids'
-$found = Join-Path $env:APPDATA 'Recon Towers\app-link\installed\recon-media-player.json'
+$found = Join-Path $env:APPDATA 'Recon Towers\app-link\installed\rt-media-player.json'
 
 function Pack([string] $version) {
   & "$PSScriptRoot/pack.ps1" -Publish $Publish -Version $version -Output $feed
@@ -44,13 +44,13 @@ function Update([string] $expected) {
   Start-Sleep -Seconds 5   # let the updater finish and let go
 }
 
-function Offered { (Test-Path $offer) -and ((Get-Item $offer).Property -contains 'ReconMediaPlayer.Audio') }
+function Offered { (Test-Path $offer) -and ((Get-Item $offer).Property -contains 'RTMediaPlayer.Audio') }
 
 # The file the other Recon apps look for, saying where this one is.
 function Announced {
   if (-not (Test-Path $found)) { return $false }
   try { $said = Get-Content $found -Raw | ConvertFrom-Json } catch { return $false }
-  return $said.id -eq 'recon-media-player' -and $said.protocol -eq 1 -and $said.version -and $said.launch -eq $exe
+  return $said.id -eq 'rt-media-player' -and $said.protocol -eq 1 -and $said.version -and $said.launch -eq $exe
 }
 
 function QueueKept {
@@ -62,7 +62,7 @@ function QueueKept {
 
 Pack $First
 New-Item -ItemType Directory -Force $Output | Out-Null
-Copy-Item (Join-Path $feed "$id-win-Setup.exe") (Join-Path $Output 'ReconMediaPlayer-Setup.exe')
+Copy-Item (Join-Path $feed "$id-win-Setup.exe") (Join-Path $Output 'RTMediaPlayer-Setup.exe')
 
 Write-Host "== Install $First"
 Start-Process (Join-Path $feed "$id-win-Setup.exe") -ArgumentList '--silent' -Wait
@@ -71,7 +71,7 @@ WaitFor { Offered } 'the Open With entry'
 WaitFor { Announced } 'the installed file'
 # The installer may start the app itself.
 Start-Sleep -Seconds 5
-Get-Process ReconMediaPlayer -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process RTMediaPlayer -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # The licences travel with the installed app.
 $texts = @(Get-ChildItem "$PSScriptRoot/../licenses" -Filter *.txt | ForEach-Object { "licenses\$($_.Name)" })

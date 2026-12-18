@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $notes = @()
 if ($ReleaseNotes) { $notes = '--releaseNotes', $ReleaseNotes }
 
-vpk pack --packId ReconTowers.ReconMediaPlayer --packVersion $Version --packDir $Publish `
-  --mainExe ReconMediaPlayer.exe --packTitle 'Recon Media Player' --packAuthors 'Recon Towers' `
+vpk pack --packId ReconTowers.RTMediaPlayer --packVersion $Version --packDir $Publish `
+  --mainExe RTMediaPlayer.exe --packTitle 'RT Media Player' --packAuthors 'Recon Towers' `
   --icon build/icon.ico --outputDir $Output @notes
 if ($LASTEXITCODE -ne 0) { throw "Packing $Version failed" }

@@ -118,7 +118,7 @@ jobs:
       shell: bash
       run: |
         cd release
-        zip=ReconTowers.ReconMediaPlayer-win-Portable.zip
+        zip=ReconTowers.RTMediaPlayer-win-Portable.zip
         test -f "$zip"
         sha256sum "$zip" | sed 's/ \*/  /' > "$zip.sha256"
         cat "$zip.sha256"
@@ -133,4 +133,4 @@ jobs:
         kind=()
         case "$VERSION" in *-*) kind=(--prerelease) ;; esac
         gh release create "v$VERSION" release/* --target "$GITHUB_SHA" "${kind[@]}" \
-          --title "Recon Media Player $VERSION" --notes-file "docs/release-notes/v$VERSION.md"
+          --title "RT Media Player $VERSION" --notes-file "docs/release-notes/v$VERSION.md"

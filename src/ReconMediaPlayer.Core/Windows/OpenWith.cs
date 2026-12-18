@@ -15,14 +15,14 @@ public sealed record RegistryEntry(string Key, string Name, string Value);
 /// </summary>
 public static class OpenWith
 {
-    private const string App = "Recon Media Player";
-    private const string Capabilities = @"ReconTowers\ReconMediaPlayer\Capabilities";
+    private const string App = "RT Media Player";
+    private const string Capabilities = @"ReconTowers\RTMediaPlayer\Capabilities";
 
     private static readonly (string Id, string Name)[] Kinds =
     [
-        ("ReconMediaPlayer.Audio", "Audio file"),
-        ("ReconMediaPlayer.Video", "Video file"),
-        ("ReconMediaPlayer.Playlist", "Playlist")
+        ("RTMediaPlayer.Audio", "Audio file"),
+        ("RTMediaPlayer.Video", "Video file"),
+        ("RTMediaPlayer.Playlist", "Playlist")
     ];
 
     private static readonly string[] Sounds =
@@ -90,7 +90,7 @@ public static class OpenWith
             registered?.DeleteValue(App, throwOnMissingValue: false);
         foreach (var (id, _) in Kinds) software.DeleteSubKeyTree($@"Classes\{id}", throwOnMissingSubKey: false);
         software.DeleteSubKeyTree($@"Classes\Applications\{FileName(exe)}", throwOnMissingSubKey: false);
-        software.DeleteSubKeyTree(@"ReconTowers\ReconMediaPlayer", throwOnMissingSubKey: false);
+        software.DeleteSubKeyTree(@"ReconTowers\RTMediaPlayer", throwOnMissingSubKey: false);
     }
 
     /// <summary>Adds or removes it for the person running this, and tells Windows to look again.</summary>
