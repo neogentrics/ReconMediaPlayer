@@ -5,7 +5,7 @@ namespace ReconMediaPlayer.Core.Tests;
 
 public class OpenWithTests
 {
-    private const string Exe = @"C:\Apps\Recon Media Player\ReconMediaPlayer.exe";
+    private const string Exe = @"C:\Apps\RT Media Player\RTMediaPlayer.exe";
 
     [Fact]
     public void ItOffersItselfAndTakesOverNothing()
@@ -19,9 +19,9 @@ public class OpenWithTests
             Assert.DoesNotContain(entries, e => e.Key == $@"Classes\{type}");
         }
         Assert.DoesNotContain(entries, e => e.Key.Contains("UserChoice"));
-        Assert.Contains(entries, e => e.Key == @"Classes\ReconMediaPlayer.Audio\shell\open\command"
+        Assert.Contains(entries, e => e.Key == @"Classes\RTMediaPlayer.Audio\shell\open\command"
                                       && e.Value == $"\"{Exe}\" \"%1\"");
-        Assert.Contains(entries, e => e.Key == @"Classes\Applications\ReconMediaPlayer.exe\SupportedTypes");
+        Assert.Contains(entries, e => e.Key == @"Classes\Applications\RTMediaPlayer.exe\SupportedTypes");
     }
 
     [Fact]
@@ -29,7 +29,7 @@ public class OpenWithTests
     {
         if (!OperatingSystem.IsWindows()) return;
         // A made-up "Software" key, so the real settings of this computer are not touched.
-        var name = $@"Software\ReconMediaPlayerTest-{Guid.NewGuid():N}";
+        var name = $@"Software\RTMediaPlayerTest-{Guid.NewGuid():N}";
         using var software = Registry.CurrentUser.CreateSubKey(name);
         try
         {
@@ -41,14 +41,14 @@ public class OpenWithTests
             using (var type = software.OpenSubKey(@"Classes\.mp3")!)
                 Assert.Equal("Other.Player", type.GetValue(""));
             using (var offers = software.OpenSubKey(@"Classes\.mp3\OpenWithProgids")!)
-                Assert.Contains("ReconMediaPlayer.Audio", offers.GetValueNames());
+                Assert.Contains("RTMediaPlayer.Audio", offers.GetValueNames());
 
             OpenWith.Unregister(software, Exe);
 
             using (var offers = software.OpenSubKey(@"Classes\.mp3\OpenWithProgids")!)
                 Assert.Equal(["Other.Player"], offers.GetValueNames());
-            Assert.Null(software.OpenSubKey(@"Classes\ReconMediaPlayer.Audio"));
-            Assert.Null(software.OpenSubKey(@"Classes\Applications\ReconMediaPlayer.exe"));
+            Assert.Null(software.OpenSubKey(@"Classes\RTMediaPlayer.Audio"));
+            Assert.Null(software.OpenSubKey(@"Classes\Applications\RTMediaPlayer.exe"));
         }
         finally
         {

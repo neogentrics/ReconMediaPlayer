@@ -1,9 +1,19 @@
 # Changelog
 
-All notable changes to Recon Media Player are documented here.
+All notable changes to RT Media Player (called Recon Media Player until 0.1.0-alpha.4) are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.1.0-alpha.5] - unreleased
+
+### Changed
+- **The app is now RT Media Player**, in the RT Essentials family, and lives at github.com/neogentrics/rt-media-player. Every name a person sees says so: the window, the installer, the Start menu, Open With, the list of installed apps, and the file names of the downloads.
+- **A new installer identity** (`ReconTowers.RTMediaPlayer`, with its own install folder). It installs fresh and **never as an update of the old alphas**, which cannot update to it. Uninstall the old one from Windows' list of installed apps. The app says so once on its first start if the old install folder is still there.
+- The program file is now `RTMediaPlayer` (`RTMediaPlayer.exe` on Windows). The downloads for Mac and Linux are named `RTMediaPlayer-<version>-...`.
+- **The installed file** for the other apps is now `installed/rt-media-player.json`, with the id `rt-media-player`.
+- Updates are looked for at github.com/neogentrics/rt-media-player.
+- Settings and the queue stay where they were (the `ReconMediaPlayer` folder in the app data), so nothing is lost.
 
 ## [0.1.0-alpha.4] - 2026-12-15
 
